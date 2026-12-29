@@ -24,9 +24,21 @@ export async function POST(req: Request) {
   const resultat = validerChampsFable(corps);
   if (!resultat.ok) return erreurJson(resultat.erreur);
 
+  // ANOMALIE CORRIGÉE (revue du 15/10) : `resultat.donnees` contient `publie`,
+  // donc un POST {"publie": true} créait une fable **déjà publiée** en
+  // contournant `validerFablePourPublication` — la bascule `PUT`, elle, valide
+  // le parcours. Une fable neuve n'a ni bloc ni exercice : elle devenait
+  // visible des élèves sous forme de parcours vide.
+  // Règle rétablie : la création produit TOUJOURS un brouillon ; publier passe
+  // par la bascule validée. L'interface est déjà dans ce cas (formulaire-fable
+  // initialise `publie` à false pour une fable neuve) — aucun changement d'UI.
   const [cree] = await db
     .insert(fables)
-    .values({ enseignantId: auth.enseignant.id, ...resultat.donnees })
+    .values({
+      enseignantId: auth.enseignant.id,
+      ...resultat.donnees,
+      publie: false,
+    })
     .returning();
   return NextResponse.json({ ok: true, fable: cree });
 }

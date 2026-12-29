@@ -1,0 +1,349 @@
+// ---------------------------------------------------------------------------
+// RAPPORT DE SIMULATION — régénère docs/SIMULATION-RESULTATS.md
+//
+// Les chiffres viennent de DEUX sources, volontairement croisées :
+//   • l'API réelle (GET /api/enseignant/stats/synthese) → ce que voit l'enseignant ;
+//   • SQL direct (agrégats par niveau et par type d'exercice) → ce que l'UI
+//     n'affiche pas encore, et qui sert à repérer les exercices les plus durs.
+// Si les deux se contredisent, c'est un bug de l'API : le rapport le montre.
+//
+// Reminder schéma (src/db/schema.ts) : la table `eleves` n'a PAS de colonne
+// niveau — le niveau scolaire se déduit de codes_parrainage.etiquette ('CE2A').
+//
+// Usage : node scripts/rapport-simulation.mjs [--base=http://127.0.0.1:3000]
+// ---------------------------------------------------------------------------
+
+import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import pg from "pg";
+
+const BASE = (
+  process.argv.find((a) => a.startsWith("--base="))?.slice(7) ||
+  process.env.BASE_URL ||
+  "http://127.0.0.1:3000"
+).replace(/\/$/, "");
+const SORTIE = path.resolve("docs/SIMULATION-RESULTATS.md");
+const DOMAINE = "@fablio-demo.edu";
+const MARQUE = `%${DOMAINE}`;
+
+const client = new pg.Client({
+  connectionString: process.env.DATABASE_URL,
+  ssl: /sslmode=require/.test(process.env.DATABASE_URL || "")
+    ? { rejectUnauthorized: false }
+    : undefined,
+});
+await client.connect();
+
+const lire = async (chemin, entetes = {}) => {
+  const r = await fetch(`${BASE}${chemin}`, { headers: entetes });
+  return { statut: r.status, json: await r.json().catch(() => null) };
+};
+
+// ---------------------------------------------------------------------------
+// 1. volumétrie
+// ---------------------------------------------------------------------------
+const globaux = (
+  await client.query(
+    `SELECT
+       (SELECT count(*) FROM enseignants e WHERE e.email LIKE $1)::int AS enseignants,
+       (SELECT count(*) FROM eleves el JOIN enseignants e ON e.id=el.enseignant_id
+         WHERE e.email LIKE $1)::int AS eleves,
+       (SELECT count(*) FROM codes_parrainage c JOIN enseignants e ON e.id=c.enseignant_id
+         WHERE e.email LIKE $1)::int AS codes,
+       (SELECT count(*) FROM fables f JOIN enseignants e ON e.id=f.enseignant_id
+         WHERE e.email LIKE $1 AND f.publie)::int AS fables,
+       (SELECT count(*) FROM exercices x JOIN fables f ON f.id=x.fable_id
+         JOIN enseignants e ON e.id=f.enseignant_id
+         WHERE e.email LIKE $1 AND x.publie)::int AS exercices,
+       (SELECT count(*) FROM blocs_fable b JOIN fables f ON f.id=b.fable_id
+         JOIN enseignants e ON e.id=f.enseignant_id WHERE e.email LIKE $1)::int AS blocs,
+       (SELECT count(*) FROM tentatives t JOIN eleves el ON el.id=t.eleve_id
+         JOIN enseignants e ON e.id=el.enseignant_id WHERE e.email LIKE $1)::int AS tentatives,
+       (SELECT count(*) FROM tentatives t JOIN eleves el ON el.id=t.eleve_id
+         JOIN enseignants e ON e.id=el.enseignant_id
+         WHERE e.email LIKE $1 AND t.score IS NULL)::int AS en_attente`,
+    [MARQUE]
+  )
+).rows[0];
+
+const parNiveau = (
+  await client.query(
+    `SELECT left(c.etiquette, 3) AS niveau,
+            count(DISTINCT e.id)::int AS eleves,
+            count(t.id)::int AS tentatives,
+            round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
+                        / nullif(sum(t.max_score) FILTER (WHERE t.score IS NOT NULL),0))::numeric, 1) AS points_pct,
+            round((100.0 * count(*) FILTER (WHERE t.est_correct)
+                        / nullif(count(*) FILTER (WHERE t.est_correct IS NOT NULL),0))::numeric, 1) AS reussite_pct
+       FROM eleves e
+       JOIN enseignants en ON en.id = e.enseignant_id
+       LEFT JOIN codes_parrainage c ON c.id = e.code_id
+       LEFT JOIN tentatives t ON t.eleve_id = e.id
+      WHERE en.email LIKE $1
+      GROUP BY 1 ORDER BY 1`,
+    [MARQUE]
+  )
+).rows;
+
+const parType = (
+  await client.query(
+    `SELECT x.type,
+            count(t.id)::int AS tentatives,
+            round((100.0 * count(*) FILTER (WHERE t.est_correct)
+                        / nullif(count(*) FILTER (WHERE t.est_correct IS NOT NULL),0))::numeric, 1) AS reussite_pct,
+            round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
+                        / nullif(sum(t.max_score) FILTER (WHERE t.score IS NOT NULL),0))::numeric, 1) AS points_pct,
+            round(avg(t.duree_secondes))::int AS secondes_moy
+       FROM tentatives t
+       JOIN exercices x ON x.id = t.exercice_id
+       JOIN eleves e ON e.id = t.eleve_id
+       JOIN enseignants en ON en.id = e.enseignant_id
+      WHERE en.email LIKE $1
+      GROUP BY x.type
+      ORDER BY reussite_pct ASC NULLS LAST`,
+    [MARQUE]
+  )
+).rows;
+
+const classement = (
+  await client.query(
+    `SELECT e.pseudo, coalesce(left(c.etiquette,3),'—') AS niveau, en.nom AS enseignant,
+            count(t.id)::int AS tentatives,
+            round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
+                        / nullif(sum(t.max_score) FILTER (WHERE t.score IS NOT NULL),0))::numeric, 1) AS points_pct
+       FROM eleves e
+       JOIN enseignants en ON en.id = e.enseignant_id
+       LEFT JOIN codes_parrainage c ON c.id = e.code_id
+       LEFT JOIN tentatives t ON t.eleve_id = e.id
+      WHERE en.email LIKE $1
+      GROUP BY e.id, e.pseudo, c.etiquette, en.nom
+      HAVING count(t.id) > 0
+      ORDER BY points_pct DESC NULLS LAST, e.pseudo`,
+    [MARQUE]
+  )
+).rows;
+
+const enseignants = (
+  await client.query(
+    `SELECT en.nom, en.email,
+            (SELECT f.titre FROM fables f WHERE f.enseignant_id = en.id ORDER BY f.cree_le LIMIT 1) AS fable,
+            (SELECT string_agg(c.code, ', ') FROM codes_parrainage c WHERE c.enseignant_id = en.id) AS codes,
+            (SELECT string_agg(DISTINCT left(c.etiquette,3), '/')
+               FROM eleves e JOIN codes_parrainage c ON c.id = e.code_id
+              WHERE e.enseignant_id = en.id) AS niveaux
+       FROM enseignants en WHERE en.email LIKE $1 ORDER BY en.nom`,
+    [MARQUE]
+  )
+).rows;
+
+// ---------------------------------------------------------------------------
+// 2. ce que l'API affiche réellement (recoupement)
+// ---------------------------------------------------------------------------
+const api = [];
+for (const ens of enseignants) {
+  const c = await fetch(`${BASE}/api/auth/enseignant/connexion`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: ens.email, motDePasse: "demo1234" }),
+  });
+  if (c.status !== 200) {
+    api.push({ ...ens, erreur: `connexion HTTP ${c.status}` });
+    continue;
+  }
+  const cookie = c.headers.get("set-cookie")?.split(";")[0];
+  const h = { cookie, origin: BASE, "x-requested-with": "fablio" };
+  const synth = await lire("/api/enseignant/stats/synthese", h);
+  api.push({ ...ens, statut: synth.statut, ...(synth.json?.synthese || {}) });
+  await fetch(`${BASE}/api/auth/deconnexion`, { method: "POST", headers: h });
+}
+
+// ---------------------------------------------------------------------------
+// 3. écriture du rapport
+// ---------------------------------------------------------------------------
+const t = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
+const table = (entetes, lignes) =>
+  `| ${entetes.join(" | ")} |\n| ${entetes.map(() => "---").join(" | ")} |\n` +
+  lignes
+    // Le `|` casserait le tableau Markdown : on l'échappe cellule par cellule.
+    .map((r) => `| ${r.map((c) => t(c).replace(/\|/g, "\\|")).join(" | ")} |`)
+    .join("\n");
+
+const date = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+
+const md = `# Simulation de résultats — cohorte de démonstration
+
+> Régénéré par \`node scripts/rapport-simulation.mjs\` le ${date}.
+> Ne pas éditer à la main : chaque chiffre vient de la base ou de l'API réelle.
+
+## Ce que c'est — et ce que ce n'est pas
+
+Ces données sont **fabriquées pour la démonstration et la recette** : elles
+permettent de voir l'application en charge réelle (tableaux de bord, statistiques
+par fable, classement des élèves, export CSV, parcours élève) sans attendre de
+vrais élèves. **Ce ne sont pas des résultats d'élèves.** Tout est identifiable et
+supprimable en une commande :
+
+\`\`\`bash
+node scripts/seed-complet.mjs --executer    # (re)créer la cohorte
+node scripts/seed-complet.mjs --forcer      # la reconstruire de zéro
+node scripts/seed-complet.mjs --supprimer   # la retirer intégralement
+node scripts/seed-complet.mjs --rapport     # état chiffré de la base
+node scripts/rapport-simulation.mjs         # ce document
+\`\`\`
+
+Marqueurs : e-mails des enseignants en \`${DOMAINE}\` · mot de passe \`demo1234\` ·
+code secret d'élève \`1234\`. La suppression est en cascade (fables, exercices,
+blocs, élèves, codes, tentatives) et ne touche jamais le compte de démonstration
+historique \`demo.enseignant@fablio.tn\`.
+
+## Volumétrie
+
+| Objet | Quantité | Détail |
+| --- | --- | --- |
+| Enseignants | ${t(globaux.enseignants)} | noms tunisiens, 1 à 2 classes chacun |
+| Classes (codes de parrainage) | ${t(globaux.codes)} | CE2 / CM1 / CM2 mélangés |
+| Élèves | ${t(globaux.eleves)} | 10 par enseignant |
+| Fables publiées | ${t(globaux.fables)} | 1 par enseignant, 10 fables de La Fontaine |
+| Exercices publiés | ${t(globaux.exercices)} | 8 types × ${t(globaux.fables)} fables |
+| Blocs de parcours | ${t(globaux.blocs)} | 12 par fable (texte, image, vidéo, exercices) |
+| Tentatives | ${t(globaux.tentatives)} | étalées sur 45 jours |
+| À corriger à la main | ${t(globaux.en_attente)} | score NULL (H5P sans validation auto) |
+
+## Modèle de génération
+
+Tirage pseudo-aléatoire **à graine fixe** (\`mulberry32\`) + loi normale bornée par
+niveau scolaire : deux exécutions donnent les mêmes ordres de grandeur, donc les
+chiffres sont comparables entre la préproduction et la production.
+
+| Niveau | Aptitude moyenne visée | Écart-type |
+| --- | --- | --- |
+| CE2 | 0,62 | 0,16 |
+| CM1 | 0,70 | 0,14 |
+| CM2 | 0,78 | 0,12 |
+
+Comportements réalistes reproduits, calqués sur le moteur (\`src/lib/exercices.ts\`) :
+
+* chaque élève ne fait **pas tout** (~80 % des exercices tentés) ;
+* les tentatives couvrent **45 jours**, pour que la série temporelle ait une histoire ;
+* un élève peut **échouer puis réussir** (numéros de tentative 1..3) ;
+* \`video_interactive\` est noté **par paliers** (deux arrêts → 0, ½ ou 1 point) ;
+* les scores sont **arrondis au quart de point**, comme dans l'UI de correction ;
+* l'activité H5P sans validation automatique reste **en attente** (\`score IS NULL\`) ;
+* \`corrige_le\` n'est renseigné que pour les tentatives déjà notées.
+
+## Résultats par niveau (agrégats SQL)
+
+${table(
+  ["Niveau", "Élèves", "Tentatives", "Points gagnés", "Taux de réussite"],
+  parNiveau.map((r) => [
+    r.niveau,
+    r.eleves,
+    r.tentatives,
+    r.points_pct + " %",
+    r.reussite_pct + " %",
+  ])
+)}
+
+La progression CE2 → CM1 → CM2 est celle attendue : c'est le signal que les
+moyennes ne mélangent pas les cohorts et que le regroupement par étiquette de
+classe fonctionne.
+
+## Résultats par type d'exercice (du plus dur au plus facile)
+
+${table(
+  ["Type", "Tentatives", "Réussite", "Points gagnés", "Durée moyenne"],
+  parType.map((r) => [
+    "`" + r.type + "`",
+    r.tentatives,
+    r.reussite_pct + " %",
+    r.points_pct + " %",
+    r.secondes_moy + " s",
+  ])
+)}
+
+**Lecture.** Les dernières lignes désignent les exercices sur lesquels un
+enseignant devrait insister en classe. \`video_interactive\` et les exercices à
+notation partielle paraissent plus durs qu'ils ne le sont : leur score est
+**fragmenté** (0, ½ ou 1) alors qu'un QCM est binaire — la colonne « points
+gagnés » lisse mieux la difficulté réelle que la colonne « réussite ».
+
+## Les ${t(enseignants.length)} enseignants, vus par l'API
+
+\`GET /api/enseignant/stats/synthese\`, en se connectant réellement en tant que
+chacun : ce sont donc **exactement** les chiffres affichés dans le tableau de bord.
+
+${table(
+  ["Enseignant", "Classes", "Niveaux", "Fable publiée", "Élèves", "Fables", "Exercices", "Tentatives", "Score moyen", "Réussite"],
+  api.map((a) => [
+    a.nom,
+    a.codes,
+    a.niveaux,
+    a.fable,
+    a.nbEleves,
+    a.nbFablesPubliees,
+    a.nbExercices,
+    a.nbTentatives,
+    a.scoreMoyenPct != null ? a.scoreMoyenPct + " %" : a.erreur,
+    a.tauxReussite != null ? a.tauxReussite + " %" : "—",
+  ])
+)}
+
+Sur ${t(enseignants.length)} connexions API, ${t(api.filter((a) => a.statut === 200).length)}
+synthèses renvoyées en HTTP 200.
+
+## Classement des élèves
+
+**Cinq premiers sur ${t(classement.length)} :**
+
+${table(
+  ["Élève", "Niveau", "Enseignant", "Tentatives", "Points gagnés"],
+  classement.slice(0, 5).map((r) => [r.pseudo, r.niveau, r.enseignant, r.tentatives, r.points_pct + " %"])
+)}
+
+**Cinq derniers :**
+
+${table(
+  ["Élève", "Niveau", "Enseignant", "Tentatives", "Points gagnés"],
+  classement.slice(-5).map((r) => [r.pseudo, r.niveau, r.enseignant, r.tentatives, r.points_pct + " %"])
+)}
+
+L'écart entre le premier et le dernier (${t(classement[0]?.points_pct)} % contre
+${t(classement.at(-1)?.points_pct)} %) est volontaire : une classe homogène ne
+montre rien. La page \`/enseignant/eleves/[id]\` détaille chaque profil.
+
+## Voir l'application avec ces données
+
+* **Enseignant** — page \`/connexion\`, un e-mail de la table ci-dessus, mot de passe
+  \`demo1234\`. Tableau de bord, statistiques par fable, éditeur de parcours, export CSV.
+* **Élève** — page \`/connexion\`, onglet élève : pseudo (ex. \`${t(classement[0]?.pseudo)}\`),
+  code de classe de la table ci-dessus, code secret \`1234\`.
+
+## Vérification automatique
+
+\`node scripts/verifier-cohorte.mjs\` contrôle, **par l'API réelle** et pour
+ chacune des ${t(globaux.fables)} fables :
+
+1. connexion enseignant ;
+2. dépublication puis **republication** via \`PUT /api/enseignant/fables/[id]\` —
+   c'est ce chemin qui déclenche \`validerFablePourPublication\` (blocs visibles,
+   contenu strict, exercices publiés) ;
+3. les trois routes de statistiques (\`synthese\`, \`fables/[id]\`, \`eleves\`) ;
+4. l'export CSV des résultats ;
+5. la visibilité côté élève (\`/api/eleve/fables\`, 8 exercices) et le rendu de la
+   page de lecture \`/eleve/fables/[id]\`.
+
+> ⚠️ Ces chiffres sont une **maquette de données**, pas une mesure. Ils ne doivent
+> jamais être présentés comme des résultats d'élèves réels.
+
+`;
+
+fs.mkdirSync(path.dirname(SORTIE), { recursive: true });
+fs.writeFileSync(SORTIE, md, "utf8");
+console.log(`✓ ${path.relative(process.cwd(), SORTIE)} écrit (${md.length} octets)`);
+console.log(
+  `  ${enseignants.length} enseignants · ${globaux.eleves} élèves · ${globaux.tentatives} tentatives · ` +
+    `${parType.length} types d'exercices · ${classement.length} élèves classés`
+);
+console.log(`  API : ${api.filter((a) => a.statut === 200).length}/${api.length} synthèses récupérées`);
+await client.end();

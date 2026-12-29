@@ -13,7 +13,14 @@
     "db:blocs": "node scripts/migrer-blocs.mjs --execute",
     "demo:reset": "node scripts/reinitialiser-demo.mjs",
     "test:e2e": "node tests/e2e-fablio.mjs",
-    "audit:deps": "npm audit --omit=dev"
+    "audit:deps": "npm audit --omit=dev",
+    "db:cohorte": "node scripts/seed-complet.mjs --executer",
+    "db:cohorte:forcer": "node scripts/seed-complet.mjs --forcer --executer",
+    "db:cohorte:supprimer": "node scripts/seed-complet.mjs --supprimer",
+    "db:cohorte:rapport": "node scripts/seed-complet.mjs --rapport",
+    "verifier:cohorte": "node scripts/verifier-cohorte.mjs",
+    "rapport:simulation": "node scripts/rapport-simulation.mjs",
+    "test:pages": "node tests/pages-cohorte.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -34,6 +41,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "drizzle-kit": "0.31.10",
+    "esbuild": "0.25.12",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.1",
     "postcss": "8.5.8",

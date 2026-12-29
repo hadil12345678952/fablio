@@ -105,8 +105,18 @@ try {
     process.exit(1);
   }
 
+  // Périmètre autorisé : le compte de démonstration, les comptes-jetons de test
+  // (prof.*@fablio.test) et la cohorte de démonstration riche créée par
+  // scripts/seed-complet.mjs (*.@fablio-demo.edu). Cette dernière n'est JAMAIS
+  // touchée ici (le script ne supprime que les comptes-jetons, les tentatives hors
+  // seed des élèves démo et les sessions) : sa présence n'est donc pas un danger,
+  // et sans cette exception le peuplement de démonstration rendrait la
+  // réinitialisation impossible. Tout autre enseignant = base réelle = arrêt.
   const etrangers = await client.query(
-    `select email from enseignants where id <> $1 and email not like 'prof.%@fablio.test'`,
+    `select email from enseignants
+      where id <> $1
+        and email not like 'prof.%@fablio.test'
+        and email not like '%@fablio-demo.edu'`,
     [DEMO.id]
   );
   if (etrangers.rowCount > 0) {

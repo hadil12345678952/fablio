@@ -152,6 +152,43 @@ DATABASE_URL="postgresql://…neon.tech/neondb?sslmode=require" node scripts/see
 Crée : enseignant `demo.enseignant@fablio.tn` / `demo1234`, classes
 `CE2A-DEMO1` / `CE2B-DEMO2`, élèves `lina`/`samy`/`nour` (PIN `1234`).
 
+### 2.5 (Recommandé pour une démo) Cohorte complète
+
+Le seed de base fait 3 fables et 3 élèves : insuffisant pour montrer les
+statistiques. Cette cohorte charge l'app en situation réelle — **10 fables
+couvrant les 8 types d'exercices, 10 enseignants, 100 élèves de trois niveaux,
+642 tentatives étalées sur 45 jours** :
+
+```bash
+export DATABASE_URL="postgresql://…neon.tech/neondb?sslmode=require"
+
+npm run db:cohorte            # insérer (refuse si la cohorte existe déjà)
+npm run verifier:cohorte      # recette par l'API : publication, stats, CSV, pages élève
+npm run rapport:simulation    # régénère docs/SIMULATION-RESULTATS.md
+```
+
+`db:cohorte` **valide avant d'écrire** : chaque payload passe par
+`validerPayload` et chaque bloc par `validerContenuBloc({strict:true})`, chargés
+depuis les vrais modules TypeScript (`scripts/contrat-fablio.mjs`). Une cohorte
+acceptée par le seed est donc publiable par le moteur — c'est vérifié ensuite,
+pour les 10 fables, par `verifier:cohorte` qui republie via l'API.
+
+Retirer proprement — tout est marqué par le domaine `@fablio-demo.edu`, la
+suppression est en cascade, et le compte de démonstration historique n'est pas
+touché :
+
+```bash
+npm run db:cohorte:supprimer
+```
+
+> ⚠️ **Ce sont des résultats fabriqués.** À ne pas montrer comme des travaux
+> d'élèves, et à supprimer avant d'accueillir une vraie classe (les 100 comptes
+> d'élèves occupent le quota Neon et fausseraient toute statistique affichée).
+
+Autres options : `db:cohorte:forcer` (reconstruire à l'identique — tirage
+déterministe), `db:cohorte:rapport` (état chiffré de la base),
+`node tests/pages-cohorte.mjs` (rendu des pages avec ces données).
+
 ---
 
 ## 3. Mettre le code sur GitHub
