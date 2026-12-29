@@ -21,7 +21,9 @@
 //   • forcer un push sur un aperçu : FABLIO_SCHEMA_PUSH=1 (à réserver à une base
 //     d'aperçu isolée — idéalement une branche Neon, voir DEPLOIEMENT.md §« aperçus ») ;
 //   • désactiver le push même en production : FABLIO_SCHEMA_PUSH=0 (migrations
-//     gérées à la main).
+//     gérées à la main) ;
+//   • peupler la base de démonstration en fin de build production :
+//     FABLIO_SEED_COHORTE=1 (ou `forcer`) — voir l'étape 3 ci-dessous.
 //
 // Le script ne fait JAMAIS échouer le build pour un problème de schéma en
 // prévisualisation : un aperçu doit rester consultable, même sans base.
@@ -87,4 +89,55 @@ if (!env.DATABASE_URL) {
 
 // --- 2. Build ---------------------------------------------------------------
 const codeBuild = lancer("npx", ["--no-install", "next", "build"], "Build Next.js");
-process.exit(codeBuild);
+if (codeBuild !== 0) process.exit(codeBuild);
+
+// --- 3. Cohorte de démonstration (interrupteur explicite) -------------------
+//
+// POURQUOI ICI : DATABASE_URL est déclarée « sensitive » dans Vercel — sa valeur
+// n'est lisible par personne, pas même par le propriétaire via l'API. Impossible
+// donc de peupler la base de production depuis un poste de travail sans recoller
+// le secret. Or le build, lui, reçoit DATABASE_URL : c'est le seul endroit où le
+// script d'insertion peut tourner sans que personne ne manipule la chaîne.
+//
+// Le peuplement reste optionnel et explicite :
+//   FABLIO_SEED_COHORTE=1        insère la cohorte si elle est absente (idempotent)
+//   FABLIO_SEED_COHORTE=forcer   la supprime puis la reconstruit à l'identique
+//   absent / 0                   AUCUNE écriture de contenu (comportement par défaut)
+//
+// Réservé à la PRODUCTION : un aperçu ne doit jamais écrire dans une base partagée
+// (c'est exactement le reproche fait à l'ancienne commande de build en haut du
+// fichier). La suppression se fait par le marqueur de domaine des comptes de
+// démonstration, jamais par un DELETE global.
+const graine = (env.FABLIO_SEED_COHORTE || "").trim().toLowerCase();
+if (graine && graine !== "0") {
+  if (environnement !== "production") {
+    console.log(
+      `ℹ FABLIO_SEED_COHORTE=${graine} ignoré dans cet environnement « ${environnement} » : ` +
+        `le peuplement de démonstration ne s'exécute qu'en production.`
+    );
+  } else if (!env.DATABASE_URL) {
+    console.warn("⚠ FABLIO_SEED_COHORTE demande une base : DATABASE_URL est absente, rien n'est fait.");
+  } else {
+    const options = graine === "forcer" ? ["--forcer", "--executer"] : ["--executer"];
+    const code = lancer("node", ["scripts/seed-complet.mjs", ...options], `Cohorte de démonstration (${graine})`);
+    if (code !== 0) {
+      // Volontaire : on ne casse pas un déploiement pour un problème de contenu.
+      // L'application est saine, il suffira de relancer un build avec l'interrupteur.
+      console.warn(
+        `⚠ Le peuplement de la cohorte a échoué (code ${code}) — le déploiement continue.\n` +
+          `  L'application tourne, sans le contenu de démonstration. ` +
+          `Relancez un déploiement avec FABLIO_SEED_COHORTE=${graine} pour réessayer.`
+      );
+    } else {
+      // Ne pas affirmait « insérée » alors que le script a pu ne rien faire
+      // (cohorte déjà présente) : le message reste factuel.
+      console.log(
+        "✓ Étape de peuplement terminée sans erreur (insertion, ou cohorte déjà présente).\n" +
+          "  Retirez FABLIO_SEED_COHORTE du projet pour que les builds suivants restent\n" +
+          "  sans effet de bord sur les données."
+      );
+    }
+  }
+}
+
+process.exit(0);

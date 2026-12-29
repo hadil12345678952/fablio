@@ -189,6 +189,35 @@ Autres options : `db:cohorte:forcer` (reconstruire à l'identique — tirage
 déterministe), `db:cohorte:rapport` (état chiffré de la base),
 `node tests/pages-cohorte.mjs` (rendu des pages avec ces données).
 
+#### Peupler la base **de production** sans manipuler le secret
+
+`DATABASE_URL` est déclarée **sensitive** dans Vercel : sa valeur n'est lisible
+par personne, pas même par le propriétaire via l'API. Plutôt que de recoller la
+chaîne de connexion dans un terminal, on laisse **le build** l'utiliser : il la
+reçoit déjà.
+
+```bash
+# 1. activer l'interrupteur (production uniquement)
+vercel env add FABLIO_SEED_COHORTE production      # valeur : 1   (ou « forcer »)
+#    … ou via le tableau de bord : Settings → Environment Variables
+
+# 2. déclencher un déploiement
+vercel deploy --prod
+
+# 3. RETIRER l'interrupteur ensuite, pour que les builds suivants
+#    n'écrivent plus jamais dans les données
+vercel env rm FABLIO_SEED_COHORTE production
+```
+
+`scripts/vercel-build.mjs` (étape 3) n'agit que si `VERCEL_ENV=production` **et**
+que la variable vaut `1` ou `forcer`. Un échec de peuplement **ne casse pas** le
+déploiement : l'application reste saine, il suffit de relancer un build avec
+l'interrupteur. L'étape est idempotente — si la cohorte est déjà là, rien ne est
+fait (d'où `forcer` pour repartir de zéro).
+
+Aucun équivalent côté aperçu, volontairement : un déploiement de prévisualisation
+ne doit jamais écrire dans une base partagée.
+
 ---
 
 ## 3. Mettre le code sur GitHub
