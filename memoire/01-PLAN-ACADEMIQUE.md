@@ -18,6 +18,7 @@ par les quatre arbitrages du candidat (§ 0).
 | **D3** | **Rédaction linéaire** : introduction, puis I, II, III | Conséquence méthodologique : le cadre théorique est écrit **avant** la description du dispositif. Pour ne pas écrire une partie I hors-sujet, chaque section des chapitres 1 à 3 se termine par une ligne « *ce que cette section engage dans la conception* », qui annonce le chapitre 4 à 7 sans la dévoiler. La vérification de cohérence (phase 5) contrôlera que chaque concept invoqué dans la partie II et III a bien été posé en partie I. |
 | **D5** | **Aucun accès aux chiffres du ministère tunisien de l'Éducation** | Le mémoire ne contient **aucun indicateur tunisien de performance en lecture** : ni résultat EGRA, ni taux national, ni taux d'équipement par école. La donnée fait défaut, non la rigueur. Trois effets : (a) le chapitre 1 remplace la démonstration chiffrée par l'analyse de **textes et d'épreuves officiels accessibles** (loi n° 2002-80, programmes de 2006, curriculum de 2019, rapport de performance 2021, épreuve de 3ᵉ année) ; (b) la justification du travail devient une **argumentation par l'indisponibilité** — l'État a un instrument de mesure de la lecture précoce, ses résultats ne sont pas publics ; (c) le chapitre 7 ne peut pas s'adosser à une baseline nationale : l'appréciation de la séance devient **celle de l'enseignant qui l'a vécue**, recueillie par une grille écrite à l'avance, et le mémoire l'annonce comme tel. |
 | **D4** | **Nommage assumé** : « Fablio », son URL et ses comptes cités | Le jury peut ouvrir et tester l'application. Trois effets : (a) la protection SSO du projet Vercel devra être levée (décision de propriétaire, à anticiper avant la soutenance) ; (b) le mémoire doit **annoncer sur le site lui-même** que les données sont simulées — c'est déjà le cas sur l'accueil et dans `docs/`, à confirmer devant le jury ; (c) aucune donnée personnelle réelle ne doit apparaître dans une capture ni dans une annexe. |
+| **D6** | **Les niveaux sont nommés à l'école tunisienne : 3ᵉ, 4ᵉ, 5ᵉ année de l'enseignement de base** (CE2/CM1/CM2 rétrogradés au statut d'alias acceptés) | Quatre effets. (a) Le **corpus et les attendus du chapitre 2** se calent sur la durée d'exposition tunisienne (le français commence en 2ᵉ année, 2 h/semaine), non sur l'équivalence française ; la correspondance est déclarée **approximative**. (b) Le chapitre 4 § 4.2 traite le niveau comme **contrainte de conception** : il n'y a pas de colonne `niveau`, l'étiquette est un texte libre que l'application doit savoir relire — d'où la source du vrai `src/lib/niveaux.ts` et son miroir `scripts/niveaux.mjs`. (c) Le chapitre 5 cite le piège technique découvert : quatre scripts dérivent le niveau par `left(etiquette, 3)`, coupable d'une classe fantôme avec « 3eA ». (d) Le renommage étant **effectif en production**, les codes de classe distribués avant le 15/10/2026 ne sont plus valides ; après la première séance réelle, plus aucun `--codes`. |
 
 **Règles de rédaction issues de ces choix**, valables pour tous les chapitres :
 
@@ -41,8 +42,9 @@ Trois propositions, de la plus descriptive à la plus argumentative :
    outillage de l'évaluation formative au cycle 3 : conception et développement d'une
    plateforme web. »**
 3. **« Enseigner la lecture avec des fables numérisées. Conception, réalisation et
-   validation d'un dispositif interactif de compréhension et de production d'écrit au
-   CE2–CM2. »**
+   validation d'un dispositif interactif de compréhension et de production d'écrit de la
+   3ᵉ à la 5ᵉ année de l'enseignement de base. »** *(libellé retabulé après D6 — l'énoncé
+   d'origine portait « au CE2–CM2 ».)*
 
 Recommandation : la **1**, parce qu'elle nomme les trois contributions attendues d'un
 Master *professionnel* — l'intention, le dispositif, la réalisation — et qu'elle borne
@@ -250,8 +252,8 @@ entre « la plateforme compte bien » et « la plateforme fait apprendre mieux �
    protection du mineur, reproductibilité des tests, coût d'exploitation nul,
    hébergement gratuit, maintenance mono-développeur). *Version intégrée en annexe A.*
 4.7 Scénarios d'usage (trois, écrits en langage utilisateur) : première séance
-   de la Cigale en CE2 ; reprise autonome en CM2 avec vidéo interactive ; semaine de
-   suivi des questions ouvertes à corriger.
+   de la Cigale en 3ᵉ année ; reprise autonome en 5ᵉ année avec vidéo interactive ;
+   semaine de suivi des questions ouvertes à corriger.
 4.8 Matrice de traçabilité besoin → fonction → écran → route d'API → table → test.
 
 #### Chapitre 5 — Architecture technique et réalisation (20 p.)
@@ -314,13 +316,14 @@ de capture de 24 vues (annexe F). Aucune capture ne sera simulée.*
 
 #### Chapitre 7 — Épreuve du dispositif : scénario, validation technique, usage en classe (16–18 p.)
 
-7.1 Scénario pédagogique complet (le cas « La Cigale et la Fourmi », CE2) :
+7.1 Scénario pédagogique complet (le cas « La Cigale et la Fourmi », 3ᵉ année) :
    niveau, objectifs, compétences, déroulé en cinq temps, consignes élève, rôle du maître,
    rôle de la plateforme, modalités d'évaluation, différenciation par ciblage de classe.
    *Le scénario s'appuie sur les 12 blocs réellement présents dans le corpus.*
 7.2 Ce que la plateforme permet dans ce scénario, et ce qu'elle refuse (récitation,
    discussion à voix haute, écriture longue) : l'écart est instructif, pas un aveu.
-7.3 **Validation technique obtenue** : suites de recette (194 / 496 / 42), jeu de données
+7.3 **Validation technique obtenue** : suites de recette (194 / 496 / 54 rendus de
+   pages), jeu de données
    simulé (5 754 tentatives, 33 corrections en attente, 215 fables achevées, réussite par
    type), et surtout ce que cette validation **ne prouve pas**.
 7.4 **Épreuve d'usage en classe réelle** (une à deux séances, D1) :

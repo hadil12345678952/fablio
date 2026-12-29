@@ -171,8 +171,9 @@ d'être seulement décrites :
 * **Tolérance orthographique raisonnée.** `normaliser()` (`exercices.ts:120`) met en
   casse minuscule, **supprime les diacritiques** (NFD), unifie l'apostrophe typographique,
   retire les guillemets, compacte les espaces. «  L'ÉCOLE » = « l'ecole ». On juge la
-  réponse, pas la frappe — mais on ne juge pas l'accentuation, ce qui, en CE2-CM2,
-  est un **choix didactique à assumer et à limiter** (voir § 12).
+  réponse, pas la frappe — mais on ne juge pas l'accentuation, ce qui, aux niveaux
+  concernés (3ᵉ–5ᵉ année depuis § 17), est un **choix didactique à assumer et à limiter**
+  (voir § 12).
 * **La question ouverte peut rester à corriger à la main.** C'est la garantie que
   l'automatisation ne dépossède pas l'enseignant de l'évaluation de la production
   écrite.
@@ -273,12 +274,14 @@ Un jeu de démonstration réaliste est inséré par script
 (`scripts/seed-complet.mjs`, aléatoire déterministe *mulberry32*, donc **reproductible
 à l'identique**) :
 
-10 enseignants · 13 codes de classe · 100 élèves CE2-CM1-CM2 · 100 fables
+10 enseignants · 13 codes de classe · 100 élèves des trois niveaux (nommés CE2-CM1-CM2
+au jour de l'audit, 3ᵉ-4ᵉ-5ᵉ année depuis § 17) · 100 fables
 (les 10 du corpus recopiées chez chacun, afin de respecter le cloisonnement) ·
 800 exercices · 1 200 blocs · **5 754 tentatives** réparties sur 45 jours, dont
 33 en attente de correction · 215 fables « terminées » au sens de l'application.
 
-Réussite simulée par niveau : CE2 77,9 %, CM1 77,6 %, CM2 86,4 %. Par type :
+Réussite simulée par niveau : 3ᵉ année 77,9 %, 4ᵉ 77,6 %, 5ᵉ 86,4 % *(mêmes valeurs
+avant et après le renommage — voir § 17.3)*. Par type :
 vidéo 474/855, ouverte 475/805, association 527/700, trous 523/691, QCM 503/683,
 ordre 521/680, H5P 493/680, vrai-faux 495/660.
 
@@ -474,3 +477,27 @@ furtivement dans un calcul — il n'y entre pas : c'est un libellé de classe.
    pourrait l'être : à décider avant les séances, pas après.
 3. **Un code changé invalide un identifiant distribué.** D'où la règle posée dans le
    script : après la première séance réelle, plus aucun `--codes`.
+
+### 17.5 Application en production — la trace qui vaut pour le mémoire
+
+Le renommage ne vaut comme décision que s'il est **effectif là où les séances se
+dérouleront**. Il l'est. Le déploiement `dpl_jNuogXe4TmJdM9Aii5dzj5gDHey5` (commit
+`5229d8a`, `READY`, sous-état `PROMOTED`, alias `fablio-hadil1.vercel.app`) a été lancé
+avec deux variables de build détruites après usage, et son log porte :
+
+```
+▸ Niveaux : renommage (codes)
+Comptes analysés : @fablio.tn et @fablio-demo.edu
+Classes portant un nom hérité : 0
+✓ Renommage des niveaux terminé.
+```
+
+Le point à retenir pour le chapitre 5 n'est pas le renommage lui-même mais ce qu'il a
+coûté : une source du vrai unique, son miroir script, une expression SQL partagée, trois
+contrôles automatiques. C'est le prix de la cohérence d'un vocabulaire — et la preuve
+que le vocabulaire, ici, **est** une donnée de conception.
+
+**Limite de la preuve.** Le site est derrière la protection de déploiement Vercel
+(authentification SSO) : ce qui est attesté, c'est le log de build et l'état du projet
+(4 variables, plus aucune variable de peuplement ou de renommage), pas une capture de
+page. Les captures d'écran restent à produire par l'exploitant lui-même, connecté.

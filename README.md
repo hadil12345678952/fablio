@@ -1,7 +1,9 @@
 # Fablio — Chaque fable devient une leçon complète
 
 Plateforme web éducative (français) pour la lecture et la compréhension au
-**cycle 3 (CE2, CM1, CM2)** : l'enseignant compose sa fable — texte, illustration,
+**cycle 3 (3ᵉ, 4ᵉ, 5ᵉ année de l'enseignement de base)** — les équivalents tunisiens
+des anciens CE2 / CM1 / CM2, qui restent acceptés comme alias (`src/lib/niveaux.ts`) :
+l'enseignant compose sa fable — texte, illustration,
 audio, vidéo et exercices (**8 formats**) —, les élèves rejoignent la classe avec un
 **code de parrainage** (sans email), et l'enseignant suit les réponses grâce à des
 **statistiques détaillées** (graphiques, erreurs fréquentes, file de correction,
@@ -23,7 +25,8 @@ export CSV/PDF).
   fenêtre glissante, 429 + `Retry-After`), contrôle d'origine (CSRF) sur toutes les
   méthodes mutantes de `/api`, en-têtes de sécurité HTTP, jetons de réinitialisation
   hachés et à usage unique, `npm audit --omit=dev` **à zéro**.
-- **Public** : enseignants du primaire et élèves de 7 à 10 ans.
+- **Public** : enseignants du primaire et élèves de 8 à 11 ans (âges déclarés par
+  niveau dans `src/lib/niveaux.ts` : 8-9, 9-10, 10-11).
 
 ## Démarrage local
 
@@ -54,7 +57,7 @@ DATABASE_URL="postgresql://…neon…?sslmode=require" npm run comptes   # base 
 | Rôle | Identifiants |
 |---|---|
 | Enseignant | `demo.enseignant@fablio.tn` / `demo1234` |
-| Codes de classe | `CE2A-DEMO1`, `CE2B-DEMO2` |
+| Codes de classe | `3EA-DEMO1`, `3EB-DEMO2` |
 | Élèves | `lina`, `samy`, `nour` — code secret `1234` |
 
 **② Cohorte riche** (créée par `npm run db:cohorte`) — **10 enseignants** qui se
@@ -65,16 +68,16 @@ montre un catalogue, pas une ligne. La classe ciblée est la ou les siennes, don
 
 | # | Enseignant | E-mail | Classe(s) → code |
 |---|---|---|---|
-| 1 | Amina Belhadj | `amina.belhadj.1@fablio-demo.edu` | CE2A-D1, CE2B-D1 |
-| 2 | Karim Trabelsi | `karim.trabelsi.2@fablio-demo.edu` | CM1A-D2 |
-| 3 | Salma Gharbi | `salma.gharbi.3@fablio-demo.edu` | CM2A-D3 |
-| 4 | Youssef Mansour | `youssef.mansour.4@fablio-demo.edu` | CE2A-D4 |
-| 5 | Nadia Khelifi | `nadia.khelifi.5@fablio-demo.edu` | CM1B-D5 |
-| 6 | Hedi Ben Salah | `hedi.ben-salah.6@fablio-demo.edu` | CM2B-D6 |
-| 7 | Rania Jaziri | `rania.jaziri.7@fablio-demo.edu` | CE2C-D7 |
-| 8 | Mehdi Ayari | `mehdi.ayari.8@fablio-demo.edu` | CM1A-D8, CM1B-D8 |
-| 9 | Fatma Zouari | `fatma.zouari.9@fablio-demo.edu` | CM2A-D9 |
-| 10 | Sami Bouazizi | `sami.bouazizi.10@fablio-demo.edu` | CE2B-D10, CM2C-D10 |
+| 1 | Amina Belhadj | `amina.belhadj.1@fablio-demo.edu` | 3EA-D1, 3EB-D1 |
+| 2 | Karim Trabelsi | `karim.trabelsi.2@fablio-demo.edu` | 4EA-D2 |
+| 3 | Salma Gharbi | `salma.gharbi.3@fablio-demo.edu` | 5EA-D3 |
+| 4 | Youssef Mansour | `youssef.mansour.4@fablio-demo.edu` | 3EA-D4 |
+| 5 | Nadia Khelifi | `nadia.khelifi.5@fablio-demo.edu` | 4EB-D5 |
+| 6 | Hedi Ben Salah | `hedi.ben-salah.6@fablio-demo.edu` | 5EB-D6 |
+| 7 | Rania Jaziri | `rania.jaziri.7@fablio-demo.edu` | 3EC-D7 |
+| 8 | Mehdi Ayari | `mehdi.ayari.8@fablio-demo.edu` | 4EA-D8, 4EB-D8 |
+| 9 | Fatma Zouari | `fatma.zouari.9@fablio-demo.edu` | 5EA-D9 |
+| 10 | Sami Bouazizi | `sami.bouazizi.10@fablio-demo.edu` | 3EB-D10, 5EC-D10 |
 
 **100 élèves** (10 par enseignant), code secret `1234` partout. L'élève se
 connecte avec **pseudo + code de classe + code secret**. Les pseudos sont
@@ -104,8 +107,9 @@ pour sa scène (`public/images/fables/`, nom dérivé du titre, `npm run visuels
 | `npm run demo:reset` | remet la base de démo dans l'état du seed |
 | `npm run typecheck` / `npm run lint` | types (0 erreur) et ESLint (0 erreur) |
 | `npm run db:cohorte` | insère la cohorte de démonstration (10 maîtres, 100 élèves, résultats simulés) ; `--forcer`, `--supprimer`, `--rapport` en suffixe |
-| `npm run verifier:cohorte` | recette de la cohorte **par l'API réelle** (482 contrôles) |
-| `npm run test:pages` | les 42 pages de l'app rendues avec ces données |
+| `npm run verifier:cohorte` | recette de la cohorte **par l'API réelle** (496 contrôles) |
+| `npm run test:pages` | les pages de l'app rendues avec ces données (54 rendus, 0 échec) |
+| `npm run niveaux` | retabulation CE2/CM1/CM2 → 3ᵉ/4ᵉ/5ᵉ année ; simulateur par défaut, `--executer` pour écrire, `--codes` pour les préfixes |
 | `npm run test:e2e` | **suite fonctionnelle de bout en bout** (194 vérifications, serveur réel) |
 | `npm run visuels` | géométrie et unicité des illustrations (une fable, une photo) ; `visuels:verser` recode ce qui dépasse |
 | `npm run comptes` | régénère `docs/COMPTES-DEMO.md` |
@@ -126,10 +130,10 @@ src/lib/auth.ts         sessions, hachage bcrypt, gardes de rôle
 src/lib/securite.ts     bornage anti-force-brute (fenêtre glissante, en base)
 src/lib/queries.ts      requêtes métier partagées
 src/lib/statistiques.ts agrégations + export CSV
-src/app/api/…           22 endpoints REST
+src/app/api/…           31 endpoints REST
 src/app/enseignant/…    tableau de bord, fables, codes, élèves, statistiques
 src/app/eleve/…         bibliothèque, lecture, exercices, profil
-src/components/…        joueur d'exercices (6 types), éditeurs, graphiques
+src/components/…        joueur d'exercices (8 types), éditeurs, graphiques
 ```
 
 Déploiement : la commande de build est `node scripts/vercel-build.mjs` (voir
