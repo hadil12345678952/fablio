@@ -229,16 +229,29 @@ async function rapport(client) {
       (SELECT count(*) FROM tentatives WHERE score IS NULL) AS a_corriger
   `);
   console.table(r.rows[0]);
+  // Pas de colonne eleves.niveau dans le schéma : le niveau se lit dans
+  // l'étiquette de la classe ('CE2A' -> 'CE2').
   const n = await client.query(`
-    SELECT e.niveau,
-           count(DISTINCT e.id) AS eleves,
-           count(t.id) AS tentatives,
-           round(100.0 * sum(t.score) / nullif(sum(t.max_score) FILTER (WHERE t.score IS NOT NULL),0), 1) AS reussite_pct
+    SELECT coalesce(left(c.etiquette, 3), '—') AS niveau,
+           count(DISTINCT e.id)::int AS eleves,
+           count(t.id)::int AS tentatives,
+           round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
+                 / nullif(sum(t.max_score) FILTER (WHERE t.score IS NOT NULL), 0))::numeric, 1) AS points_pct,
+           count(*) FILTER (WHERE t.score IS NULL)::int AS a_corriger
       FROM eleves e
+      LEFT JOIN codes_parrainage c ON c.id = e.code_id
       LEFT JOIN tentatives t ON t.eleve_id = e.id
-     GROUP BY e.niveau ORDER BY e.niveau
+     GROUP BY 1 ORDER BY 1
   `);
   console.table(n.rows);
+  const types = await client.query(`
+    SELECT x.type, count(t.id)::int AS tentatives,
+           round((100.0 * count(*) FILTER (WHERE t.est_correct)
+                 / nullif(count(*) FILTER (WHERE t.est_correct IS NOT NULL), 0))::numeric, 1) AS reussite_pct
+      FROM exercices x LEFT JOIN tentatives t ON t.exercice_id = x.id
+     GROUP BY x.type ORDER BY reussite_pct ASC NULLS LAST
+  `);
+  console.table(types.rows);
 }
 
 // ---------------------------------------------------------------------------
