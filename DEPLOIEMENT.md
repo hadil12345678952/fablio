@@ -220,6 +220,72 @@ ne doit jamais écrire dans une base partagée.
 
 ---
 
+## 2 bis. État réel du déploiement (relevé le 15/10/2026)
+
+Ces lignes décrivent **ce qui s'est passé sur le projet Vercel `fablio`**, pas la
+procédure théorique.
+
+### La production était cassée, et voici pourquoi
+
+Le déploiement de production issu de `main` (`b37e39b`) était en **ERROR** :
+
+```
+errorCode    : module_not_found
+errorMessage : Command "npx drizzle-kit push && npm run build" exited with 1
+Cannot find module 'dotenv/config'   ← dans drizzle.config.ts
+```
+
+**Cause.** Cette commande était saisie dans les *Settings → Build & Development
+Settings* du projet. Vercel l'exécute **avant que `node_modules` ne soit
+installé** : `drizzle-kit` est donc téléchargé à la volée par `npx`, et
+`drizzle.config.ts`, qui commence par `import "dotenv/config"`, ne trouve pas le
+module. `main` ne contenait pas non plus de `vercel.json` pour corriger cela.
+Autrement dit : **ce n'est pas le code qui échouait, c'emplacement de la commande.**
+
+**Réparation effectuée** (réglages du projet, via l'API) :
+
+| Réglage | Avant | Après |
+|---|---|---|
+| Install Command | *(celui par défaut, contourné)* | `npm ci` |
+| Build Command | `npx drizzle-kit push && npm run build` | `node scripts/vercel-build.mjs` |
+| Framework | nextjs | nextjs |
+| Node | 24.x | 26.x (défaut du plan) |
+
+Le dépôt porte maintenant ces mêmes valeurs dans `vercel.json` — les deux sont
+alignés, donc l'un ne peut plus contredire l'autre.
+
+### Déploiement en cours
+
+`https://fablio-hadil1.vercel.app` → état **READY**, construit depuis
+`arena/ea034f85-fablio` (`7949ab9`). Le schéma a été poussé sur Neon, puis la
+cohorte insérée par le build (`✓ Cohorte insérée : 10 enseignants · 100 élèves ·
+10 fables · 80 exercices · 120 blocs · 642 tentatives`) ; l'interrupteur
+`FABLIO_SEED_COHORTE` a été **retiré** juste après, pour que les builds suivants
+n'écrivent plus dans les données.
+
+Variables ajoutées au projet : `NEXT_PUBLIC_URL_SITE` =
+`https://fablio-hadil1.vercel.app` (pour que le lien de récupération de mot de
+passe soit absolut, même derrière un proxy).
+
+### ⚠️ Deux points à trancher de votre côté
+
+1. **Protection Vercel active** — le projet a `ssoProtection: all_except_custom_domains`
+   (réglage par défaut). Ouvrir `https://fablio-hadil1.vercel.app` en navigation
+   privée renvoie donc l'écran d'authentification Vercel : **vos élèves et vos
+   parents ne pourront pas entrer.** Pour rendre l'app publique, il faut soit
+   désactiver la protection pour l'environnement Production
+   (*Settings → Deployment Protection → Vercel Authentication → Disabled*), soit
+   brancher un domaine personnalisé (la protection ne s'applique pas aux domaines
+   personnalisés). Ce choix vous appartient — c'est une décision d'exposition, pas
+   un détail technique.
+2. **`main` est en retard.** La production a été déployée depuis la branche de
+   travail, sans fusionner. `main` (`b37e39b`) ne contient ni les correctifs, ni
+   `vercel.json` : **la prochaine poussée sur `main` redéployer l'app en
+   l'état cassé.** Fusionnez la PR #2 pour que `main` == production.
+
+---
+---
+
 ## 3. Mettre le code sur GitHub
 
 ```bash
