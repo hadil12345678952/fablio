@@ -325,7 +325,7 @@ et la description de la scène peinte, reprise en texte alternatif.
 | Correction automatique sémantique des réponses libres | comparaison normalisée de chaînes, sinon humaine | aucune promesse d'« IA qui corrige » ; usage éventuel d'un modèle de langue, évoqué en perspectives seulement |
 | Remontée automatique du score H5P | impossible en iframe tierce : validation au choix de l'enseignant | discute la tension interopérabilité / autonomie de l'outil |
 | Adaptation du parcours au profil de l'élève | aucun moteur adaptatif, aucun ordre dynamique | chapitre 8 : ce que l'analyse produit déjà, ce qu'il manque pour piloter |
-| SCORM / xAPI / LMS, multi-établissement, administration centrale, notifications, espace parents, application mobile hors ligne, accessibilité certifiée WCAG | aucun | périmètre explicite, assumé comme choix de conception (légèreté) puis discuté comme limite |
+| SCORM / xAPI ni d'interopérabilité avec un environnement numérique d'apprentissage, pas de multi-établissement, administration centrale, notifications, espace parents, application mobile hors ligne, accessibilité certifiée WCAG | aucun | périmètre explicite, assumé comme choix de conception (légèreté) puis discuté comme limite |
 | Données expérimentales en classe | **néant** | protocole proposé, jamais des résultats inventés |
 
 Sur l'accessibilité, l'état est intermédiaire et doit être dit tel quel : langue
