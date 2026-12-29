@@ -1051,7 +1051,6 @@ section("20. Contrôle d'origine (CSRF) sur les méthodes mutantes");
 section("21. Fichiers statiques (illustrations locales du dépôt)");
 {
   for (const [chemin, attendu] of [
-    ["/images/hero-livre-magique.jpg", "image/jpeg"],
     ["/images/fables/cigale-fourmi.jpg", "image/jpeg"],
     ["/images/fables/corbeau-renard.jpg", "image/jpeg"],
     ["/images/fables/lievre-tortue.jpg", "image/jpeg"],
@@ -1065,7 +1064,7 @@ section("21. Fichiers statiques (illustrations locales du dépôt)");
   }
 
   const optimisee = await fetch(
-    `${BASE}/_next/image?url=%2Fimages%2Fhero-livre-magique.jpg&w=640&q=75`
+    `${BASE}/_next/image?url=%2Fimages%2Ffables%2Fcigale-fourmi.jpg&w=640&q=75`
   );
   verifier(
     "l'optimiseur d'images Next sert le visuel local (200 image/jpeg)",
@@ -1075,6 +1074,72 @@ section("21. Fichiers statiques (illustrations locales du dépôt)");
 
   const polices = await fetch(`${BASE}/favicon.ico`);
   verifier(`GET /favicon.ico → ${polices.status}`, [200, 404].includes(polices.status));
+}
+
+section("22. Page d'accueil : contenu réel, aucune donnée inventée");
+{
+  const res = await fetch(`${BASE}/`);
+  const html = await res.text();
+  verifier("GET / → 200", res.status === 200, `reçu ${res.status}`);
+
+  // Le slogan et les promesses qui doivent s'afficher.
+  for (const attente of [
+    "Chaque fable devient",
+    "une leçon complète",
+    "Deux espaces, un cours de lecture",
+    "Écouter la fable",
+    "Confidentialité",
+    "Ni publicité, ni traceur",
+  ]) {
+    verifier(`l'accueil contient « ${attente} »`, html.includes(attente));
+  }
+
+  // Les traces de la version précédente : slogan sans rapport avec le produit,
+  // statistiques fabriquées présentées comme de vraies mesures de classe,
+  // code de classe imaginaire au format faux (le vrai format est CE2A-D1).
+  for (const interdit of [
+    "animaux",
+    "Ouvre le livre",
+    "prennent vie",
+    "Semaine 12",
+    "depourvu",
+    "8 élèves sur 24",
+    "CE2A-X7K2Q",
+    "100 % gratuit",
+    "open source",
+    "Commencer",
+  ]) {
+    verifier(
+      `l'accueil ne contient plus « ${interdit} »`,
+      !html.includes(interdit),
+      "encore présent dans le HTML rendu"
+    );
+  }
+
+  // Chaque lien d'ancre du menu doit avoir sa cible dans la page.
+  const ancres = [...html.matchAll(/href="#([a-zé-]+)"/g)].map((m) => m[1]);
+  verifier("l'accueil a des ancres de navigation", ancres.length >= 4, `${ancres.length} ancre(s)`);
+  for (const ancre of new Set(ancres)) {
+    verifier(
+      `ancre #${ancre} -> une cible id="${ancre}" existe`,
+      html.includes(`id="${ancre}"`),
+      "lien mort : la section a été renommée ou supprimée"
+    );
+  }
+
+  // Un seul <h1> (structure sémantique, reprise en main SEO).
+  verifier(
+    "un seul <h1> sur la page",
+    (html.match(/<h1[\s>]/g) || []).length === 1,
+    `${(html.match(/<h1[\s>]/g) || []).length} h1`
+  );
+
+  const titre = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+  verifier(
+    "le titre de l'onglet porte le nouveau slogan",
+    titre.includes("leçon complète"),
+    `titre réel : ${titre}`
+  );
 }
 // Comptes-jetons de la campagne (enseignants *.fablio.test, élèves max…/pb…/e…/ok…)
 // et remises à zéro du bornage : la suite doit rester REJOUABLE immédiatement.

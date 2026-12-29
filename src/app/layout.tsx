@@ -67,11 +67,13 @@ const policeLecture = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Fablio — Les fables prennent vie en classe",
+    default: "Fablio — Chaque fable devient une leçon complète",
     template: "%s · Fablio",
   },
   description:
-    "Plateforme éducative pour l'apprentissage des fables à l'école primaire : création d'exercices par l'enseignant, suivi statistique des élèves.",
+    "Plateforme de lecture et de compréhension pour le cycle 3 (CE2, CM1, CM2) : " +
+    "l'enseignant compose sa fable — texte, audio, vidéo, huit formats d'exercices —, " +
+    "l'élève rejoint la classe avec un code, et le suivi des réponses reste lisible.",
 };
 
 export const viewport: Viewport = {

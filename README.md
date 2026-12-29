@@ -1,10 +1,11 @@
-# Fablio — Les fables prennent vie en classe
+# Fablio — Chaque fable devient une leçon complète
 
-Plateforme web éducative (français) pour l'apprentissage des fables à l'école
-primaire : l'enseignant crée fables et exercices (**8 types**), les élèves
-rejoignent la classe avec un **code de parrainage** (sans email), et l'enseignant
-suit les performances grâce à des **statistiques détaillées** (graphiques,
-erreurs fréquentes, export CSV/PDF).
+Plateforme web éducative (français) pour la lecture et la compréhension au
+**cycle 3 (CE2, CM1, CM2)** : l'enseignant compose sa fable — texte, illustration,
+audio, vidéo et exercices (**8 formats**) —, les élèves rejoignent la classe avec un
+**code de parrainage** (sans email), et l'enseignant suit les réponses grâce à des
+**statistiques détaillées** (graphiques, erreurs fréquentes, file de correction,
+export CSV/PDF).
 
 ### Fonctionnalités multimédia
 

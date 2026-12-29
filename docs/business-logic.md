@@ -340,10 +340,11 @@ et un bloc vidéo dont l'URL est non reconnue est refusé (`400`) — y compris 
 14. **La suppression d'un bloc exercice ne supprime pas l'exercice**, mais supprimer
     l'**exercice** supprime les blocs qui le référencent (cascade SQL) et toutes les
     tentatives associées — asymétrie voulue par la conception.
-15. **`normaliserUrlImage` accepte les chemins locaux** (`/images/…`) mais le dépôt
-    ne contient **aucun dossier `public/`** : les illustrations du seed et l'image du
-    héros (`/images/hero-livre-magique.png`) sont introuvables (404) dans la
-    reproduction comme dans un déploiement fait depuis ce dépôt seul.
+15. **`normaliserUrlImage` accepte les chemins locaux** (`/images/…`) : au moment de
+    l'audit, le dépôt ne contenait **aucun dossier `public/`** et toutes les
+    illustrations (seed et image du héros) renvoyaient 404. Corrigé depuis — les
+    visuels sont versionnés sous `public/images/fables/` ; l'image du héros a été
+    supprimée quand la page d'accueil a été refaite autour de l'interface réelle.
 16. **Aucune limitation de débit sur la connexion/inscription** (contrairement à la
     récupération de mot de passe), et aucun mécanisme anti-bruteforce sur le PIN élève
     (4 à 12 caractères) — **[à confirmer avec le propriétaire : risque accepté ?]**.

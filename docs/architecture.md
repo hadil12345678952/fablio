@@ -331,9 +331,12 @@ TTS (clés absentes), envoi réel d'e-mails, lecture audio Google Translate
 **À confirmer par le propriétaire du projet** :
 - le paramétrage exact de Vercel (nom du projet, domaine, variables réellement
   définies en production) ;
-- l'existence/le contenu du bucket d'images : le dépôt **ne contient pas de dossier
-  `public/`**, alors que la page d'accueil référence `/images/hero-livre-magique.png`
-  et que le seed référence `/images/fables/*.jpg` **[vérifié à l'exécution : ces
-  chemins renvoient 404 dans la reproduction]** ;
+- l'existence/le contenu du bucket d'images : à la reprise, le dépôt **ne contenait
+  pas de dossier `public/`**, alors que la page d'accueil référençait
+  `/images/hero-livre-magique.png` et le seed `/images/fables/*.jpg`
+  **[vérifié à l'exécution : ces chemins renvoyaient 404]**. Depuis : les
+  illustrations ont été réencodées et versionnées sous `public/images/fables/`,
+  l'accueil n'utilise plus que ces visuels-là, et le fichier `hero-livre-magique`
+  a été retiré de la page (il illustrait un slogan abandonné) ;
 - la présence d'éventuelles tables Moodle résiduelles en production
   (`MOODLE_REMOVAL.md` en décrit le retrait).
