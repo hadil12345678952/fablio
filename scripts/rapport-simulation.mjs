@@ -162,6 +162,43 @@ const fablesParMaitre = (
   )
 ).rows;
 
+// Répartition des états du menu élève, calculée COMME LE FAIT L'APP : une fable ne
+// compte « terminée » que si chaque exercice a au moins une tentative correcte
+// (queries.ts:176). Compter les tentatives ne suffirait pas à le montrer.
+const etats = (
+  await client.query(
+    `WITH coh AS (
+       SELECT el.id
+         FROM eleves el
+         JOIN codes_parrainage c ON c.id = el.code_id
+         JOIN enseignants en ON en.id = c.enseignant_id
+        WHERE en.email LIKE $1
+        GROUP BY el.id
+     ), f AS (
+       SELECT eleve_id, fable_id,
+              COUNT(DISTINCT exercice_id) FILTER (WHERE est_correct) AS reussis,
+              COUNT(DISTINCT exercice_id) AS tentes
+         FROM tentatives
+        WHERE eleve_id IN (SELECT id FROM coh)
+        GROUP BY 1, 2
+     )
+     SELECT (SELECT COUNT(*) FROM coh)::int                                 AS eleves,
+            (SELECT COUNT(*) FROM f WHERE reussis >= 8)::int                AS fables_terminees,
+            (SELECT COUNT(*) FROM coh
+              WHERE id NOT IN (SELECT eleve_id FROM f WHERE reussis >= 8))::int
+                                                                            AS eleves_sans_terminee,
+            ROUND(AVG(n_term), 1)                                           AS moyenne_terminees,
+            ROUND(AVG(n_abord), 1)                                          AS moyenne_abordees
+       FROM (SELECT id,
+                    (SELECT COUNT(*) FROM f
+                      WHERE f.eleve_id = coh.id AND f.reussis >= 8)::numeric AS n_term,
+                    (SELECT COUNT(*) FROM f
+                      WHERE f.eleve_id = coh.id AND f.tentes > 0)::numeric   AS n_abord
+               FROM coh) y`,
+    [MARQUE]
+  )
+).rows[0];
+
 // ---------------------------------------------------------------------------
 // 2. ce que l'API affiche réellement (recoupement)
 // ---------------------------------------------------------------------------
@@ -256,12 +293,20 @@ Comportements réalistes reproduits, calqués sur le moteur (\`src/lib/exercices
 * les tentatives couvrent **45 jours** et **glissent avec l'ordre de travail**
   (la fable n° 1 est ancienne, la dernière fraîche), pour que le graphique
   « 14 derniers jours » ait une courbe au lieu d'être plat ou vide ;
-* un élève peut **échouer puis réussir** (numéros de tentative 1..3) ;
+* un élève peut **échouer puis recommencer** : jusqu'à 3 tentatives par exercice,
+  chacune quelques minutes après la précédente, avec un taux de réussite qui monte
+  à chaque essai (+15 points, +18 pour la question ouverte). Ce n'est pas un détail
+  de remplissage : l'app ne compte une fable « terminée » que si **chaque exercice
+  a au moins une tentative correcte**. Une seule tentative par exercice laisserait
+  donc le tableau de bord élève à « 0 fable terminée » — ni badge, ni reprise ;
 * l'aptitude augmente légèrement à chaque fable travaillée (+1,2 point) :
   l'entraînement laisse une trace dans les statistiques ;
 * \`video_interactive\` est noté **par paliers** (deux arrêts → 0, ½ ou 1 point) ;
 * les scores sont **arrondis au quart de point**, comme dans l'UI de correction ;
-* l'activité H5P sans validation automatique reste **en attente** (\`score IS NULL\`) ;
+* l'activité H5P sans validation automatique part en file d'attente, mais on n'en
+  laisse **en attente qu'une sur dix** (\`score IS NULL\`) : la file doit exister,
+  mais un exercice non noté ne compte jamais « réussi » et bloquerait la moitié du
+  corpus (5 fables du corpus sur 10 n'ont pas de validation automatique) ;
 * \`corrige_le\` n'est renseigné que pour les tentatives déjà notées.
 
 ## Résultats par niveau (agrégats SQL)
@@ -334,10 +379,15 @@ classe est ciblé — c'est une règle du produit (\`fablesPourEleve\` filtre su
 | Fables visibles par élève | **${t(catalogue.fables_min)}** (${t(fablesParMaitre[0]?.trois_premieres)}…) |
 | Exercices par fable | ${t(parType.length)} (les 8 types du moteur) |
 | Tentatives par élève | ${t((Number(globaux.tentatives) / Math.max(1, globaux.eleves)).toFixed(1))} en moyenne |
+| Fables abordées par élève | ${t(etats.moyenne_abordees)} sur ${t(catalogue.fables_min)} |
+| **Fables « terminées » par élève** | **${t(etats.moyenne_terminees)}** (${t(etats.fables_terminees)} au total) |
+| Élèves sans fable terminée | ${t(etats.eleves_sans_terminee)} sur ${t(etats.eleves)} — les plus faibles, encore en cours |
 
 Trois états coexistent dans le menu, et c'est voulu : fable **terminée** (badge
 vert), fable **en cours** (progression partielle), fable **non commencée**. Un
-catalogue uniforme ne montrerait rien.
+catalogue uniforme ne montrerait rien. La colonne « terminées » ci-dessus est
+comptée **avec la règle de l'app**, pas avec la nôtre : ${t(etats.fables_terminees)}
+fables réellement achevées sur ${t(globaux.eleves)} élèves.
 
 ## Classement des élèves
 

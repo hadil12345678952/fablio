@@ -542,8 +542,6 @@ async function principal() {
       bilan[eleve.niveau].fables += abordees;
       fablesAbordéesEnseignant += abordees;
 
-      // Les fables « terminées » = toutes abordées sauf la dernière en cours.
-      nbFablesTerminees += Math.max(0, abordees - 1);
       for (let f = 0; f < abordees; f++) {
         const enCours = f === abordees - 1; // la dernière attaquée n'est pas finie
         const ids = idsExercicesParFable[f];
@@ -559,58 +557,105 @@ async function principal() {
         const pas = JOURS_HISTORIQUE / abordees;
         const ilYA = Math.max(0, Math.min(JOURS_HISTORIQUE, JOURS_HISTORIQUE - f * pas + (alea() - 0.5) * pas));
 
+        let tentes = 0;
+        let maitrises = 0;
+
         for (const type of ORDRE_TYPES) {
-          // Fable terminée : l'élève a fait ~80 % des exercices. Fable en cours :
-          // à peine la moitié, et c'est ce qui produit une barre de progression
-          // partielle au lieu d'un catalogue uniforme.
-          const aFait = enCours ? alea() < 0.45 : alea() < 0.8;
+          // Fable finie : l'élève a attaqué presque tous les exercices. Fable en
+          // cours : à peine la moitié, ce qui produit une barre partielle au lieu
+          // d'un catalogue uniforme.
+          const aFait = enCours ? alea() < 0.45 : alea() < 0.94;
           if (!aFait) continue;
+          tentes++;
           const maxPts = POINTS[type];
-          const numero = type === "question_ouverte" ? 1 : entre(1, 3);
 
-          const date = new Date(MAINTENANT - ilYA * 86_400_000 - entre(0, 86_399_000));
+          // UN ÉLÈVE QUI SE TROMPE RECOMMENCE. C'est le point délicat : l'app ne
+          // compte une fable « terminée » que si CHAQUE exercice a au moins une
+          // tentative correcte (src/lib/eleve/tableau-de-bord.ts:191). Une seule
+          // tentative par exercice laisse donc le tableau de bord élève à
+          // « 0 fable terminée » : pas de badge, pas d'écran de reprise. On tire
+          // jusqu'à 3 essais, le taux de réussite progressant à chaque essai.
+          //
+          // Deux cas où le moteur laisse la correction à l'enseignant (score
+          // NULL) : H5P sans validation automatique. On n'en garde en attente
+          // qu'une sur dix — la file « à corriger » doit exister, mais sans score
+          // un exercice ne compte jamais « réussi » et bloquerait toutes les
+          // fables concernées (5 des 10 du corpus).
+          const sansValidation = type === "h5p" && !fable.exos.h5p.validationAutomatique;
+          const enAttente = sansValidation && alea() < 0.1;
+          const plafond = enAttente ? 1 : enCours ? entre(1, 2) : 3;
 
-          // Deux cas où le moteur laisse la correction à l'enseignant (score NULL) :
-          // H5P sans validation automatique, question ouverte sans réponses attendues.
-          const attente = type === "h5p" && !fable.exos.h5p.validationAutomatique;
-          let score = null;
-          let estCorrect = null;
+          let exoReussi = false;
+          for (let numero = 1; numero <= plafond; numero++) {
+            // Une reprise se joue quelques minutes après l'échec, pas au même
+            // instant : sinon l'historique de l'élève montre des paquets.
+            const date = new Date(
+              MAINTENANT -
+                ilYA * 86_400_000 -
+                entre(0, 86_399_000) +
+                (numero - 1) * entre(180, 900) * 1000
+            );
 
-          if (attente) {
-            nb.attente++;
-          } else if (type === "question_ouverte") {
-            score = Math.min(maxPts, arrondi4(maxPts * gout * (0.8 + alea() * 0.25)));
-            estCorrect = score >= maxPts * 0.75;
-          } else if (type === "video_interactive") {
-            const bons = alea() < gout ? (alea() < 0.7 ? 2 : 1) : 0;
-            score = arrondi4((maxPts * bons) / 2);
-            estCorrect = bons === 2;
-          } else {
-            const reussi = alea() < gout;
-            score = reussi ? maxPts : arrondi4(maxPts * (0.25 + alea() * 0.25));
-            estCorrect = reussi;
+            let score = null;
+            let estCorrect = null;
+
+            if (enAttente) {
+              nb.attente++;
+            } else if (type === "question_ouverte") {
+              // La question ouverte est la plus exigeante du moteur : estCorrect
+              // réclame ≥ 75 % des points. Un élève de CE2 (aptitude 0,62) ne
+              // l'atteint donc jamais à la première tentative — et comme UNE
+              // seule question ratée empêche la fable de compter « terminée »,
+              // le reste du corpus devient inatteignable. Or une question ouverte
+              // travaillée s'améliore nettement (l'élève relit la fable) : c'est
+              // ce que traduit le pas de +0,18 par reprise.
+              const justesse = Math.min(1, (gout + (numero - 1) * 0.18) * (0.9 + alea() * 0.2));
+              score = arrondi4(maxPts * justesse);
+              estCorrect = score >= maxPts * 0.75;
+            } else if (type === "video_interactive") {
+              const bons = alea() < gout + (numero - 1) * 0.2 ? (alea() < 0.7 ? 2 : 1) : 0;
+              score = arrondi4((maxPts * bons) / 2);
+              estCorrect = bons === 2;
+            } else {
+              const reussi = alea() < gout + (numero - 1) * 0.15;
+              score = reussi ? maxPts : arrondi4(maxPts * (0.25 + alea() * 0.25));
+              estCorrect = reussi;
+            }
+
+            if (score !== null) {
+              bilan[eleve.niveau].tentatives++;
+              bilan[eleve.niveau].score += score;
+              bilan[eleve.niveau].max += maxPts;
+            }
+
+            lignesTentatives.push([
+              eleve.id,
+              ids[type],
+              idsFables[f],
+              REPONSE_EXEMPLE[type],
+              score,
+              maxPts,
+              estCorrect,
+              numero,
+              entre(12, 260),
+              score === null ? null : date,
+              date,
+            ]);
+            nb.tentatives++;
+
+            if (estCorrect === true) {
+              exoReussi = true;
+              break;
+            }
+            // l'élève qui n'y arrive pas lâche parfois l'exercice avant la 3e fois
+            if (!enCours && numero === 1 && alea() < 0.12) break;
           }
+          if (exoReussi) maitrises++;
+        }
 
-          if (score !== null) {
-            bilan[eleve.niveau].tentatives++;
-            bilan[eleve.niveau].score += score;
-            bilan[eleve.niveau].max += maxPts;
-          }
-
-          lignesTentatives.push([
-            eleve.id,
-            ids[type],
-            idsFables[f],
-            REPONSE_EXEMPLE[type],
-            score,
-            maxPts,
-            estCorrect,
-            numero,
-            entre(12, 260),
-            score === null ? null : date,
-            date,
-          ]);
-          nb.tentatives++;
+        // « Terminée » au sens de l'app : les 8 exercices attaqués ET réussis.
+        if (!enCours && tentes === ORDRE_TYPES.length && maitrises === tentes) {
+          nbFablesTerminees++;
         }
       }
     }

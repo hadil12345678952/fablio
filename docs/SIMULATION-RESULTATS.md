@@ -1,6 +1,6 @@
 # Simulation de résultats — cohorte de démonstration
 
-> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 13:43 UTC.
+> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 13:59 UTC.
 > Ne pas éditer à la main : chaque chiffre vient de la base ou de l'API réelle.
 
 ## Ce que c'est — et ce que ce n'est pas
@@ -34,8 +34,8 @@ historique `demo.enseignant@fablio.tn`.
 | Fables publiées | 100 | **10 par enseignant** (les 10 fables du corpus, recopiées pour chacun) |
 | Exercices publiés | 800 | 8 types × 100 fables |
 | Blocs de parcours | 1200 | 12 par fable (texte, image, vidéo, exercices) |
-| Tentatives | 3724 | étalées sur 45 jours, 37.2 par élève |
-| À corriger à la main | 241 | score NULL (H5P sans validation auto) |
+| Tentatives | 5754 | étalées sur 45 jours, 57.5 par élève |
+| À corriger à la main | 33 | score NULL (H5P sans validation auto) |
 
 ## Modèle de génération
 
@@ -58,21 +58,29 @@ Comportements réalistes reproduits, calqués sur le moteur (`src/lib/exercices.
 * les tentatives couvrent **45 jours** et **glissent avec l'ordre de travail**
   (la fable n° 1 est ancienne, la dernière fraîche), pour que le graphique
   « 14 derniers jours » ait une courbe au lieu d'être plat ou vide ;
-* un élève peut **échouer puis réussir** (numéros de tentative 1..3) ;
+* un élève peut **échouer puis recommencer** : jusqu'à 3 tentatives par exercice,
+  chacune quelques minutes après la précédente, avec un taux de réussite qui monte
+  à chaque essai (+15 points, +18 pour la question ouverte). Ce n'est pas un détail
+  de remplissage : l'app ne compte une fable « terminée » que si **chaque exercice
+  a au moins une tentative correcte**. Une seule tentative par exercice laisserait
+  donc le tableau de bord élève à « 0 fable terminée » — ni badge, ni reprise ;
 * l'aptitude augmente légèrement à chaque fable travaillée (+1,2 point) :
   l'entraînement laisse une trace dans les statistiques ;
 * `video_interactive` est noté **par paliers** (deux arrêts → 0, ½ ou 1 point) ;
 * les scores sont **arrondis au quart de point**, comme dans l'UI de correction ;
-* l'activité H5P sans validation automatique reste **en attente** (`score IS NULL`) ;
+* l'activité H5P sans validation automatique part en file d'attente, mais on n'en
+  laisse **en attente qu'une sur dix** (`score IS NULL`) : la file doit exister,
+  mais un exercice non noté ne compte jamais « réussi » et bloquerait la moitié du
+  corpus (5 fables du corpus sur 10 n'ont pas de validation automatique) ;
 * `corrige_le` n'est renseigné que pour les tentatives déjà notées.
 
 ## Résultats par niveau (agrégats SQL)
 
 | Niveau | Élèves | Tentatives | Points gagnés | Taux de réussite |
 | --- | --- | --- | --- | --- |
-| CE2 | 35 | 996 | 70.9 % | 54.5 % |
-| CM1 | 30 | 1030 | 76.0 % | 63.1 % |
-| CM2 | 35 | 1698 | 87.3 % | 79.3 % |
+| CE2 | 35 | 1461 | 77.9 % | 65.5 % |
+| CM1 | 30 | 1766 | 77.6 % | 63.4 % |
+| CM2 | 35 | 2527 | 86.4 % | 77.5 % |
 
 La progression CE2 → CM1 → CM2 est celle attendue : c'est le signal que les
 moyennes ne mélangent pas les cohorts et que le regroupement par étiquette de
@@ -82,14 +90,14 @@ classe fonctionne.
 
 | Type | Tentatives | Réussite | Points gagnés | Durée moyenne |
 | --- | --- | --- | --- | --- |
-| `question_ouverte` | 464 | 47.0 % | 67.8 % | 134 s |
-| `video_interactive` | 460 | 54.6 % | 64.3 % | 135 s |
-| `qcm` | 453 | 73.3 % | 82.9 % | 137 s |
-| `texte_trous` | 482 | 73.4 % | 83.5 % | 138 s |
-| `ordre` | 466 | 74.0 % | 83.7 % | 138 s |
-| `association` | 461 | 74.6 % | 84.0 % | 138 s |
-| `vrai_faux` | 466 | 74.9 % | 84.1 % | 133 s |
-| `h5p` | 472 | 78.8 % | 86.7 % | 133 s |
+| `video_interactive` | 855 | 55.4 % | 68.2 % | 133 s |
+| `question_ouverte` | 805 | 59.0 % | 76.0 % | 138 s |
+| `qcm` | 683 | 73.6 % | 83.5 % | 134 s |
+| `vrai_faux` | 660 | 75.0 % | 84.1 % | 137 s |
+| `association` | 700 | 75.3 % | 84.6 % | 135 s |
+| `texte_trous` | 691 | 75.7 % | 84.9 % | 132 s |
+| `h5p` | 680 | 76.2 % | 85.1 % | 132 s |
+| `ordre` | 680 | 76.6 % | 85.2 % | 136 s |
 
 **Lecture.** Les dernières lignes désignent les exercices sur lesquels un
 enseignant devrait insister en classe. `video_interactive` et les exercices à
@@ -104,16 +112,16 @@ chacun : ce sont donc **exactement** les chiffres affichés dans le tableau de b
 
 | Enseignant | Classes | Niveaux | Fables au catalogue | Exercices | Élèves | Tentatives | Score moyen | Réussite |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Amina Belhadj | CE2A-D1, CE2B-D1 | CE2 | 10 | 80 | 10 | 286 | 71 % | 55 % |
-| Fatma Zouari | CM2A-D9 | CM2 | 10 | 80 | 10 | 483 | 90 % | 85 % |
-| Hedi Ben Salah | CM2B-D6 | CM2 | 10 | 80 | 10 | 485 | 87 % | 78 % |
-| Karim Trabelsi | CM1A-D2 | CM1 | 10 | 80 | 10 | 353 | 82 % | 71 % |
-| Mehdi Ayari | CM1A-D8, CM1B-D8 | CM1 | 10 | 80 | 10 | 313 | 77 % | 67 % |
-| Nadia Khelifi | CM1B-D5 | CM1 | 10 | 80 | 10 | 364 | 68 % | 52 % |
-| Rania Jaziri | CE2C-D7 | CE2 | 10 | 80 | 10 | 280 | 71 % | 56 % |
-| Salma Gharbi | CM2A-D3 | CM2 | 10 | 80 | 10 | 502 | 84 % | 74 % |
-| Sami Bouazizi | CE2B-D10, CM2C-D10 | CE2/CM2 | 10 | 80 | 10 | 369 | 79 % | 67 % |
-| Youssef Mansour | CE2A-D4 | CE2 | 10 | 80 | 10 | 289 | 70 % | 57 % |
+| Amina Belhadj | CE2A-D1, CE2B-D1 | CE2 | 10 | 80 | 10 | 374 | 80 % | 70 % |
+| Fatma Zouari | CM2A-D9 | CM2 | 10 | 80 | 10 | 786 | 82 % | 71 % |
+| Hedi Ben Salah | CM2B-D6 | CM2 | 10 | 80 | 10 | 705 | 88 % | 82 % |
+| Karim Trabelsi | CM1A-D2 | CM1 | 10 | 80 | 10 | 589 | 74 % | 60 % |
+| Mehdi Ayari | CM1A-D8, CM1B-D8 | CM1 | 10 | 80 | 10 | 529 | 80 % | 69 % |
+| Nadia Khelifi | CM1B-D5 | CM1 | 10 | 80 | 10 | 648 | 76 % | 62 % |
+| Rania Jaziri | CE2C-D7 | CE2 | 10 | 80 | 10 | 481 | 78 % | 67 % |
+| Salma Gharbi | CM2A-D3 | CM2 | 10 | 80 | 10 | 677 | 87 % | 80 % |
+| Sami Bouazizi | CE2B-D10, CM2C-D10 | CE2/CM2 | 10 | 80 | 10 | 531 | 83 % | 73 % |
+| Youssef Mansour | CE2A-D4 | CE2 | 10 | 80 | 10 | 434 | 74 % | 60 % |
 
 Sur 10 connexions API, 10
 synthèses renvoyées en HTTP 200.
@@ -128,11 +136,16 @@ classe est ciblé — c'est une règle du produit (`fablesPourEleve` filtre sur
 |---|---|
 | Fables visibles par élève | **10** (La Cigale et la Fourmi · Le Corbeau et le Renard · Le Lièvre et la Tortue…) |
 | Exercices par fable | 8 (les 8 types du moteur) |
-| Tentatives par élève | 37.2 en moyenne |
+| Tentatives par élève | 57.5 en moyenne |
+| Fables abordées par élève | 6.3 sur 10 |
+| **Fables « terminées » par élève** | **2.2** (215 au total) |
+| Élèves sans fable terminée | 19 sur 100 — les plus faibles, encore en cours |
 
 Trois états coexistent dans le menu, et c'est voulu : fable **terminée** (badge
 vert), fable **en cours** (progression partielle), fable **non commencée**. Un
-catalogue uniforme ne montrerait rien.
+catalogue uniforme ne montrerait rien. La colonne « terminées » ci-dessus est
+comptée **avec la règle de l'app**, pas avec la nôtre : 215
+fables réellement achevées sur 100 élèves.
 
 ## Classement des élèves
 
@@ -140,31 +153,31 @@ catalogue uniforme ne montrerait rien.
 
 | Élève | Niveau | Enseignant | Tentatives | Points gagnés |
 | --- | --- | --- | --- | --- |
-| amira4 | CM2 | Fatma Zouari | 41 | 99.6 % |
-| zied10 | CM2 | Sami Bouazizi | 39 | 99.1 % |
-| ilyes8 | CM2 | Sami Bouazizi | 60 | 98.3 % |
-| lina3 | CE2 | Sami Bouazizi | 15 | 98.3 % |
-| ines2 | CM2 | Fatma Zouari | 50 | 98.1 % |
+| zied1 | CE2 | Rania Jaziri | 15 | 100.0 % |
+| aymen4 | CM1 | Mehdi Ayari | 57 | 99.4 % |
+| wassim6 | CE2 | Youssef Mansour | 24 | 99.3 % |
+| lina8 | CM1 | Nadia Khelifi | 57 | 98.4 % |
+| amal7 | CM2 | Hedi Ben Salah | 63 | 98.3 % |
 
 **Cinq derniers :**
 
 | Élève | Niveau | Enseignant | Tentatives | Points gagnés |
 | --- | --- | --- | --- | --- |
-| sirine7 | CE2 | Sami Bouazizi | 23 | 47.0 % |
-| mariem8 | CE2 | Amina Belhadj | 33 | 46.1 % |
-| kais4 | CE2 | Youssef Mansour | 38 | 43.1 % |
-| chaima10 | CE2 | Rania Jaziri | 36 | 34.6 % |
-| anis3 | CE2 | Rania Jaziri | 18 | 32.3 % |
+| sami7 | CM1 | Nadia Khelifi | 117 | 59.6 % |
+| ilyes4 | CM1 | Karim Trabelsi | 81 | 58.4 % |
+| nesrine3 | CE2 | Youssef Mansour | 60 | 57.2 % |
+| chaima10 | CE2 | Rania Jaziri | 71 | 56.3 % |
+| amira9 | CE2 | Youssef Mansour | 58 | 54.6 % |
 
-L'écart entre le premier et le dernier (99.6 % contre
-32.3 %) est volontaire : une classe homogène ne
+L'écart entre le premier et le dernier (100.0 % contre
+54.6 %) est volontaire : une classe homogène ne
 montre rien. La page `/enseignant/eleves/[id]` détaille chaque profil.
 
 ## Voir l'application avec ces données
 
 * **Enseignant** — page `/connexion`, un e-mail de la table ci-dessus, mot de passe
   `demo1234`. Tableau de bord, statistiques par fable, éditeur de parcours, export CSV.
-* **Élève** — page `/connexion`, onglet élève : pseudo (ex. `amira4`),
+* **Élève** — page `/connexion`, onglet élève : pseudo (ex. `zied1`),
   code de classe de la table ci-dessus, code secret `1234`.
 
 ## Vérification automatique

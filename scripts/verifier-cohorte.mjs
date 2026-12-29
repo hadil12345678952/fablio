@@ -137,6 +137,8 @@ for (const e of elevesParEnseignant.rows) {
 
 let totalCsv = 0;
 const synthese = [];
+// fables « terminées » constatées côté élève, relevées au sens de l'app
+const cartesTerminees = [];
 
 for (const [enseignantId, sesFables] of parMaitre) {
   const premier = sesFables[0];
@@ -234,7 +236,7 @@ for (const [enseignantId, sesFables] of parMaitre) {
     csv: nbLignes,
   });
 
-  // --- 5. côté élève : le menu doit être rempli ---
+  // --- 5. côté élève : le menu doit être rempli, avec de vraies fables finies ---
   const eleve = (elevesDe.get(enseignantId) || [])[0];
   if (eleve) {
     const s2 = await connexion(
@@ -264,6 +266,11 @@ for (const [enseignantId, sesFables] of parMaitre) {
         "progression visible et partielle (pas un catalogue uniforme)",
         `${terminees} terminée(s), ${enCours} en cours, ${vierges} non commencée(s)`
       );
+      // Une fable ne compte « terminée » (badge, écran de reprise, paliers) que si
+      // chaque exercice a au moins une tentative CORRECTE — règle de l'app
+      // (queries.ts:176, tableau-de-bord.ts:191), pas une hypothèse du seed. Sans
+      // nouvelles tentatives simulées, aucun élève n'en a jamais.
+      cartesTerminees.push(`${eleve.pseudo}:${terminees}`);
 
       const vue = cartes.find((c) => c.id === uneFable.id) || cartes[0];
       const lecture = await lire(`/eleve/fables/${vue.id}`, s2.entetes);
@@ -279,6 +286,16 @@ for (const [enseignantId, sesFables] of parMaitre) {
 
   await fetch(`${BASE}/api/auth/deconnexion`, { method: "POST", headers: h });
 }
+
+// Exigence globale plutôt que par élève : un CE2 qui n'a abordé que 3 fables peut
+// légitimement n'en avoir aucune de complètement réussie. Ce qui serait anormal,
+// c'est que PERSONNE n'en ait jamais — l'app ne montrerait alors aucun badge.
+const nbTerminees = cartesTerminees.reduce((a, x) => a + Number(x.split(":")[1] || 0), 0);
+valider(
+  nbTerminees >= 5,
+  "des fables apparaissent « terminées » chez les élèves (badges débloqués)",
+  `fables terminées sur les élèves sondés : ${cartesTerminees.join(" ")} — total ${nbTerminees}`
+);
 
 console.table(synthese);
 console.log(`\nExport CSV cumulé : ${totalCsv} ligne(s) de résultats.`);
