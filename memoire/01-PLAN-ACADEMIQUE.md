@@ -16,6 +16,7 @@ par les quatre arbitrages du candidat (§ 0).
 | **D1** | **Une ou deux séances réelles sont accessibles** dans une classe | Le chapitre 7 n'est plus seulement un protocole : il devient une **épreuve d'usage en situation**, avec instruments de recueil et tableau de dépouillement à compléter pendant la séance. Elle porte sur l'**usage** (compréhension des consignes, autonomie, temps, incidents, engagement), **pas** sur des gains d'apprentissage : une ou deux séances ne mesurent aucun progrès. Le pré/post-test complet reste en § 7.6, présenté comme extension. |
 | **D2** | **Volume : 120–150 pages** de corps (hors annexes) | La partie I est resserrée (3 chapitres de 12–14 p.), les chapitres 5 et 6 passent du Descriptif narratif au **démontré par figure et tableau**, et tout ce qui est liste détaillée part en annexe. Total visé : ≈ 127 p. |
 | **D3** | **Rédaction linéaire** : introduction, puis I, II, III | Conséquence méthodologique : le cadre théorique est écrit **avant** la description du dispositif. Pour ne pas écrire une partie I hors-sujet, chaque section des chapitres 1 à 3 se termine par une ligne « *ce que cette section engage dans la conception* », qui annonce le chapitre 4 à 7 sans la dévoiler. La vérification de cohérence (phase 5) contrôlera que chaque concept invoqué dans la partie II et III a bien été posé en partie I. |
+| **D5** | **Aucun accès aux chiffres du ministère tunisien de l'Éducation** | Le mémoire ne contient **aucun indicateur tunisien de performance en lecture** : ni résultat EGRA, ni taux national, ni taux d'équipement par école. La donnée fait défaut, non la rigueur. Trois effets : (a) le chapitre 1 remplace la démonstration chiffrée par l'analyse de **textes et d'épreuves officiels accessibles** (loi n° 2002-80, programmes de 2006, curriculum de 2019, rapport de performance 2021, épreuve de 3ᵉ année) ; (b) la justification du travail devient une **argumentation par l'indisponibilité** — l'État a un instrument de mesure de la lecture précoce, ses résultats ne sont pas publics ; (c) le chapitre 7 ne peut pas s'adosser à une baseline nationale : l'appréciation de la séance devient **celle de l'enseignant qui l'a vécue**, recueillie par une grille écrite à l'avance, et le mémoire l'annonce comme tel. |
 | **D4** | **Nommage assumé** : « Fablio », son URL et ses comptes cités | Le jury peut ouvrir et tester l'application. Trois effets : (a) la protection SSO du projet Vercel devra être levée (décision de propriétaire, à anticiper avant la soutenance) ; (b) le mémoire doit **annoncer sur le site lui-même** que les données sont simulées — c'est déjà le cas sur l'accueil et dans `docs/`, à confirmer devant le jury ; (c) aucune donnée personnelle réelle ne doit apparaître dans une capture ni dans une annexe. |
 
 **Règles de rédaction issues de ces choix**, valables pour tous les chapitres :
@@ -144,13 +145,25 @@ entre « la plateforme compte bien » et « la plateforme fait apprendre mieux �
 1.4 Apprentissage actif et autonomie (Hmelo-Silver, 2004) ; coût de lecture de
    l'interface et lisibilité du retour, traités ici comme **données de conception**
    plutôt que comme théorie (aucune notice vérifiée sur la charge cognitive n'a été
-   revue : voir `02-BIBLIOGRAPHIE-VERIFIEE.md`, § 4). *Ancre : deux rubriques seulement
+   revue : voir § 6 du présent plan). *Ancre : deux rubriques seulement
    côté élève, score arrondi au quart pour rester lisible, aucune ressource tierce.*
-1.5 Apports et limites mesurés dans la littérature ; la question de l'équité
-   numérique et de la continuité pédagogique hors connexion. *Ancre : polices
-   auto-hébergées, aucune ressource tierce, synthèse vocale à trois replis.*
-1.6 Synthèse : trois conditions de pertinence d'un outil — fidélité au programme,
-   maîtrise enseignante, exploitabilité des traces.
+1.5 Le cas tunisien, traité par les textes plutôt que par les chiffres (D5) :
+   l'école fondamentale de neuf ans et le français « première langue étrangère »
+   (loi n° 2002-80, art. 9 et 51) ; l'avancement du français à la 2ᵉ année depuis 2019
+   (curriculum de 2019, 2 h/semaine) ; les objectifs du cycle préparatoire — lire,
+   s'exprimer, devenir autonome (programmes de 2006) ; l'École virtuelle tunisienne
+   et la banque de ressources du CNTE comme environnement numérique existant ;
+   l'existence d'une évaluation précoce de la lecture (EGRA, depuis 2021) et
+   **l'absence de diffusion publique de ses résultats**. *Ancre : comparaison de
+   l'épreuve officielle de 3ᵉ année avec les huit types d'exercices — cinq items
+   automatiquement corrigeables, trois non (§ 2 du fichier 02).*
+1.6 Apports et limites mesurés dans la littérature (DEPP 2026 : pas d'effet notable des
+   dotations du cycle 3 ; UNESCO 2023) ; équité numérique et continuité hors connexion.
+   *Ancre : polices auto-hébergées, aucune ressource tierce, synthèse vocale à trois
+   replis, aucune application mobile.*
+1.7 Synthèse : trois conditions de pertinence d'un outil — fidélité aux prescriptions,
+   maîtrise enseignante, exploitabilité des traces. Elles structurent les chapitres 4,
+   6 et 7 ; toute section de ce mémoire qui ne sert pas l'une des trois est supprimée.
 
 #### Chapitre 2 — La fable comme support didactique (14 p.)
 
@@ -223,6 +236,15 @@ entre « la plateforme compte bien » et « la plateforme fait apprendre mieux �
    en cinq types de blocs ; règles de publication ; notion de classe et ciblage.
 4.5 Choix des huit types d'exercices : ce qui a été écarté (glisser-déposer libre,
    dictée audio, atelier d'écriture longue) et le coût de ces renoncements.
+4.5 bis **Confrontation à l'épreuve officielle** (pièce 25 du fichier 02) : sur les huit
+   items d'une épreuve tunisienne de lecture-compréhension de 3ᵉ année, cinq relèvent de
+   types corrigés automatiquement par Fablio, trois — l'inférence causale et la preuve
+   textuelle, qui portent les codes de compétence les plus élevés — exigent une production
+   écrite et relèvent donc de la file de correction manuelle. L'argument n'est pas
+   « Fablio couvre l'épreuve » mais : **la part non automatisable de la compréhension est
+   précisément la part que l'outil ne peut que transmettre au maître**. S'y ajoute l'écart
+   d'échelle : l'épreuve est notée sur quatre degrés de maîtrise, Fablio sur une proportion
+   arrondie au quart — écart repris au chapitre 3 et au chapitre 8.
 4.6 Cahier des charges : 27 exigences fonctionnelles + 9 exigences non fonctionnelles
    (hors-ligne des ressources, absence de tiers, simplicité de l'élève, cloisonnement,
    protection du mineur, reproductibilité des tests, coût d'exploitation nul,

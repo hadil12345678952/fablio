@@ -47,33 +47,117 @@ unesdoc.unesco.org, JRC (au moyen de notices dérivées), presse tunisienne.
 | 13 | DEPP. (2026). *Numérique éducatif : que nous apprennent les données de la DEPP ?* Synthèse n° 3, 28 mai. | 20 p. | ch. 1 — équipement ≠ usage pédagogique |
 | 14 | DEPP. (2026). *L'impact de la dotation en équipement numérique sur les apprentissages scolaires — Résultats de long terme pour le cycle 3.* Document de travail, série études, n° 2026-E11, 28 mai. | 28 p. | **ch. 1 — la référence empirique forte** : Plan numérique 2015-2017 → effets en 6ᵉ (+9 % à +25 % pour les dotations individuelles en collège) mais **aucun effet notable pour les classes mobiles du cycle 3, ni en français ni en mathématiques**. D'où la thèse du mémoire : ce n'est pas l'équipement qui fait effet, c'est le dispositif |
 | 15 | UNESCO. (2023). *Rapport mondial de suivi sur l'éducation 2023 : les technologies dans l'éducation : qui est aux commandes ?* UNESCO. | ISBN `978-92-3-200306-5` ; DOI `10.54676/ZGKD9418` ; 524 p. ; `unesdoc.unesco.org/ark:/48223/pf0000388893` | ch. 1, ch. 8 — l'Introduction (traduction française) : usage insuffisant et inégal ; conditions d'un usage utile |
-| 16 | Redecker, C., & Punie, Y. (2017). *European Framework for the Digital Competence of Educators: DigCompEdu.* Publications Office of the European Union. | EUR 28775 EN, JRC107466 ; ISBN `978-92-79-73718-3` ; DOI `10.2760/178382` | ch. 4, ch. 8 — 6 aires, 22 compétences, 6 niveaux ; les aires 3 ( ressources numériques), 5 (engagement) et 6 (favoriser l'apprentissage) cadrent l'analyse du rôle enseignant. ⚠ *la notice consultée est une reprise ; vérifier le PDF sur op.europa.eu* |
+| 16 | Redecker, C. (2017). *European Framework for the Digital Competence of Educators: DigCompEdu.* Publications Office of the European Union. | EUR 28775 EN, JRC107466 ; ISBN `978-92-79-73718-3` ; DOI `10.2760/178382` | ch. 4, ch. 8 — 6 aires, 22 compétences, 6 niveaux ; les aires 2 (ressources numériques), 3 (enseignement et apprentissage) et 5 (évaluation) cadrent l'analyse du rôle enseignant — la numérotation des six aires est à confirmer sur le PDF. ⚠ *la notice consultée est une reprise ; vérifier le PDF sur op.europa.eu* |
 | 17 | Décret n° 2019-919 du 30 août 2019 portant création d'un cadre de référence des compétences numériques. | *Bulletin officiel* n° 37 du 10 octobre 2019 ; NOR `MENE1915146D` | ch. 1 — le CRCN : 5 domaines, 16 compétences, 8 niveaux ; en cycle 3, l'évaluation est fondée sur le CRCN et inscrite au LSU |
 | 18 | Note de service n° 2022-xxx du 20 janvier 2022, *Modalités de formation, d'évaluation et de certification des compétences numériques*. | BO n° 3 du 20-1-2022 ; NOR `MENE2129631N` | ch. 1 — le B2i école remplacé par le CRCN depuis le 1er septembre 2019 |
 | 19 | IEA. (2023). *PIRLS 2021 international results in reading* (M. O. Martin, S. M. Mullis, A. M. S. Fong & E. A. Hooper, Eds). TIMSS & PIRLS International Study Center. | notice d'orientation (la liste officielle des participants reste à consulter) | ch. 1 — usage **restrictif** : sert à montrer l'absence de la Tunisie dans les systèmes évalués. **Aucun chiffre tunisien ne doit être présenté comme un résultat PIRLS** |
 
-### A.5 Sources tunisiennes (à distinguer : presse, non recherche)
+### A.5 Sources institutionnelles tunisiennes (statut A)
+
+Le mémoire peut s'appuyer sur des textes officiels tunisiens **accessibles et lus**. En
+revanche : **aucun résultat chiffré d'évaluation nationale n'a pu être obtenu** (décision
+D5, § 3 bis). Les sources ci-dessous sont donc des sources de **prescription**, non des
+sources de mesure.
+
+| # | Référence | Ce qui a été vu | Usage |
+|---|---|---|---|
+| 20 | **Loi d'orientation n° 2002-80 du 23 juillet 2002** relative à l'éducation et à l'enseignement scolaire, JORT, Tunisie | art. 9, 17, 18, 51 cités et concordés par deux travaux universitaires revus (Kossentini, *gerflint* 14-15 ; Touati, PURH, 2011) | ch. 1 — l'école fondamentale de **neuf ans** (6 + 3), l'arabe langue d'enseignement, la maîtrise de **deux langues étrangères au moins** (art. 9), le français « première langue étrangère étudiée » et langue d'enseignement des disciplines scientifiques au lycée. Le mémoire s'appuie sur la loi, et signale qu'il la cite par l'intermédiaire de ces deux travaux |
+| 21 | Ministère de l'Éducation (Tunisie), Direction générale des programmes, **Programmes de français, cycle préparatoire de l'enseignement de base**, septembre 2006 | table des objectifs relevée : trois orientations (développer la compétence de lecture ; affiner l'expression orale et écrite ; développer l'autonomie par des méthodes de travail) ; principes méthodologiques dont « **l'exploitation de l'erreur en vue d'une régulation constante des démarches** » et « le recours à une pédagogie active » | ch. 1 et ch. 3 — **l'exploitation pédagogique de l'erreur est une prescription officielle tunisienne** : le statut de l'erreur chez Astolfi n'est donc pas importé à contre-emploi. ⚠ document repéré sur un hébergement secondaire : recharger l'exemplaire officiel |
+| 22 | Ministère de l'Éducation (Tunisie), Direction générale du cycle primaire, **Curriculum de français, 2ᵉ année de l'enseignement primaire**, septembre 2019 | PDF officiel hébergé sur `cnp.com.tn/arabic/PDF/Curriculumdefrançais.pdf` ; contenu relevé par extraits (extrait de la notice de recherche, non l'exemplaire ouvert) : français dès la 2ᵉ année à raison de **2 h/semaine**, phase d'immersion et de découverte ; annexes de formation : « didactisation de documents authentiques », « approche par projet », « compétences de vie » | ch. 1 — état réel de la politique linguistique scolaire (avancement du français de la 3ᵉ à la 2ᵉ année depuis 2019-2020) |
+| 23a | Ministère de l'Éducation (Tunisie), **Curriculum of English for primary education**, direction des programmes, septembre 2019 | PDF officiel `cnp.com.tn/arabic/PDF/CurriculumOFENGLISH.pdf`, extrait relevé : **1 h/semaine en 4ᵉ année, 2 h en 5ᵉ et 6ᵉ**, sur 9 mois ; note indiquant qu'à partir de 2020-2021 tout élève a au moins 2 ans de français avant l'anglais | ch. 1 — architecture réelle des langues à l'école de base, et justification du recours à l'audio (§ 4.4) |
+| 23b | Ministère de l'Éducation (Tunisie), **Rapport annuel de performance 2021** (traduction française, unité GBO, septembre 2022 ; « la version arabe officielle fait foi ») | PDF officiel `gbo.tn/sites/default/files/2022-09/RAP%202021%20Education%20FR.pdf`, extrait pertinent relevé : le programme « cycle préparatoire et secondaire » prévoit « l'adoption d'une évaluation internationale des acquis des élèves **à partir de 2021** », et une **évaluation des compétences de base précoces en lecture (EGRA)** — 3ᵉ année en arabe, **4ᵉ année en français** — « dans l'attente de la généralisation de l'expérimentation » dans les sciences | **pièce maîtresse du chapitre 1** : l'État tunisien s'est doté d'un instrument de mesure de la lecture précoce, mais **n'en diffuse pas les résultats** au public → c'est cette indisponibilité, et elle seule, qui fonde la collecte de données locales du chapitre 7 |
+| 24 | Ministère de l'Éducation (Tunisie), CNTE / CNP, ressources numériques éducatives institutionnelles | plateformes identifiées : `evt.cnte.tn` (**École virtuelle tunisienne** : contenus du primaire au baccalauréat, sujets d'examens nationaux **avec corrigés**, exercices interactifs), `ecolenumerique.cnte.tn` (banque de ressources par niveau et par matière), `cnp.com.tn` (manuels, catalogues 2023-2024), `education.gov.tn` / `edunet.tn` (programmes officiels, sujets d'examens, circulaires ; un **guide de référence « obtention du visa pour diffuser un outil éducatif parallèle »**) | ch. 1 § 1.2 — ce que l'environnement numérique officiel fournit déjà, et ce qu'il ne fournit pas. ch. 8 — la voie institutionnelle d'homologation d'un outil comme Fablio (**visa**), à mentionner comme condition d'existence du projet, non comme résultat |
+| 25 | Épreuve officielle : « **Évaluation des acquis des élèves à la fin du 3ᵉ trimestre — 3ᵉ année — Lecture-compréhension** », banque de ressources du CNTE (notice datée du 17 décembre 2013, instituteur Aouissaoui Khemaies, école Ibn Khouldoun, Bouhajla, Kairouan) | **document lu intégralement** (PDF, 1 p. de support + 8 items + une grille de notation) | voir § 2 ci-dessous : c'est la pièce qui fonde la discussion sur les types d'exercices (ch. 4) et sur la granularité de l'évaluation (ch. 3, ch. 8) |
+
+### A.5 bis Sources de presse sur le système éducatif tunisien (à nommer comme telles)
 
 | # | Référence | Nature | Usage et prudence |
 |---|---|---|---|
-| 20 | « Réforme du système éducatif : vers une approche globale et participative », *La Presse*, 27 juin 2024 | article de presse | consultation nationale 15/09/2023–15/12/2023 : **580 620 participants** (301 691 filles, 278 929 garçons) ; Livre blanc ; 9 objectifs stratégiques. **Recouper avec le document officiel du ministère avant de citer** |
-| 21 | « La Tunisie veut accélérer la transformation du système éducatif », *Business News*, 3 novembre 2025 | article de presse | déclarations ministérielles : connexion des écoles primaires, 30 % d'établissements pris en charge, 13 construits. À citer comme **déclaration**, non comme donnée |
-| 22 | « Erreurs dans le manuel de français de la 3e année primaire », *Tekiano*, 27 août 2022 | article de presse | contexte : la qualité du support imprimé est un débat public en Tunisie → argument de pertinence pour un outil dont le corpus est vérifié et corrigible |
-| 23 | Programme officiel de français, **3e année de base**, Tunisie | notice partielle | le document consulté décrit 4 compétences (réception/production, oral/écrit), 100 séances de 2 h, unité 0 de 10 séances dont 2 d'évaluation diagnostique. **⚠ à confirmer sur le site du CNP — ne pas citer avant** |
+| 26 | « Réforme du système éducatif : vers une approche globale et participative », *La Presse*, 27 juin 2024 | article de presse | consultation nationale 15/09/2023–15/12/2023 : **580 620 participants** (301 691 filles, 278 929 garçons) ; Livre blanc ; 9 objectifs stratégiques. Le chiffre est celui **rapporté par le journal** : le document officiel n'a pas été obtenu |
+| 27 | « La Tunisie veut accélérer la transformation du système éducatif », *Business News*, 3 novembre 2025 | article de presse | déclarations du ministre (30 % d'établissements pris en charge, 13 construits, écoles primaires connectées, oral d'un mois, Conseil supérieur de l'éducation). À citer comme **déclaration**, jamais comme donnée |
+| 28 | « Erreurs dans le manuel de français de la 3e année primaire », *Tekiano*, 27 août 2022 | article de presse | la qualité linguistique des supports est un débat public ayant conduit le ministère à ouvrir un examen. Employé **uniquement** comme argument d'exigence sur le corpus (§ 1.5), non comme donnée |
+
+⚠ *Aucun de ces trois articles n'est une source de mesure. Un mémoire ne doit en tirer
+aucun indicateur de performance scolaire.*
 
 ### A.6 Corpus
 
+
+
 | # | Référence | Usage |
 |---|---|---|
-| 24 | La Fontaine, J. de. *Fables*, livres I–XVII. | ch. 2 et annexes — les textes du corpus (source : *wikisource: Fables choisies, mises en vers*, 19 e-édition). ⚠ **l'édition de référence n'est pas encore fixée** : le mémoire doit dire sur quelle édition le texte a été établi, et distinguer le texte de l'auteur des mises à jour orthographiques effectuées dans la base |
+| 29 | La Fontaine, J. de. *Fables*, livres I–XII (1668-1694). | ch. 2 et annexes — les textes du corpus (source : *wikisource: Fables choisies, mises en vers*, 19 e-édition). ⚠ **l'édition de référence n'est pas encore fixée** : le mémoire doit dire sur quelle édition le texte a été établi, et distinguer le texte de l'auteur des mises à jour orthographiques effectuées dans la base |
 
 ---
 
-## 2. Notices à fermer (statut B) — **non citables avant vérification**
+## 2. Ce que dit l'épreuve officielle de 3ᵉ année (notice 25) — analyse item par item
+
+Support : une dizaine de lignes de prose enfantine (Laure, fillette handicapée, reçoit un ordinateur
+portable ; son amie Sarra n'a pas de prix et est triste). **Le texte n'est pas conformé** :
+minuscules aux noms propres, espaces avant les virgules. Le mémoire le mentionne sans en
+faire une polémique : c'est un indice du rapport réel à la norme dans les supports évalués.
+
+| Item | Consigne | Forme | Code de compétence porté | Fablio couvre ? |
+|---|---|---|---|---|
+| 1 | « je relie par une flèche » | appariement | C2 | oui — `association` |
+| 2 | « j'entoure la bonne réponse » | QCM à 2 options | C2 | oui — `qcm` |
+| 3 | « je complète les phrases par des mots du texte » | texte à trous | C2 | oui — `texte_trous` |
+| 4 | « je remplace le mot souligné par un mot du texte » | substitution lexicale | C2 | oui — `texte_trous` (une réponse acceptée) |
+| 5 | « j'écris vrai ou faux » | jugement binaire | C2 | oui — `vrai_faux` |
+| 6 | « j'écris la phrase qui le montre » | **justification par preuve textuelle** | C2 | non — `question_ouverte` sans réponse acceptée → file de correction |
+| 7 | « pourquoi Sarra est-elle triste ? » | **inférence causale** | C3 | non — idem |
+| 8 | « "Laure est gentille" : j'écris la phrase qui le dit » | **inférence + preuve** | C4 | non — idem |
+
+**Trois conséquences, toutes utilisables dans le mémoire.**
+
+1. **Cinq items sur huit** relèvent de types que Fablio corrige automatiquement ; **les
+   trois plus exigeants** — ceux qui portent les codes C3 et C4, c'est-à-dire l'inférence
+   et la preuve textuelle — **sont précisément ceux que la correction automatique ne peut
+   pas couvrir**. Ce n'est pas un défaut de Fablio : c'est une propriété de la tâche. À
+   écrire au chapitre 4, et à rappeler au chapitre 8 comme limite structurelle.
+2. L'épreuve officielle n'est **pas notée sur une proportion de réussite** mais sur une
+   **échelle ordinale à quatre degrés** : aucune réponse correcte / pas de maîtrise
+   minimale / maîtrise minimale / maîtrise maximale, avec des seuils différents par
+   compétence (barème relevé : C1 = 4 pour la maîtrise minimale, 4,5–6 pour la maximale ;
+   C2 = 3 et 3,5–5 ; C3 = 3 et 3,5–4). Le score de Fablio est **sommatif et normalisé**
+   (note sur 1, arrondie au quart, meilleur score retenu) : il **ne peut pas exprimer la
+   « maîtrise minimale »**. L'écart est à nommer au chapitre 3, et à assumer au chapitre 8.
+3. Fablio ne propose **aucun item de substitution lexicale** (item 4) sous ce nom, mais le
+   type `texte_trous` l'autorise. La couverture est donc **par équivalence de tâche**, non
+   par identité de taxonomy : formulation à employer, plus exacte que « les huit types
+   couvrent les épreuves tunisiennes ».
+
+Les codes C1–C5 de la grille sont à interpréter avec prudence : la notice ne définit pas
+les compétences dans le corps de l'épreuve. **Ne pas inventer leur signification** ; les
+désigner comme « les codes portés en marge de l'épreuve », et rapprocher des trois
+orientations du programme de 2006 (notice 21) seulement si l'exemplaire officiel est
+retrouvé.
+
+---
+
+## 3. Décision D5 — absence d'accès aux chiffres du ministère tunisien
+
+L'auteur du mémoire n'a **pas accès** aux chiffres du ministère de l'Éducation (aucun
+résultat d'EGRA, aucun taux national de maîtrise de la lecture au primaire, aucun
+indicateur d'équipement par école). Position retenue, et elle est tenable :
+
+1. le chapitre 1 **constate l'indisponibilité publique** de ces résultats (notice 23 :
+   l'instrument existe, la diffusion n'est pas publique), au lieu de les estimer ;
+2. aucun chiffre tunisien de performance en lecture n'apparaît dans le mémoire ;
+3. la comparaison internationale reste **structurelle** (ce que les cadres prescrivent) et
+   jamais **ométrique** (ce que les élèves obtiennent) ;
+4. l'argument de nécessité du chapitre 7 change de nature : ce n'est pas « il manque une
+   preuve d'efficacité », c'est « **il n'existe pas de donnée locale exploitable sur la
+   lecture au primaire dans le périmètre accessible** — donc un dispositif nouveau doit
+   être évalué par ceux qui l'utilisent ». C'est plus honnête, et cela se défend.
+
+---
+
+## 4. Notices à fermer (statut B) — **non citables avant vérification**
 
 | Travail | État | Comment fermer |
 |---|---|---|
-| Chevallard, *L'anthropologie du didactique du curriculaire* | non revu | Presses Universitaires de Grenoble, 1998 — vérifier l'éditeur |
+| Chevallard, *L'anthropologie didactique du curriculaire* | non revu | Presses Universitaires de Grenoble, 1998 — vérifier l'éditeur |
 | Viallet, F. (1998). Le travail prescrit et le travail réel de l'enseignant, in Barbier (dir.), *L'analyse des pratiques* | non revu | PUF, « Pédagogues et pédagogie » — catalogue BnF/SUDOC |
 | Vygotski — zone proximale de développement | édition et traducteur non revus | *Pensée et langage*, Editions sociales, 1985 ; vérifier la pagination |
 | Wood, Bruner & Ross (1976), *Scaffolding* | non revu | *JCP* 4(1), 89-96 — DOI |
@@ -88,7 +172,7 @@ unesdoc.unesco.org, JRC (au moyen de notices dérivées), presse tunisienne.
 | Livre blanc de la consultation éducative tunisienne | non obtenu | site du ministère / Conseil supérieur de l'éducation |
 | Cadre d'usage de l'IA en éducation (14 juin 2025) | **page IH2EF consultée, mais le texte lui-même non lu** | ouvrir education.gouv.fr, joindre la référence officielle |
 
-## 3. Recherches restées vides (statut C) — consignées comme telles
+## 5. Recherches restées vides (statut C) — consignées comme telles
 
 | Ce que je cherchais | Résultat | Conséquence pour le mémoire |
 |---|---|---|
@@ -104,7 +188,7 @@ unesdoc.unesco.org, JRC (au moyen de notices dérivées), presse tunisienne.
 
 ---
 
-## 4. Journal de recherche (extraits)
+## 6. Journal de recherche (extraits)
 
 | Date | Requête | Retenu |
 |---|---|---|
@@ -124,7 +208,7 @@ unesdoc.unesco.org, JRC (au moyen de notices dérivées), presse tunisienne.
 | 2026-10 | `Tufi Klemm IJETHE 2025 394 études` | négatif → suppression |
 | 2026-10 | `CRCN décret 2019-919 BO` | NOR MENE1915146D + note de service 2022 |
 
-## 5. Ce que cette bibliographie interdit désormais d'écrire
+## 7. Ce que cette bibliographie interdit désormais d'écrire
 
 1. « La Tunisie a tel résultat PIRLS/TIMSS » — **aucune source vérifiée**.
 2. « Les études montrent un effet de +0,4 sur la lecture » — **chiffre non retrouvé**.
@@ -132,3 +216,7 @@ unesdoc.unesco.org, JRC (au moyen de notices dérivées), presse tunisienne.
 4. « Les instructions officielles tunisiennes prescrivent… » — **non obtenu**.
 5. Tout chiffre DEPP qui ne figure pas dans les deux notices A.13 / A.14.
 6. « Fablio est le premier dispositif de ce type » — **aucune revue systématique n'a été menée**.
+7. « L'EGRA tunisien montre que… » — l'**instrument** est attesté (notice 23), ses
+   **résultats** ne sont pas publics : on cite l'existence et l'usage de l'instrument, jamais un niveau de performance.
+8. « Les épreuves tunisiennes sont de type QCM » — l'épreuve analysée compte **trois items
+   sur huit** exigeant une production écrite justifiée (§ 2) : la généralisation serait fausse.

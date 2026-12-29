@@ -394,5 +394,21 @@ l'audit :
 2. Volume et format exigés par l'établissement (nombre de pages, rendu PDF ou LaTeX,
    marges, pagination des annexes).
 3. Politique d'anonymisation : nom de la plateforme, URL, établissement, academy.
-4. Accès aux bases bibliographiques (CBC, Cairn, HAL, ResearchGate) ou à un catalogue
-   universitaire : la bibliographie doit être **vérifiée**, pas seulement plausible.
+4. ~~Accès aux bases bibliographiques~~ — **fait** : 25 notices vérifiées avec identifiant,
+   4 travaux retirés faute de notice, 8 recherches consignées comme vides
+   (`memoire/02-BIBLIOGRAPHIE-VERIFIEE.md`).
+
+---
+
+## 16. Faits vérifiés après l'audit, pendant la rédaction
+
+Ils complètent § 13 et § 14 ; tous trois sont contrôlables dans le dépôt et ont été employés
+au chapitre 1.
+
+| # | Fait vérifié | Preuve | Portée pour le mémoire |
+|---|---|---|---|
+| 1 | Le corpus compte **80 exercices = 10 fables × 8 types**, avec exactement **une question ouverte par fable** | `scripts/donnees-fablio.mjs` (clés `qcm`, `vrai_faux`, `texte_trous`, `ordre`, `association`, `question_ouverte`, `video_interactive`, `h5p` : dix occurrences chacune) | la part non auto-corrigible du corpus est **10/80 = 12,5 %** : chiffre exact, à opposer à toute demande de « preuve d'automatisation » |
+| 2 | Sur ces dix questions ouvertes, **neuf** portent des mots-clés (`reponsesAcceptees`) et **une seule n'en porte aucun** | `scripts/donnees-fablio.mjs:115,186,257,327,397,467,537,607,677,747` — la ligne 257 porte la liste vide | la file de correction manuelle n'est pas un artifice de démo : un item y est structurellement. Mais l'auto-correction d'un item ouvert est une **égalité normalisée de chaînes**, donc elle reconnaît un mot recopié, pas une phrase |
+| 3 | Aucun classement par score n'est exposé : les listes d'élèves sont **triées par pseudonyme** | `src/lib/statistiques.ts:210` et `:593` (`localeCompare` sur `pseudo`) ; le « cinq premiers sur cent » n'existe que dans `docs/SIMULATION-RESULTATS.md:150` | appui vérifiable de l'alignement sur Black & Wiliam (la notation et le classement peuvent déprimer l'engagement). A été un effet de la destination, pas une application de la littérature — à dire tel quel |
+| 4 | Notation d'un choix multiple à réponse unique = **tout ou rien**, par pénalisation des options erronées | `src/lib/exercices.ts:249-266` : `Math.max(0, (hits − faux) / Math.max(1, cor.size))` ; arrondi au quart en `:241` | **biais d'interprétation du taux de réussite** (77,9 % / 77,6 % / 86,4 % par niveau) : un élève qui a trouvé et a hésité marque 0. À écrire au chapitre 3 (§ 3.3) et au chapitre 8, jamais à taire |
+| 5 | Les niveaux de la cohorte sont nommés **CE2 / CM1 / CM2** (système français) alors que le terrain visé est tunisien (3ᵉ à 6ᵉ année de base) | `scripts/donnees-fablio.mjs`, champ `niveau` | point de raccord non traité : annoncé au chapitre 1 § 1.5, à trancher au chapitre 4 (§ 4.2). Un niveau mal nommé décale les attentes d'épreuve |
