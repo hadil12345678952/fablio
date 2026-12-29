@@ -1,0 +1,433 @@
+# Plan académique détaillé du mémoire
+
+**Phase 2 — proposition de plan définitif, construite sur l'inventaire vérifié
+(`memoire/00-AUDIT-DU-DISPOSITIF.md`).**
+
+Le plan reprend l'architecture demandée (trois parties, huit chapitres) en la
+**recalant** sur ce que la plateforme fait réellement, et en traitant le point le plus
+délicat : l'absence, à ce jour, de données recueillies en classe.
+
+---
+
+## 1. Titre et positionnement
+
+Trois propositions, de la plus descriptive à la plus argumentative :
+
+1. **« Concevoir un environnement numérique d'apprentissage de la lecture par la
+   fable au cycle 3. Ingénierie pédagogique, moteur d'exercices et suivi des
+   apprentissages — réalisation de la plateforme Fablio. »**
+2. **« De la fable au parcours interactif. Transformation du support de lecture et
+   outillage de l'évaluation formative au cycle 3 : conception et développement d'une
+   plateforme web. »**
+3. **« Enseigner la lecture avec des fables numérisées. Conception, réalisation et
+   validation d'un dispositif interactif de compréhension et de production d'écrit au
+   CE2–CM2. »**
+
+Recommandation : la **1**, parce qu'elle nomme les trois contributions attendues d'un
+Master *professionnel* — l'intention, le dispositif, la réalisation — et qu'elle borne
+explicitement le périmètre scolaire (cycle 3).
+
+## 2. Problématique
+
+Le support-fable occupe une place stable dans l'enseignement du français au primaire,
+mais son exploitation dépend presque entièrement de l'ingéniosité de l'enseignant :
+le texte, la questioning, la correction et le suivi reposent sur des préparations
+manuelles et sur des traces papier difficilement exploitables. Le numérique permet
+d'interrompre la lecture par la question, de corriger instantanément une partie des
+réponses, et de conserver une trace structurée de chaque tentative. Pourtant, la
+littérature et la pratique enseignent que l'ajout d'écrans ne produit pas
+mécaniquement des apprentissages : un outil mal conçu déporte la charge cognitive
+vers l'interface, et une correction automatique mal calibrée évalue la recognition
+plus que la compréhension.
+
+**Problématique retenue :**
+
+> Dans quelle mesure la conception et le développement d'un environnement numérique
+> interactif adossé au support-fable transforment-ils, au cycle 3, les conditions
+> d'enseignement de la lecture et de l'écriture — et que donnent-elles effectivement à
+> faire à l'élève, à décider à l'enseignant, et à mesurer sur les apprentissages ?
+
+Trois questions de recherche, chacune reprise par une partie :
+
+* **QR1 (didactique)** — Que devient la transposition didactique d'une fable lorsque
+  l'enseignant peut découper le texte en séquences et insérer une question à un point
+  précis du récit ?
+* **QR2 (ingénierie)** — Quels compromis de conception faut-il pour que l'automatisation
+  de la correction **renforce** au lieu de déposséder l'enseignant de son évaluation ?
+* **QR3 (évaluation et données)** — Quelles traces une plateforme doit-elle enregistrer,
+  et quelles indicateurs en tirer, pour étayer une évaluation formative et un réglage
+  de l'enseignement ?
+
+**Hypothèses de travail** (à discuter en conclusion, non à démontrer par des données
+que le mémoire ne possède pas) : H1 la séquentialité du parcours fait de l'objet-fable
+un objet de travail ; H2 le `NULL` de correction (file d'attente) est une condition
+d'acceptabilité du dispositif par les maîtres ; H3 sans indice de difficulté d'item ni
+comparaison possible, les statistiques produites renseignent la classe, pas l'élève.
+
+## 3. Méthodologie déclarée
+
+Le mémoire revendique une **démarche de recherche de conception** (design-based
+research, itérations analyse → conception → réalisation → épreuve), articulée en
+quatre registres de preuve, de force décroissante :
+
+1. **Analyse de l'existant** (didactique du français, usages de la fable, travaux sur
+   l'évaluation formative et le learning analytics) → partie I ;
+2. **Caution technique par l'exécution** : 194 contrôles de bout en bout, 482 contrôles
+   de recette sur l'API réelle, 42 pages rendues, types et lint à zéro → chapitre 5 ;
+3. **Validation par jeu de données simulé** : 100 élèves, 5 754 tentatives, corpus
+   déterministe reproductible → chapitre 5 et annexe ;
+4. **Protocole d'évaluation en classe, rédigé et non mis en œuvre** → chapitre 7,
+   limitation assumée et discutée au chapitre 8.
+
+Cette hiérarchie doit apparaître dès l'introduction : elle interdit la confusion
+entre « la plateforme compte bien » et « la plateforme fait apprendre mieux ».
+
+---
+
+## 4. Plan détaillé
+
+### INTRODUCTION GÉNÉRALE (6–8 p.)
+
+1. Contexte : numérisation des écoles, hétérogénéité des équipements, persistance du
+   manuel comme support unique de la séance de lecture.
+2. Le français au cycle 3 : compréhension, lexique, production d'écrit ; la fable comme
+   objet scolaire à fortes contraintes (brièveté, morale, personnages-animaux).
+3. Ce que le numérique change de façon spécifique : interruption de la lecture par la
+   question, retour immédiat, conservation de la trace.
+4. Limites connues : écran-addiction, superficialité du clic, outils « prêts à penser »
+   qui masque l'ingénierie, dépendance à des plateformes dont on ne maîtrise pas les
+   données.
+5. Terrain et objet : Fablio, plateforme conçue, développée et déployée dans le cadre de
+   ce mémoire ; trois espaces (enseignant, élève, analyse).
+6. Problématique, questions de recherche, hypothèses (§ 2 ci-dessus).
+7. Méthodologie et statut des données (§ 3) — annonce explicite de l'absence d'
+   expérimentation.
+8. Annonce du plan.
+
+### PARTIE I — CADRE THÉORIQUE ET CONCEPTUEL
+
+#### Chapitre 1 — Technologies numériques et faits éducatifs (16–20 p.)
+
+1.1 Genèse des technologies éducatives : de l'enseignement programmé au
+   *learning with technology* (Jonassen) plutôt qu'au *learning from technology*.
+1.2 Numérisation des ressources et environnements numériques d'apprentissage (ENA /
+   LMS) : ce qu'un ENA standard fournit, ce qu'il ne fournit pas pour le cycle 3.
+1.3 Interactivité : distinction entre interactivité **opérationnelle** (le clic) /
+   **structurelle** (le système répond à l'état du savoir de l'élève) /
+   **cognitive** (l'activité mentale de l'élève). *Ancre dispositif : les huit types
+   d'exercices ne produisent de l'interactivité cognitive que si la consigne exige une
+   inférence — d'où le rôle des questions ouvertes non auto-corrigées.*
+1.4 Apprentissage actif, autonomie, charge cognitive (Sweller) : coût de navigation,
+   effet de l'immédiateté du feedback. *Ancre : deux rubriques seulement côté élève,
+   score arrondi au quart pour rester lisible.*
+1.5 Apports et limites mesurés dans la littérature ; la question de l'équité
+   numérique et de la continuité pédagogique hors connexion. *Ancre : polices
+   auto-hébergées, aucune ressource tierce, synthèse vocale à trois replis.*
+1.6 Synthèse : trois conditions de pertinence d'un outil — fidélité au programme,
+   maîtrise enseignante, exploitabilité des traces.
+
+#### Chapitre 2 — La fable comme support didactique (18–22 p.)
+
+2.1 Définition et invariants du genre (récit bref, anthropomorphisme, double énonciation,
+   morale) ; statut scolaire de la fable, de la lecture « morale » à la lecture
+   analytique.
+2.2 Prescriptions et pratiques : place de la fable dans l'enseignement du français au
+   primaire ; mémorisation, récitation, dictée, réécriture.
+2.3 La fable en **lecture** : identification des personnages, reconstruction de la
+   trame, inférences sur le comportement, compréhension de l'implicite (le second
+   sens de la morale), ton et ironie.
+2.4 La fable en **écriture** : réécriture d'une chute, transcription de la morale en
+   situation moderne, transformation de points de vue, rédaction d'une fable
+   (invention contrainte).
+2.5 Vocabulaire et syntaxe : le lexique vieilli comme obstacle et comme ressource ;
+   accords, temps du récit.
+2.6 **Transposition didactique** (Chevallard) appliquée au corpus : le pôle
+   « savoir savant » (le texte, sa langue, sa morale) → savoir enseigné → savoir
+   évalué. *Ancre dispositif : c'est exactement ce que matérialise l'éditeur de
+   parcours — l'enseignant découpe, questionne, corrige, note.*
+2.7 De l'objet-livre au parcours interactif : ce que la numérisation **gagne**
+   (segmentation, retour immédiat, trace) et ce qu'elle **met en risque** (surcharge illustrative,
+   éclatement de la continuité de lecture, perte de la dimension orale et du dire-dire).
+   *Ancre : dix illustrations distinctes, une par fable, légendées par la scène peinte —
+   l'image au service de la vérification, pas de la décoration.*
+2.8 Conclusion du chapitre : la fable est un support à forte affordance évaluative,
+   mais son exploitation suppose un outillage léger que le marché n'offre pas au
+   primaire francophone — d'où le développement d'une plateforme propre.
+
+#### Chapitre 3 — Interactivité, évaluation et données d'apprentissage (18–22 p.)
+
+3.1 Conception d'activités interactives : objet d'apprentissage, granularité,
+   scénarisation ; exercice vs tâche.
+3.2 **Typologie des exercices numériques** et ce que chaque type mesure réellement.
+   Tableau à construire : les 8 types de Fablio ↔ composante évaluée (repérage
+   d'information, inférence, mémorisation du récit, lexique, syntaxe, production
+   courte, attention vidéo, activité externe) ↔ limites.
+3.3 Notation partielle et seuils : ce que l'arrondi au quart, la pénalisation du
+   leurre et le seuil « tous items exacts » changent dans l'interprétation d'une
+   réponse. Discussion : le biais de reconnaissance dans les items à choix.
+3.4 **Feedback** : feedback de vérification vs feedback d'élaboration
+   (Hattie & Timperley) ; le dispositif fournit un message configuré par le maître
+   *et* le corrigé détaillé en cas d'erreur.
+3.5 Évaluation formative, sommative, diagnostique ; la question de la correction
+   automatisée des réponses libres et de son acceptabilité.
+3.6 **Learning analytics** : définitions, niveaux (trace → indicateur → inférence),
+   tableaux de bord enseignants, risques de quantification excessive et de
+   surveillance. *Ancre : distribution des choix, leurres, erreurs orthographiques
+   par trou, temps moyen, nombre d'élèves distincts par exercice — et l'absence
+   d'indice discriminant, discutée.*
+3.7 Du tableau de bord à la décision pédagogique : quelles informations changent
+   effectivement la séance suivante ; le statut des traces non exploitées.
+
+### PARTIE II — CONCEPTION ET DÉVELOPPEMENT DU DISPOSITIF
+
+#### Chapitre 4 — Analyse des besoins et conception pédagogique (18–22 p.)
+
+4.1 Origine du besoin : continuité du mémoire de recherche sur les fables ;
+   observation des pratiques (préparation manuelle, traces papier, absence de suivi
+   inter-séances).
+4.2 Utilisateurs et rôles : l'enseignant-auteur, l'élève de 8 à 11 ans, l'absence
+   délibérée d'administrateur et de parent ; contraintes d'usage (salle informatique,
+   tablette partagée, connexion d'école).
+4.3 Objectifs pédagogiques formulés (cinq) : comprendre un récit court, enrichir le
+   lexique, identifier la morale et son second sens, produire un écrit court,
+   autoriser l'auto-correction ; **objectifs non retenus** et pourquoi (récitation,
+   dictée, travail de groupe).
+4.4 **Modèle pédagogique de la plateforme** : la leçon-fable comme séquence
+   (observer → lire → comprendre → travailler la langue → écrire → morale), traduite
+   en cinq types de blocs ; règles de publication ; notion de classe et ciblage.
+4.5 Choix des huit types d'exercices : ce qui a été écarté (glisser-déposer libre,
+   dictée audio, atelier d'écriture longue) et le coût de ces renoncements.
+4.6 Cahier des charges : 27 exigences fonctionnelles + 9 exigences non fonctionnelles
+   (hors-ligne des ressources, absence de tiers, simplicité de l'élève, cloisonnement,
+   protection du mineur, reproductibilité des tests, coût d'exploitation nul,
+   hébergement gratuit, maintenance mono-développeur). *Version intégrée en annexe A.*
+4.7 Scénarios d'usage (trois, écrits en langage utilisateur) : première séance
+   de la Cigale en CE2 ; reprise autonome en CM2 avec vidéo interactive ; semaine de
+   suivi des questions ouvertes à corriger.
+4.8 Matrice de traçabilité besoin → fonction → écran → route d'API → table → test.
+
+#### Chapitre 5 — Architecture technique et réalisation (26–32 p.)
+
+5.1 Vue d'ensemble : une application unique rendu-serveur, PostgreSQL, hébergement
+   sur plateforme managée ; ce que le choix évite (deux codebases, API publique,
+   synchronisation).
+5.2 Frontend : App Router, composants, trois espaces, deux rubriques côté élève ;
+   gestion des états du parcours ; rendu des blocs ; éditeurs des huit types.
+5.3 Backend : 31 points d'entrée, routes d'authentification, de contenu, de soumission,
+   de statistiques ; absence de couche intermédiaire et ce que cela suppose en rigueur.
+5.4 **Moteur d'exercices** : logique pure partagée client/serveur ; table des règles
+   de notation (celle de l'audit § 6) ; normalisation linguistique des réponses ;
+   arrondi au quart ; cas `NULL`.
+5.5 **Cycle de vie d'une leçon** : création → composition de blocs (invariant d'ordre
+   sous transaction) → création d'exercices → validation de publication (règles
+   serveur) → ciblage par classe → visibilité élève. Organigramme.
+5.6 Parcours élève et notation : contrôle d'accès, quota de tentatives, tentative
+   numérotée, temps, feedback, corrigé ; calcul des points (meilleurs scores) ;
+   statut « terminée » ; sept badges.
+5.7 **Base de données** : modèle conceptuel (10 entités), modèle logique,
+   trois index ; discussion de `est_correct NULLABLE` et de `payload` JSONB
+   (polyvalence contre interrogeabilité).
+5.8 **Production des statistiques** : agrégations SQL et incohérences évitées
+   (distincts par exercice, moyenne des meilleurs scores, fenêtres de temps venues
+   de l'horloge de la base) ; export CSV.
+5.9 **Sécurité et données personnelles** : sessions, cloisonnement, bornage,
+   CSRF, réinitialisation à usage unique, médias ; conformité et risques ouverts.
+5.10 Qualité logicielle comme garantie du discours : suites de tests, recette sur
+   API réelle, validation des payloads par le moteur lui-même, contrôle d'unicité
+   binaire des illustrations, déploiement reproductible.
+5.11 Arbitrages et renoncements techniques (le plus instructif) : upload abandonné,
+   score H5P non récupérable, questions ouvertes non notées sans réponses attendues,
+   migration sans versionnement, agrégats non paginés, polices auto-hébergées.
+
+#### Chapitre 6 — Fonctionnalités et expérience utilisateur (20–24 p., captures)
+
+6.1 Entrée et comptes : inscription enseignant, codes de classe, connexion élève à
+   trois identifiants ; discussion sur la friction assumée du PIN.
+6.2 **Espace enseignant — créer** : formulaire de fable, éditeur de parcours
+   (ajouter, réordonner, dupliquer, masquer, aperçu élève), création des huit types
+   d'exercices, points, feedbacks, quota, publication.
+6.3 **Espace enseignant — diffuser** : codes de parrainage, ciblage par classe,
+   publication/dépublication et ses règles.
+6.4 **Espace élève — lire** : bibliothèque et ses trois statuts, parcours de lecture,
+   écoute (voix de l'enseignant, synthèse vocale, navigateur), images légendées.
+6.5 **Espace élève — répondre** : rendus des huit types, retour immédiat, corrigé,
+   tentatives restantes, points et badges, profil.
+6.6 **Espace d'analyse** : tableau de bord, fiche de fable, distribution des choix,
+   erreurs par trou, file de correction, fiche élève, classement, export CSV.
+6.7 Parcours complet illustré : la même fable vue par l'enseignant qui la compose,
+   l'élève qui la lit, le tableau de bord qui la rend lisible.
+6.8 Ergonomie perçue : ce que l'interface dit quand elle ne sait pas faire
+   (« Type non configurable en V1 »), messages d'erreur en français élève.
+
+*Note : les captures seront réelles, produites sur l'instance déployée selon un plan
+de capture de 24 vues (annexe F). Aucune capture ne sera simulée.*
+
+### PARTIE III — ÉPREUVE, EXPÉRIMENTATION ET DISCUSSION
+
+#### Chapitre 7 — Validation du dispositif et protocole d'expérimentation (20–24 p.)
+
+7.1 Scénario pédagogique complet (le cas « La Cigale et la Fourmi », CE2) :
+   niveau, objectifs, compétences, déroulé de la séance en cinq temps, consignes
+   élève, rôle du maître, rôle de la plateforme, modalités d'évaluation,
+   différenciation par le ciblage de classe. *Le scénario est écrit à partir des
+   blocs réellement présents dans le corpus.*
+7.2 Ce que la plateforme permet de faire dans ce scénario, et ce qu'elle ne permet pas
+   (la récitation, la discussion collective enregistrée).
+7.3 **Validation technique obtenue** : résultats des suites, exemples de mesures
+   (taux de réussite par type sur le jeu simulé, file de 33 corrections en attente,
+   215 fables terminées) en précisant leur nature de *données de maquette*.
+7.4 Ce que cette validation prouve, ce qu'elle ne prouve pas.
+7.5 **Protocole d'expérimentation proposé** : population (deux classes de CM1,
+   n ≈ 50), groupe apparié avec/ sans parcours interactif sur 6 fables, variables
+   dépendantes (compréhension littérale / inférentielle / lexique, motricité de
+   l'écrit court), instruments (pré-test, post-test différés 6 semaines, fiche de
+   preparation enseignante, questionnaire de charge perçue, entretiens), plan
+   d'analyse (ANOVA mixte ou modélisation hiérarchique, taille d'effet),
+   limites méthodologiques, biais, éthique (consentement, données de mineurs,
+   hébergement), calendrier.
+7.6 Indicateurs attendus du dispositif (taux d'engagement par fable, taux de
+   complétion, nombre moyen de tentatives par item, délai de correction des ouvertes).
+7.7 Comment les données réellement produites par la plateforme (numéro de tentative,
+   durée, distribution) se branchent sur ce protocole.
+
+#### Chapitre 8 — Évaluation du dispositif et discussion (18–22 p.)
+
+8.1 Grille d'évaluation multi-critères (pertinence pédagogique, utilité enseignante,
+   utilisabilité, accessibilité, interactivité, fiabilité de correction, pertinence
+   des indicateurs, protection des données, faisabilité d'exploitation) ; pour chacun :
+   ce qui est établi, ce qui est présumé, ce qui est manquant.
+8.2 Points forts établis par l'audit : autoriale enseignante, insertion de la question
+   dans le fil, partialité de la notation, file humaine de correction, légèreté de
+   la chaîne, cloisonnement.
+8.3 Limites : volet écriture mince, absence de mutualisation, indicateurs sans
+   inférence, accessibilité non certifiée, dépendance à un développeur unique,
+   périmètre juridique et RGPD à documenter.
+8.4 Conditions d'intégration dans les pratiques : temps de préparation,
+   infrastructure de l'école, place dans l'emploi du temps, formation, politique de
+   données de l'établissement ; ce qu'il faudrait pour passer d'un outil personnel à
+   un outil d'école.
+8.5 Relecture des trois questions de recherche et des hypothèses.
+8.6 Perspectives hiérarchisées : (a) écriture longue et annotation par le maître ;
+   (b) banque de fables partagée ; (c) indice de facilité et de discrimination par
+   item ; (d) import de médias et effacement RGPD ; (e) interopérabilité (LTS /
+   xAPI) ; (f) multilingue et adaptation au contexte tunisien / arabe ; (g) adaptation
+   du parcours.
+
+### CONCLUSION GÉNÉRALE (5–7 p.)
+
+Bilan ; objectifs atteints et non atteints ; apports pour la pratique enseignante ;
+compétences mobilisées (didactique du français, ingénierie pédagogique,
+développement full-stack, conduite d'un projet technique avec recette) ; limites
+réitérées ; réponse argumentée à la problématique ; perspectives.
+
+### BIBLIOGRAPHIE (APA 7ᵉ) ET ANNEXES
+
+Annexes prévues : A cahier des charges complet · B matrice besoins/fonctions ·
+C modèle conceptuel de données · D diagramme de cas d'utilisation ·
+E deux diagrammes de séquence · F plan de capture des 24 vues ·
+G le corpus de dix fables et ses illustrations · H un parcours de 12 blocs en détail ·
+I règles de notation par type (tableau exhaustif) · J protocole d'expérimentation ·
+K questionnaires et grilles · L extrait du rapport de tests · M journal de conception
+(decisions → motifs) · N extraits de code documentés.
+
+---
+
+## 5. Inventaire des figures et tableaux
+
+| # | Élément | Chap. | Mode de production prévu |
+|---|---|---|---|
+| F1 | Architecture générale (navigation, rendu serveur, API, base, hébergement) | 5.1 | SVG tracé à la main, sourcé sur le dépôt réel |
+| F2 | Diagramme de cas d'utilisation (2 acteurs, 14 cas) | 4.2/5 | Mermaid + export |
+| F3 | Deux diagrammes de séquence (soumettre une réponse ; publier une fable) | 5.5/5.6 | Mermaid |
+| F4 | Modèle conceptuel de données (10 entités, relations, colonnes utiles) | 5.7 | SVG (lecture plus stable que Mermaid sur 10 entités) |
+| F5 | Organigramme du cycle de vie de la leçon | 5.5 | SVG |
+| F6 | Carte des écrans (arborescence des 16 pages par espace) | 6 | SVG |
+| F7 | Schéma du parcours-fable (blocs 0..11 avec inserts d'exercices) | 4.4 | SVG |
+| F8–F19 | 12 captures réelles (création, éditeur, exercices, publication, codes, lecture, quatre types d'exercices, tableaux de bord, distribution, file de correction, CSV) | 6 | plan de capture sur l'instance déployée |
+| T1 | Huit types d'exercices ↔ composante évaluée ↔ limite | 3.2 | tableau rédigé |
+| T2 | Table des règles de notation réelles | 5.4 | dérivée du code, vérifiée |
+| T3 | Matrice besoin → fonction → écran → route → table → test | 4.8 | construite depuis l'audit |
+| T4 | Volumétrie du dispositif | 2 | mesurée |
+| T5 | Badges et paliers | 5.6 | vérifiée dans le code |
+| T6 | Inventaire des indicateurs analytics par écran | 5.8/6.6 | vérifié |
+| T7 | Tableau de sécurité / conformité (mécanisme, implémentation, risque ouvert) | 5.9 | issu de la revue |
+| T8 | Jeu de données simulé : résultats par niveau et par type | 7.3 | régénéré par script |
+| T9 | Grille d'évaluation multi-critères + statut de preuve | 8.1 | rédigée |
+| T10 | Limites et contremesures | 8.3 | rédigée |
+
+Les diagrammes seront **fournis en deux formats** (source textuelle Mermaid/SVG
+versionnée, rendu image) ; aucun ne représentera une architecture qui n'existe pas.
+
+## 6. Stratégie documentaire
+
+Principe : **aucune référence sans vérification**. Chaque entrée sera contrôlée en
+phase 3 (auteur, titre, année, éditeur, DOI ou URL stable) ; ce qui ne peut pas être
+vérifié est écarté ou cité comme «à confirmer » dans une note.
+
+Sept axes, avec les gisements à explorer (pistes, pas des citations validées) :
+
+1. **Théories de l'apprentissage et technologies** : constructivisme et socioconstructivisme
+   (Vygotski, Piaget), *learning with technologies* (Jonassen), socio-constructivisme
+   transposé aux environnements numériques, TICE au primaire.
+2. **Charge cognitive et interactivité** (Sweller, cognitive load theory ; travaux sur
+   les effets de décor et de redondance dans les supports multimédias ; Mayer).
+3. **Didactique du français et compréhension** : modèles de la compréhension
+   (Kintsch, van Dijk), didactique de la lecture (Goigoux, Cèbe & Thiébaut pour le
+   lexique, Charolles sur la cohérence textuelle, Halté sur le récit),
+   évaluation de la compréhension (PIRLS, rapports et cadres francophones).
+4. **La fable à l'école** : travaux sur le récit bref et l'animal allégorique ;
+   usages scolaires de La Fontaine ; mémoire et récitation ; littérature de jeunesse
+   à l'école primaire.
+5. **Évaluation formative et feedback** (Black & Wiliam ; Hattie & Timperley ;
+   Allal ; Scallon ; travaux francophones sur l'évaluation formatrice, Astolfi sur
+   l'erreur).
+6. **Learning analytics et tableaux de bord** (Siemens ; Ferguson ; Dawson ;
+   littérature critique sur les données en éducation, Selwyn ; cadre européen et
+   recommandations CNIL/UNESCO sur les données des mineurs).
+7. **Ingénierie pédagogique et conception de dispositifs** : scénarisation
+   (Audet, Paquette, Revaz ; modèle CID), objets d'apprentissage,
+   Design-Based Research (Brown ; Wang & Hannafin), cahier des charges et
+   ergonomie logicielle (Bastien & Scapin, critères ergonomiques).
+
+Production attendue de la phase 3 : une bibliographie APA 7 d'environ 70 à 90
+références dont au moins 40 % en français, hiérarchiée par axe, chaque fiche
+accompagnée d'une note de deux lignes indiquant **l'usage qui en est fait** dans le
+mémoire (concept, méthode, chiffre, contre-argument) — une référence citée sans
+fonction est écartée.
+
+## 7. Volume et calendrier de rédaction
+
+| Étape | Contenu | Volume visé |
+|---|---|---|
+| 0 | Introduction | 6–8 p. |
+| I | Chapitres 1 à 3 | 52–64 p. |
+| II | Chapitres 4 à 6 | 64–78 p. |
+| III | Chapitres 7 à 8 | 38–46 p. |
+| — | Conclusion + bibliographie + annexes A–N | 12 p. + 30–50 p. |
+| **Total corps** | **≈ 175–200 p.** (≈ 48 000–55 000 mots) | annexes hors pagination principale |
+
+Ordre de rédaction proposé (pour éviter d'écrire la théorie avant de savoir ce
+qu'elle éclaire) : **5 → 4 → 6 → 7 → 8 → 3 → 2 → 1 → introduction → conclusion**,
+c'est-à-dire partir du dispositif connu, remonter vers le cadre, puis rédiger l'entrée.
+La relecture de cohérence (phase 5) portera sur trois vérifications automatisables :
+(1) chaque fonctionnalité citée dans le mémoire figure dans l'audit ; (2) chaque
+référence citée en bibliographie est vérifiée ; (3) aucune donnée chiffrée n'apparaît
+sans sa source (code, requête, rapport de test ou table simulée).
+
+## 8. Ce que ce plan change au canevas initial, et pourquoi
+
+1. Le chapitre 7 devient **validation technique + protocole** : la demande initiale
+   prévoyait « si une expérimentation réelle est possible ». Elle ne l'est pas encore ;
+   le canevas est donc adapté, et le chapitre reste substantiel parce qu'il contient le
+   scénario pédagogique complet et la démonstration que l'outil mesure bien quelque chose.
+2. Le chapitre 2 gagne une section sur la **transposition didactique matérialisée**
+   par l'éditeur : c'est le concept qui relie le cadre théorique à la réalisation,
+   donc le fil rouge du mémoire.
+3. Le chapitre 3 intègre une discussion sur les **limites de la correction
+   automatique**, directement issue d'un choix de conception réel (le `NULL`).
+4. Une partie « arbitrages et renoncements » est ajoutée au chapitre 5 : dans un
+   mémoire professionnel, ce qui a été écarté et pourquoi vaut plus qu'une liste de
+   fonctionnalités.
+5. Les risques ouverts de sécurité et de conformité sont **assumés dans le corps**
+   (chap. 5.9 et 8.3) au lieu d'être cachés : ils témoignent d'une conduite
+   responsable du projet, notamment sur les données de mineurs.
