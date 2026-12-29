@@ -110,6 +110,7 @@ pour sa scène (`public/images/fables/`, nom dérivé du titre, `npm run visuels
 | `npm run verifier:cohorte` | recette de la cohorte **par l'API réelle** (496 contrôles) |
 | `npm run test:pages` | les pages de l'app rendues avec ces données (54 rendus, 0 échec) |
 | `npm run niveaux` | retabulation CE2/CM1/CM2 → 3ᵉ/4ᵉ/5ᵉ année ; simulateur par défaut, `--executer` pour écrire, `--codes` pour les préfixes |
+| `npm run corpus` | **analyse le corpus de fables** : ce que chaque item demande vraiment, et écrit `docs/CORPUS-FABLES.md` (`--strict` sort sur 1 si une anomalie subsiste) |
 | `npm run test:e2e` | **suite fonctionnelle de bout en bout** (194 vérifications, serveur réel) |
 | `npm run visuels` | géométrie et unicité des illustrations (une fable, une photo) ; `visuels:verser` recode ce qui dépasse |
 | `npm run comptes` | régénère `docs/COMPTES-DEMO.md` |

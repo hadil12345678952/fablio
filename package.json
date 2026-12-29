@@ -23,6 +23,7 @@
     "test:pages": "node tests/pages-cohorte.mjs",
     "comptes": "node scripts/liste-comptes.mjs",
     "niveaux": "node scripts/renommer-niveaux.mjs",
+    "corpus": "node scripts/analyse-corpus.mjs",
     "visuels": "node scripts/normaliser-visuels.mjs",
     "visuels:verser": "node scripts/normaliser-visuels.mjs --verser"
   },
