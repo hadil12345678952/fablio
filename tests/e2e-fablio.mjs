@@ -1141,6 +1141,64 @@ section("22. Page d'accueil : contenu réel, aucune donnée inventée");
     `titre réel : ${titre}`
   );
 }
+section("23. Illustrations : une fable, sa propre photo");
+{
+  // Le corpus est la source de vérité ; l'application doit servir ces fichiers.
+  const { FABLES, slugDe } = await import("../scripts/donnees-fablio.mjs");
+  verifier(
+    "le corpus attribue un visuel distinct à chaque fable",
+    new Set(FABLES.map((f) => f.visuel)).size === FABLES.length,
+    `${new Set(FABLES.map((f) => f.visuel)).size} visuel(s) pour ${FABLES.length} fables`
+  );
+
+  // Deux fables peuvent porter deux noms de fichiers DIFFÉRENTS pour les mêmes
+  // octets (c'est exactement la panne signalée) : on compare les octets servis.
+  const vues = new Map();
+  for (const fable of FABLES) {
+    const res = await fetch(`${BASE}${fable.visuel}`);
+    const octets = res.status === 200 ? new Uint8Array(await res.arrayBuffer()) : new Uint8Array();
+    // `crypto.digest()` n'existe qu'à partir de Node 24 ; `subtle` passe partout.
+    const somme = octets.length
+      ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1", octets)))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("")
+      : "absent";
+    verifier(
+      `« ${fable.titre} » → ${fable.visuel.split("/").pop()} est servie (200, jpeg, non vide)`,
+      res.status === 200 &&
+        (res.headers.get("content-type") ?? "").startsWith("image/jpeg") &&
+        octets.length > 10_000,
+      `reçu ${res.status} ${res.headers.get("content-type")} ${octets.length} octets`
+    );
+    verifier(
+      `« ${fable.titre} » n'a pas la photo d'une autre fable`,
+      !vues.has(somme) || vues.get(somme) === fable.titre,
+      `mêmes octets que ${vues.get(somme)}`
+    );
+    vues.set(somme, fable.titre);
+
+    // Le nom doit rester dérivé du titre : un renommage sauvage casse la règle.
+    verifier(
+      `le nom de fichier suit le titre « ${fable.titre} »`,
+      fable.visuel === `/images/fables/${slugDe(fable.titre)}.jpg`,
+      fable.visuel
+    );
+  }
+
+  const optimisees = await Promise.all(
+    FABLES.map((f) =>
+      fetch(
+        `${BASE}/_next/image?url=${encodeURIComponent(f.visuel)}&w=640&q=75`
+      ).then((r) => r.status)
+    )
+  );
+  verifier(
+    "l'optimiseur Next rend les dix illustrations (aucun 400/500)",
+    optimisees.every((s) => s === 200),
+    `statuts ${optimisees.join(",")}`
+  );
+}
+
 // Comptes-jetons de la campagne (enseignants *.fablio.test, élèves max…/pb…/e…/ok…)
 // et remises à zéro du bornage : la suite doit rester REJOUABLE immédiatement.
 const netoya = await supprimerComptesJeton(BASE_CLIENT, SUFFIXE);

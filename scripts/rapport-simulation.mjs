@@ -17,6 +17,7 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
+import { SCENES, slugDe } from "./donnees-fablio.mjs";
 
 const BASE = (
   process.argv.find((a) => a.startsWith("--base="))?.slice(7) ||
@@ -223,6 +224,20 @@ for (const ens of enseignants) {
 // ---------------------------------------------------------------------------
 // 3. écriture du rapport
 // ---------------------------------------------------------------------------
+// Un visuel par fable : `image_url` est une donnée, pas un calcul — elle peut donc
+// redevenir fausse sans que le code change. On la relève en base et on la confronte au
+// corpus (nom dérivé du titre, scène décrite dans SCENES).
+const visuels = (
+  await client.query(
+    `SELECT f.titre, min(f.image_url) AS image_url, count(*)::int AS lignes,
+            count(DISTINCT f.image_url)::int AS variantes
+       FROM fables f JOIN enseignants e ON e.id = f.enseignant_id
+      WHERE e.email LIKE $1
+      GROUP BY f.titre ORDER BY min(f.cree_le)`,
+    [MARQUE]
+  )
+).rows;
+
 const t = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
 const table = (entetes, lignes) =>
   `| ${entetes.join(" | ")} |\n| ${entetes.map(() => "---").join(" | ")} |\n` +
@@ -230,6 +245,16 @@ const table = (entetes, lignes) =>
     // Le `|` casserait le tableau Markdown : on l'échappe cellule par cellule.
     .map((r) => `| ${r.map((c) => t(c).replace(/\|/g, "\\|")).join(" | ")} |`)
     .join("\n");
+
+const tableVisuels = table(
+  ["Fable", "Illustration", "Scène réellement peinte", "Variantes en base"],
+  visuels.map((v) => [
+    v.titre,
+    "`" + String(v.image_url ?? "").split("/").pop() + "`",
+    SCENES[slugDe(v.titre)] ?? "—",
+    v.variantes === 1 ? "1 ✓" : `${v.variantes} ⚠️`,
+  ])
+);
 
 const date = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
@@ -408,6 +433,23 @@ ${table(
 L'écart entre le premier et le dernier (${t(classement[0]?.points_pct)} % contre
 ${t(classement.at(-1)?.points_pct)} %) est volontaire : une classe homogène ne
 montre rien. La page \`/enseignant/eleves/[id]\` détaille chaque profil.
+
+## Un visuel par fable
+
+Dix fables, dix illustrations. Le nom du fichier est **dérivé du titre** dans le corpus
+(\`slugDe\`, \`scripts/donnees-fablio.mjs\`) et chaque image est décrite par la scène
+qu'elle peint (\`SCENES\`), reprise en texte alternatif et en légende du bloc \`image\` du
+parcours : une photo qui raconterait une autre fable se voit donc à l'œil. Le contrôle est
+**binaire**, pas textuel — deux noms différents peuvent désigner les mêmes octets.
+
+${tableVisuels}
+
+Quatre garde-fous tiennent ensemble : \`validerCohorte()\` (fichier présent, empreinte md5
+unique), l'assertion qui suit le \`COMMIT\` du seed (\`count(distinct image_url)\` ≥
+\`count(distinct titre)\` en base — la colonne « Variantes » ci-dessus),
+\`scripts/verifier-cohorte.mjs\` (alignement \`blocs_fable\` ↔ \`fables.image_url\`) et la
+section 23 de \`tests/e2e-fablio.mjs\` (octets réellement servis). \`npm run visuels\`
+rappelle la géométrie du corpus (1000×545, JPEG, ≤ 200 ko) et signale une copie.
 
 ## Voir l'application avec ces données
 

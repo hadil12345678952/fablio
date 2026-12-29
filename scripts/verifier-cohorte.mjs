@@ -25,7 +25,13 @@
 // ---------------------------------------------------------------------------
 
 import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { FABLES } from "./donnees-fablio.mjs";
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const BASE = (
   process.argv.find((a) => a.startsWith("--base="))?.slice(7) ||
@@ -93,7 +99,7 @@ const lire = async (chemin, entetes = {}) => {
 };
 
 const fables = await client.query(
-  `SELECT f.id, f.titre, e.id AS enseignant_id, e.email, e.nom AS enseignant,
+  `SELECT f.id, f.titre, f.image_url, e.id AS enseignant_id, e.email, e.nom AS enseignant,
           (SELECT count(*) FROM blocs_fable b WHERE b.fable_id = f.id AND b.visible) AS blocs_visibles,
           (SELECT count(*) FROM exercices x WHERE x.fable_id = f.id AND x.publie) AS exercices_publies
      FROM fables f JOIN enseignants e ON e.id = f.enseignant_id
@@ -158,6 +164,23 @@ for (const [enseignantId, sesFables] of parMaitre) {
     `le compte contient ${FABLES_ATTENDUES} fables`,
     `${sesFables.length}`
   );
+
+  // Une fable qui affiche l'illustration d'une autre perd l'élève : le catalogue
+  // doit porter autant d'URLs d'images que de titres.
+  const visuelsDuMaitre = new Set(sesFables.map((f) => f.image_url));
+  valider(
+    visuelsDuMaitre.size === sesFables.length,
+    "une illustration différente par fable",
+    `${visuelsDuMaitre.size} visuel(s) pour ${sesFables.length} fables`
+  );
+  for (const f of sesFables) {
+    const attendue = FABLES.find((x) => x.titre === f.titre);
+    valider(
+      attendue && f.image_url === attendue.visuel,
+      `« ${f.titre} » porte bien son propre visuel`,
+      `en base ${f.image_url}, attendu ${attendue?.visuel}`
+    );
+  }
 
   // --- 2. aller-retour de publication, sur chaque fable ---
   const aTester = MAX_FABLES ? sesFables.slice(0, MAX_FABLES) : sesFables;
@@ -299,6 +322,50 @@ valider(
 
 console.table(synthese);
 console.log(`\nExport CSV cumulé : ${totalCsv} ligne(s) de résultats.`);
+
+// ---------- corpus visuel : fichiers présents, distincts, et alignés en base ----------
+const urlsAttendus = new Set(FABLES.map((f) => f.visuel));
+valider(
+  urlsAttendus.size === FABLES.length,
+  "le corpus déclare une illustration par fable",
+  `${urlsAttendus.size} URL(s) pour ${FABLES.length} fables`
+);
+const empreintes = new Map();
+for (const urlImage of urlsAttendus) {
+  const fichier = path.join(RACINE, "public", urlImage);
+  const existe = fs.existsSync(fichier);
+  valider(existe, `le fichier ${urlImage} est dans le dépôt`, "introuvable sous public/");
+  if (!existe) continue;
+  const somme = (await import("node:crypto"))
+    .createHash("md5")
+    .update(fs.readFileSync(fichier))
+    .digest("hex");
+  valider(
+    !empreintes.has(somme),
+    `${urlImage} n'est pas une copie d'une autre illustration`,
+    `identique à ${empreintes.get(somme)}`
+  );
+  empreintes.set(somme, urlImage);
+}
+
+// Les images des parcours (blocs `type='image'`) doivent suivre fables.image_url :
+// c'est le bloc que l'élève voit en tête de lecture, pas la colonne de la table.
+const blocsImage = await client.query(
+  `SELECT DISTINCT f.titre, b.contenu ->> 'url' AS url, f.image_url
+     FROM blocs_fable b
+     JOIN fables f ON f.id = b.fable_id
+     JOIN enseignants e ON e.id = f.enseignant_id
+    WHERE b.type = 'image' AND e.email LIKE $1`,
+  [`%${DOMAINE}`]
+);
+for (const b of blocsImage.rows) {
+  valider(
+    b.url === b.image_url,
+    `le bloc image de « ${b.titre} » porte la même illustration que la fable`,
+    `bloc ${b.url}, fable ${b.image_url}`
+  );
+}
+
 console.log(`Résultat : ${ok} contrôle(s) réussi(s), ${echecs.length} échec(s).`);
 if (echecs.length) {
   console.log("\nÉchecs détaillés :");

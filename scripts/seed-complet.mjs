@@ -41,10 +41,15 @@
 
 import "dotenv/config";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
 import pg from "pg";
 import { chargerContrat } from "./contrat-fablio.mjs";
 import { ENSEIGNANTS, FABLES, PRENOMS, PROFILS } from "./donnees-fablio.mjs";
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // `--forcer` seul = SIMULATION de la reconstruction ; `--forcer --executer` = VRAIE
 // reconstruction. Mélanger les deux serait un `rm -rf` déguisé en option de style.
@@ -163,8 +168,10 @@ function construireBlocs(fable, idsExercices) {
   pousser("image", "Observe l'illustration", {
     source: "url",
     url: fable.visuel,
-    alt: `Illustration de « ${fable.titre} »`,
-    legende: `« ${fable.titre} » — illustration de démonstration.`,
+    // La légende décrit la scène peinte : si l'image est celle d'une autre fable,
+    // l'incohérence saute aux yeux (et sous un lecteur d'écran).
+    alt: fable.scene || `Illustration de « ${fable.titre} »`,
+    legende: fable.scene || `« ${fable.titre} » — illustration.`,
   });
   pousser("exercice", "Comprendre l'histoire", {}, idsExercices.qcm);
   pousser("exercice", "Vrai ou faux", {}, idsExercices.vrai_faux);
@@ -252,6 +259,7 @@ async function insererEnMasse(client, table, colonnesSpec, lignes, retournant) {
 async function validerCohorte() {
   const { validerPayload, validerContenuBloc, TYPES_EXERCICES } = await chargerContrat();
   const anomalies = [];
+  const VISUELS_VUS = new Set();
 
   for (const fable of FABLES) {
     for (const type of ORDRE_TYPES) {
@@ -279,11 +287,38 @@ async function validerCohorte() {
     if (!["facile", "moyen", "difficile"].includes(fable.difficulte)) {
       anomalies.push(`${fable.titre} : difficulté « ${fable.difficulte} » hors enum`);
     }
+
+    // Une fable sans sa propre illustration est une anomalie de contenu, pas un
+    // détail : l'enfant juge la fable d'abord par l'image. Le nom est dérivé du
+    // titre dans donnees-fablio.mjs, donc ici on ne peut plus que constater.
+    if (!fable.scene) {
+      anomalies.push(`${fable.titre} : aucune description de scène (SCENES incomplet)`);
+    }
+    if (!fable.visuel?.startsWith("/images/fables/")) {
+      anomalies.push(`${fable.titre} : visuel hors du corpus local (${fable.visuel})`);
+    } else if (!VISUELS_VUS.has(fable.visuel)) {
+      VISUELS_VUS.add(fable.visuel);
+      if (!fs.existsSync(path.join(RACINE, "public", fable.visuel))) {
+        anomalies.push(`${fable.titre} : fichier d'image absent public${fable.visuel}`);
+      }
+    }
+  }
+
+  // Deux fables, la même image ? Interdit, même sous des noms de fichiers différents.
+  const empreintes = new Map();
+  for (const urlVisuel of VISUELS_VUS) {
+    const fichier = path.join(RACINE, "public", urlVisuel);
+    if (!fs.existsSync(fichier)) continue;
+    const somme = crypto.createHash("md5").update(fs.readFileSync(fichier)).digest("hex");
+    if (empreintes.has(somme)) {
+      anomalies.push(`illustrations identiques : ${urlVisuel} = ${empreintes.get(somme)}`);
+    } else empreintes.set(somme, urlVisuel);
   }
 
   console.log(
     `Validation moteur : ${FABLES.length} fables × ${ORDRE_TYPES.length} types ` +
-      `(${FABLES.length * ORDRE_TYPES.length} payloads) + ${FABLES.length * 12} blocs`
+      `(${FABLES.length * ORDRE_TYPES.length} payloads) + ${FABLES.length * 12} blocs ` +
+      `+ ${VISUELS_VUS.size} illustrations`
   );
   if (anomalies.length) {
     console.error(`\n✗ ${anomalies.length} anomalie(s) rejetée(s) par le moteur :`);
@@ -291,7 +326,7 @@ async function validerCohorte() {
     if (anomalies.length > 25) console.error(`   … ${anomalies.length - 25} autres`);
     process.exit(1);
   }
-  console.log("✓ Tous les payloads respectent les contrats du moteur (strict).");
+  console.log("✓ Payloads conformes aux contrats du moteur, et une illustration unique par fable.");
 }
 
 // ---------------------------------------------------------------------------
@@ -717,6 +752,31 @@ async function principal() {
     // utilisables immédiatement.
     await client.query(`DELETE FROM tentatives_connexion`);
     await client.query("COMMIT");
+
+    // Contre-épreuve côté base : ce qui est ÉCRIT doit être distinct, pas seulement
+    // ce qui est déclaré dans le corpus. Un `image_url` recopié d'une fable sur
+    // l'autre est une anomalie visible immédiatement par l'enfant.
+    const visuelsEnBase = await client.query(
+      `select count(*)::int fables,
+              count(distinct image_url)::int visuels,
+              count(distinct titre)::int titres
+         from fables`
+    );
+    const v = visuelsEnBase.rows[0];
+    console.log(
+      `  Illustrations en base : ${v.visuels} visuels distincts pour ${v.titres} titres (${v.fables} lignes)`
+    );
+    if (Number(v.visuels) < Number(v.titres)) {
+      const doublons = await client.query(
+        `select image_url, string_agg(titre, ' | ' order by titre) fables
+           from fables group by image_url having count(distinct titre) > 1`
+      );
+      await client.query("ROLLBACK").catch(() => {});
+      await pool.end();
+      console.error(`\n✗ Des fables différentes partagent la même illustration :`);
+      for (const d of doublons.rows) console.error(`   • ${d.image_url} → ${d.fables}`);
+      process.exit(1);
+    }
   }
 
   // ---------- rapport ----------

@@ -1,6 +1,6 @@
 # Simulation de résultats — cohorte de démonstration
 
-> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 13:59 UTC.
+> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 15:00 UTC.
 > Ne pas éditer à la main : chaque chiffre vient de la base ou de l'API réelle.
 
 ## Ce que c'est — et ce que ce n'est pas
@@ -172,6 +172,34 @@ fables réellement achevées sur 100 élèves.
 L'écart entre le premier et le dernier (100.0 % contre
 54.6 %) est volontaire : une classe homogène ne
 montre rien. La page `/enseignant/eleves/[id]` détaille chaque profil.
+
+## Un visuel par fable
+
+Dix fables, dix illustrations. Le nom du fichier est **dérivé du titre** dans le corpus
+(`slugDe`, `scripts/donnees-fablio.mjs`) et chaque image est décrite par la scène
+qu'elle peint (`SCENES`), reprise en texte alternatif et en légende du bloc `image` du
+parcours : une photo qui raconterait une autre fable se voit donc à l'œil. Le contrôle est
+**binaire**, pas textuel — deux noms différents peuvent désigner les mêmes octets.
+
+| Fable | Illustration | Scène réellement peinte | Variantes en base |
+| --- | --- | --- | --- |
+| La Cigale et la Fourmi | `cigale-fourmi.jpg` | La Cigale, bec ouvert, demande du secours à la Fourmi, qui reste à sa porte. | 1 ✓ |
+| Le Corbeau et le Renard | `corbeau-renard.jpg` | Le Corbeau perché, un fromage dans le bec, écoute le Renard, posté au pied de l'arbre. | 1 ✓ |
+| Le Lièvre et la Tortue | `lievre-tortue.jpg` | Le Lièvre détale en courant ; la Tortue avance, sans s'arrêter, vers le buisson qui marque le but. | 1 ✓ |
+| Le Lion et le Rat | `lion-rat.jpg` | Le Lion, pris dans un filet de cordes, gronde ; le Rat est en train de ronger un nœud. | 1 ✓ |
+| La Grenouille et le Bœuf | `grenouille-boeuf.jpg` | La Grenouille, gonflée comme une boule, fait face au Bœuf qui paît tranquillement. | 1 ✓ |
+| Le Loup et l'Agneau | `loup-agneau.jpg` | Le Loup, debout dans le courant, désigne l'Agneau qui boit plus bas au bord de l'eau. | 1 ✓ |
+| Le Petit Poisson et le Pêcheur | `petit-poisson-pecheur.jpg` | Le petit poisson saute hors de l'eau vers le Pêcheur, agenouillé sur la berge, les mains tendues. | 1 ✓ |
+| La Fourmi et la Colombe | `fourmi-colombe.jpg` | Une Fourmi agrippée à un brin d'herbe au milieu du ruisseau ; la Colombe, sur sa branche, lui porte secours. | 1 ✓ |
+| La Laitière et le Pot au lait | `laitiere-pot-au-lait.jpg` | Perrette, le pot au lait sur la tête, chemine vers la ville : le lait déjà renversé coule dans le chemin. | 1 ✓ |
+| Le Chêne et le Roseau | `chene-roseau.jpg` | Le Chêne déraciné et déchiré par le vent, à côté du Roseau qui ploie sans rompre. | 1 ✓ |
+
+Quatre garde-fous tiennent ensemble : `validerCohorte()` (fichier présent, empreinte md5
+unique), l'assertion qui suit le `COMMIT` du seed (`count(distinct image_url)` ≥
+`count(distinct titre)` en base — la colonne « Variantes » ci-dessus),
+`scripts/verifier-cohorte.mjs` (alignement `blocs_fable` ↔ `fables.image_url`) et la
+section 23 de `tests/e2e-fablio.mjs` (octets réellement servis). `npm run visuels`
+rappelle la géométrie du corpus (1000×545, JPEG, ≤ 200 ko) et signale une copie.
 
 ## Voir l'application avec ces données
 

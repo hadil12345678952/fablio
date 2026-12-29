@@ -84,9 +84,10 @@ numérotés (`adam7`, `ines2`, `wassim8`, …) : la liste exacte par classe est 
 Les 10 fables : La Cigale et la Fourmi · Le Corbeau et le Renard · Le Lièvre et
 la Tortue · Le Lion et le Rat · La Grenouille et le Bœuf · Le Loup et l'Agneau ·
 Le Petit Poisson et le Pêcheur · La Fourmi et la Colombe · La Laitière et le Pot
-au lait · Le Chêne et le Roseau.
+au lait · Le Chêne et le Roseau — **chacune avec sa propre illustration**, peinte
+pour sa scène (`public/images/fables/`, nom dérivé du titre, `npm run visuels`).
 
-> ⚠️ Identifiants volontairement faibles et uniformes : ils ne ouvrent que des
+> ⚠️ Identifiants volontairement faibles et uniformes : ils n'ouvrent que des
 > comptes de démonstration. `node scripts/seed-complet.mjs --supprimer` les retire
 > tous (cascade), sans toucher au compte historique.
 
@@ -102,7 +103,12 @@ au lait · Le Chêne et le Roseau.
 | `npm run db:blocs` | migre les fables vers le parcours par blocs |
 | `npm run demo:reset` | remet la base de démo dans l'état du seed |
 | `npm run typecheck` / `npm run lint` | types (0 erreur) et ESLint (0 erreur) |
-| `npm run test:e2e` | **suite fonctionnelle de bout en bout** (138 vérifications, serveur réel) |
+| `npm run db:cohorte` | insère la cohorte de démonstration (10 maîtres, 100 élèves, résultats simulés) ; `--forcer`, `--supprimer`, `--rapport` en suffixe |
+| `npm run verifier:cohorte` | recette de la cohorte **par l'API réelle** (482 contrôles) |
+| `npm run test:pages` | les 42 pages de l'app rendues avec ces données |
+| `npm run test:e2e` | **suite fonctionnelle de bout en bout** (194 vérifications, serveur réel) |
+| `npm run visuels` | géométrie et unicité des illustrations (une fable, une photo) ; `visuels:verser` recode ce qui dépasse |
+| `npm run comptes` | régénère `docs/COMPTES-DEMO.md` |
 | `npm run audit:deps` | audit de sécurité des dépendances de production |
 
 ## Déploiement en production

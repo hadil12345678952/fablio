@@ -11,12 +11,48 @@
 // validerContenuBloc(strict) — sinon la publication serait refusée.
 // ---------------------------------------------------------------------------
 
-/** Visuels disponibles dans le dépôt (public/images/fables). */
-const VISUELS = [
-  "/images/fables/cigale-fourmi.jpg",
-  "/images/fables/corbeau-renard.jpg",
-  "/images/fables/lievre-tortue.jpg",
-];
+/**
+ * Un visuel PAR fable, et un seul.
+ *
+ * Avant : trois fichiers et une affectation cyclique `VISUELS[i]`, donc 7 fables
+ * sur 10 portaient l'illustration d'une autre (le Lion et le Rat montraient la
+ * Cigale et la Fourmi). Le nom du fichier est maintenant DÉRIVÉ du titre :
+ * coller la photo d'une autre fable n'est plus possible par étourderie, et
+ * `scripts/normaliser-visuels.mjs` vérifie que les dix fichiers existent et
+ * qu'ils n'ont pas la même empreinte.
+ *
+ * Correspondance attendue avec public/images/fables/ :
+ *   La Cigale et la Fourmi      → cigale-fourmi.jpg
+ *   Le Corbeau et le Renard     → corbeau-renard.jpg
+ *   Le Lièvre et la Tortue      → lievre-tortue.jpg
+ *   Le Lion et le Rat           → lion-rat.jpg
+ *   La Grenouille et le Bœuf    → grenouille-boeuf.jpg
+ *   Le Loup et l'Agneau         → loup-agneau.jpg
+ *   Le Petit Poisson et le Pêcheur → petit-poisson-pecheur.jpg
+ *   La Fourmi et la Colombe     → fourmi-colombe.jpg
+ *   La Laitière et le Pot au lait → laitiere-pot-au-lait.jpg
+ *   Le Chêne et le Roseau       → chene-roseau.jpg
+ */
+const sansAccents = (chaine) =>
+  chaine
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/g, "oe")
+    .replace(/Œ/g, "Oe");
+
+/** Mots que le nom de fichier ignore : articles et conjonctions. */
+const MOTS_VIDES = ["le", "la", "les", "l", "un", "une", "et", "ou"];
+
+/** « La Cigale et la Fourmi » → « cigale-fourmi ». */
+export const slugDe = (titre) =>
+  sansAccents(titre)
+    .toLowerCase()
+    .replace(/['’]/g, " ")
+    .split(/[^a-z0-9]+/)
+    .filter((mot) => mot && !MOTS_VIDES.includes(mot))
+    .join("-");
+
+const visuelDe = (titre) => `/images/fables/${slugDe(titre)}.jpg`;
 
 /** Exemple CC0 stable (MDN) pour les blocs vidéo : lit réellement un fichier. */
 const VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
@@ -29,12 +65,11 @@ const H5P = [
 
 const F = (f) => f;
 
-export const FABLES = [
+const FABLES_BRUTES = [
   F({
     titre: "La Cigale et la Fourmi",
     niveau: "CE2",
     difficulte: "facile",
-    visuel: VISUELS[0],
     texte:
       "La **Cigale**, étourdie, avait chanté tout l'été. Voici les froids venus : elle se trouva sans provision.\n\n" +
       "Elle alla demander à la **Fourmi**, sa voisine, de lui prêter de quoi vivre jusqu'à la saison nouvelle.\n\n" +
@@ -106,7 +141,6 @@ export const FABLES = [
     titre: "Le Corbeau et le Renard",
     niveau: "CE2",
     difficulte: "facile",
-    visuel: VISUELS[1],
     texte:
       "Maître **Corbeau**, sur un arbre perché, tenait en son bec un fromage.\n\n" +
       "Maître **Renard**, par l'odeur attiré, lui tint à peu près ce langage : « Hé ! bonjour, Monsieur du Corbeau. Que vous êtes joli ! que vous me semblez beau ! Sans mentir, si votre ramage se rapporte à votre plumage, vous êtes le phénix des hôtes de ces bois. »\n\n" +
@@ -178,7 +212,6 @@ export const FABLES = [
     titre: "Le Lièvre et la Tortue",
     niveau: "CE2",
     difficulte: "facile",
-    visuel: VISUELS[2],
     texte:
       "Le **Lièvre** se moquait de la **Tortue**, qui portait toujours sa maison sur son dos. « Viens donc courir contre moi ! » dit la Tortue. Le Lièvre, moqueur, accepte.\n\n" +
       "Partie la première, la Tortue avance sans s'arrêter. Le Lièvre, croyant avoir le temps, broute l'herbe, se couche et s'endort.\n\n" +
@@ -250,7 +283,6 @@ export const FABLES = [
     titre: "Le Lion et le Rat",
     niveau: "CM1",
     difficulte: "moyen",
-    visuel: VISUELS[0],
     texte:
       "Il faut, aussi bien qu'aux grands, qu'on fasse service aux **petits**. Un **Lion** tenait un **Rat** sous sa patte ; le Rat obtint grâce, et promit qu'un jour il s'en acquitterait.\n\n" +
       "Le Lion, tombé dans un filet, ne put se sauver de ses pattes ni de sa force. Le Rat vint limer les liens et le délivra.",
@@ -321,7 +353,6 @@ export const FABLES = [
     titre: "La Grenouille et le Bœuf",
     niveau: "CM1",
     difficulte: "moyen",
-    visuel: VISUELS[1],
     texte:
       "Une **Grenouille**, voyant un **Bœuf** d'énorme taille, l'admira et l'envia ; elle enfle, se gonfle et tâche de devenir grosse comme lui.\n\n" +
       "« Regarde, ma sœur, s'il est assez gros ? — Non. — Ni maintenant ? — Toujours moins. » À force de s'enfler, la Grenouille creva.",
@@ -392,7 +423,6 @@ export const FABLES = [
     titre: "Le Loup et l'Agneau",
     niveau: "CM1",
     difficulte: "moyen",
-    visuel: VISUELS[2],
     texte:
       "Un **Agneau** buvait dans un ruisseau ; un **Loup** le vit, et cherche un prétexte pour le manger.\n\n" +
       "« Comment oses-tu troubler mon breuvage ? — Vous buvez plus tôt que moi, dit l'Agneau. — Tu as tort, alors c'est ton père. — Je ne suis pas ton fils. — C'est donc quelqu'un des vôtres, car vous ne me pardonnerez jamais. » Et, le portant dans la forêt, il le dévora sans autre information.",
@@ -463,7 +493,6 @@ export const FABLES = [
     titre: "Le Petit Poisson et le Pêcheur",
     niveau: "CM2",
     difficulte: "difficile",
-    visuel: VISUELS[0],
     texte:
       "Un **Pêcheur** prenait un **Poisson** qui n'était pas gros. « Rendez-moi, dit le Poisson, le temps de grandir : vous gagnerez davantage. »\n\n" +
       "Le Pêcheur répondit : « Je perdrais mon bien si je te relâchais ; petit poisson que tu es, je te mange. »",
@@ -534,7 +563,6 @@ export const FABLES = [
     titre: "La Fourmi et la Colombe",
     niveau: "CM2",
     difficulte: "difficile",
-    visuel: VISUELS[1],
     texte:
       "Une **Fourmi**, voulant boire, glissa dans le ruisseau. Une **Colombe**, la voyant prête à se noyer, lui jeta un brin d'herbe sur lequel la Fourmi monta.\n\n" +
       "Peu après, un chasseur visa la Colombe ; la Fourmi, par une piqûre, détourna son coup et sauva l'oiseau.",
@@ -605,7 +633,6 @@ export const FABLES = [
     titre: "La Laitière et le Pot au lait",
     niveau: "CE2",
     difficulte: "facile",
-    visuel: VISUELS[2],
     texte:
       "**Perrette**, coiffée d'un bonnet blanc et portant un pot au lait sur sa tête, part au marché. En chemin, elle calcule : le lait vendu, elle achète des œufs, puis un cochon, puis une vache…\n\n" +
       "Dansant de joie, elle heurte du pied une barrière : le pot tombe, le lait se répand. Adieu, vache, cochon, couvée.",
@@ -676,7 +703,6 @@ export const FABLES = [
     titre: "Le Chêne et le Roseau",
     niveau: "CM2",
     difficulte: "difficile",
-    visuel: VISUELS[0],
     texte:
       "Le **Chêne** dit au **Roseau** : « Vous avez raison de vous plaindre ; moi, je protège les oiseaux et brise les vents. Vous êtes le plus faible des êtres.\n\n" +
       "— Je plie, répond le Roseau, et ne romps pas. » Vient l'ouragan : l'arbre est déraciné, le roseau continue de vivre.",
@@ -745,6 +771,41 @@ export const FABLES = [
 ];
 
 /** Cohérence interne : les fautes d'orthographe volontaires sont proscrites ici. */
+/**
+ * La scène réellement peinte par chaque illustration. Le texte alternatif et la
+ * légende du bloc image reprennent cette phrase : une fable ne peut plus porter
+ * une photo dont la légende raconte une autre histoire.
+ */
+export const SCENES = {
+  "cigale-fourmi":
+    "La Cigale, bec ouvert, demande du secours à la Fourmi, qui reste à sa porte.",
+  "corbeau-renard":
+    "Le Corbeau perché, un fromage dans le bec, écoute le Renard, posté au pied de l'arbre.",
+  "lievre-tortue":
+    "Le Lièvre détale en courant ; la Tortue avance, sans s'arrêter, vers le buisson qui marque le but.",
+  "lion-rat":
+    "Le Lion, pris dans un filet de cordes, gronde ; le Rat est en train de ronger un nœud.",
+  "grenouille-boeuf":
+    "La Grenouille, gonflée comme une boule, fait face au Bœuf qui paît tranquillement.",
+  "loup-agneau":
+    "Le Loup, debout dans le courant, désigne l'Agneau qui boit plus bas au bord de l'eau.",
+  "petit-poisson-pecheur":
+    "Le petit poisson saute hors de l'eau vers le Pêcheur, agenouillé sur la berge, les mains tendues.",
+  "fourmi-colombe":
+    "Une Fourmi agrippée à un brin d'herbe au milieu du ruisseau ; la Colombe, sur sa branche, lui porte secours.",
+  "laitiere-pot-au-lait":
+    "Perrette, le pot au lait sur la tête, chemine vers la ville : le lait déjà renversé coule dans le chemin.",
+  "chene-roseau":
+    "Le Chêne déraciné et déchiré par le vent, à côté du Roseau qui ploie sans rompre.",
+};
+
+/** FABLES = corpus + son illustration, déduite du titre (une fable, un visuel). */
+export const FABLES = FABLES_BRUTES.map((fable) => ({
+  ...fable,
+  visuel: visuelDe(fable.titre),
+  scene: SCENES[slugDe(fable.titre)],
+}));
+
 export const NIVEAUX = ["CE2", "CM1", "CM2"];
 
 /** 10 enseignants (nom, email, classes) — plusieurs niveaux représentés. */
