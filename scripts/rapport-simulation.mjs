@@ -8,12 +8,13 @@
 // Si les deux se contredisent, c'est un bug de l'API : le rapport le montre.
 //
 // Reminder schéma (src/db/schema.ts) : la table `eleves` n'a PAS de colonne
-// niveau — le niveau scolaire se déduit de codes_parrainage.etiquette ('CE2A').
+// niveau — le niveau scolaire se déduit de codes_parrainage.etiquette ('3eA').
 //
 // Usage : node scripts/rapport-simulation.mjs [--base=http://127.0.0.1:3000]
 // ---------------------------------------------------------------------------
 
 import "dotenv/config";
+import { SQL_NIVEAU, libelleNiveau, canoniseDepuisSQL } from "./niveaux.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
@@ -70,7 +71,7 @@ const globaux = (
 
 const parNiveau = (
   await client.query(
-    `SELECT left(c.etiquette, 3) AS niveau,
+    `SELECT ${SQL_NIVEAU} AS niveau,
             count(DISTINCT e.id)::int AS eleves,
             count(t.id)::int AS tentatives,
             round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
@@ -109,7 +110,7 @@ const parType = (
 
 const classement = (
   await client.query(
-    `SELECT e.pseudo, coalesce(left(c.etiquette,3),'—') AS niveau, en.nom AS enseignant,
+    `SELECT e.pseudo, coalesce(${SQL_NIVEAU},'—') AS niveau, en.nom AS enseignant,
             count(t.id)::int AS tentatives,
             round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
                         / nullif(sum(t.max_score) FILTER (WHERE t.score IS NOT NULL),0))::numeric, 1) AS points_pct
@@ -130,7 +131,7 @@ const enseignants = (
     `SELECT en.nom, en.email,
             (SELECT f.titre FROM fables f WHERE f.enseignant_id = en.id ORDER BY f.cree_le LIMIT 1) AS fable,
             (SELECT string_agg(c.code, ', ') FROM codes_parrainage c WHERE c.enseignant_id = en.id) AS codes,
-            (SELECT string_agg(DISTINCT left(c.etiquette,3), '/')
+            (SELECT string_agg(DISTINCT coalesce(${SQL_NIVEAU},'—'), '/')
                FROM eleves e JOIN codes_parrainage c ON c.id = e.code_id
               WHERE e.enseignant_id = en.id) AS niveaux
        FROM enseignants en WHERE en.email LIKE $1 ORDER BY en.nom`,
@@ -289,7 +290,7 @@ historique \`demo.enseignant@fablio.tn\`.
 | Objet | Quantité | Détail |
 | --- | --- | --- |
 | Enseignants | ${t(globaux.enseignants)} | noms tunisiens, 1 à 2 classes chacun |
-| Classes (codes de parrainage) | ${t(globaux.codes)} | CE2 / CM1 / CM2 mélangés |
+| Classes (codes de parrainage) | ${t(globaux.codes)} | 3ᵉ / 4ᵉ / 5ᵉ année mélangées |
 | Élèves | ${t(globaux.eleves)} | 10 par enseignant, **chacun voyant ${t(catalogue.fables_min)} fables** |
 | Fables publiées | ${t(globaux.fables)} | **${t(catalogue.fables_min)} par enseignant** (les 10 fables du corpus, recopiées pour chacun) |
 | Exercices publiés | ${t(globaux.exercices)} | 8 types × ${t(globaux.fables)} fables |
@@ -305,16 +306,16 @@ chiffres sont comparables entre la préproduction et la production.
 
 | Niveau | Aptitude moyenne visée | Écart-type |
 | --- | --- | --- |
-| CE2 | 0,62 | 0,16 |
-| CM1 | 0,70 | 0,14 |
-| CM2 | 0,78 | 0,12 |
+| 3ᵉ année (ex-CE2) | 0,62 | 0,16 |
+| 4ᵉ année (ex-CM1) | 0,70 | 0,14 |
+| 5ᵉ année (ex-CM2) | 0,78 | 0,12 |
 
 Comportements réalistes reproduits, calqués sur le moteur (\`src/lib/exercices.ts\`) :
 
 * chaque élève a **un avancement différent** : il a terminé plusieurs fables, en a
   **une en cours** (seule la moitié de ses exercices faits), et n'a pas encore
   ouvert les suivantes — le nombre de fables abordées dépend du niveau
-  (CE2 : 3–6, CM1 : 4–8, CM2 : 6–10) ;
+  (3ᵉ année : 3–6, 4ᵉ : 4–8, 5ᵉ : 6–10) ;
 * les tentatives couvrent **45 jours** et **glissent avec l'ordre de travail**
   (la fable n° 1 est ancienne, la dernière fraîche), pour que le graphique
   « 14 derniers jours » ait une courbe au lieu d'être plat ou vide ;
@@ -339,7 +340,7 @@ Comportements réalistes reproduits, calqués sur le moteur (\`src/lib/exercices
 ${table(
   ["Niveau", "Élèves", "Tentatives", "Points gagnés", "Taux de réussite"],
   parNiveau.map((r) => [
-    r.niveau,
+    libelleNiveau(r.niveau),
     r.eleves,
     r.tentatives,
     r.points_pct + " %",
@@ -347,7 +348,7 @@ ${table(
   ])
 )}
 
-La progression CE2 → CM1 → CM2 est celle attendue : c'est le signal que les
+La progression 3ᵉ → 4ᵉ → 5ᵉ année est celle attendue : c'est le signal que les
 moyennes ne mélangent pas les cohorts et que le regroupement par étiquette de
 classe fonctionne.
 
@@ -380,7 +381,10 @@ ${table(
   api.map((a) => [
     a.nom,
     a.codes,
-    a.niveaux,
+    String(a.niveaux)
+      .split("/")
+      .map((j) => libelleNiveau(j))
+      .join(" / "),
     a.nbFablesPubliees,
     a.nbExercices,
     a.nbEleves,
@@ -420,14 +424,14 @@ fables réellement achevées sur ${t(globaux.eleves)} élèves.
 
 ${table(
   ["Élève", "Niveau", "Enseignant", "Tentatives", "Points gagnés"],
-  classement.slice(0, 5).map((r) => [r.pseudo, r.niveau, r.enseignant, r.tentatives, r.points_pct + " %"])
+  classement.slice(0, 5).map((r) => [r.pseudo, libelleNiveau(r.niveau), r.enseignant, r.tentatives, r.points_pct + " %"])
 )}
 
 **Cinq derniers :**
 
 ${table(
   ["Élève", "Niveau", "Enseignant", "Tentatives", "Points gagnés"],
-  classement.slice(-5).map((r) => [r.pseudo, r.niveau, r.enseignant, r.tentatives, r.points_pct + " %"])
+  classement.slice(-5).map((r) => [r.pseudo, libelleNiveau(r.niveau), r.enseignant, r.tentatives, r.points_pct + " %"])
 )}
 
 L'écart entre le premier et le dernier (${t(classement[0]?.points_pct)} % contre

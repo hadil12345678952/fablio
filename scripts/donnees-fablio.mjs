@@ -1,8 +1,12 @@
+import { CODES_NIVEAUX } from "./niveaux.mjs";
+
 // ---------------------------------------------------------------------------
 // JEU DE DONNÉES PÉDAGOGIQUES — 10 fables complètes, tous types d'exercices.
 // Consommé par scripts/seed-complet.mjs. Contenus rédigés pour des élèves de
-// CE2 → CM2 (7-10 ans) ; textes et morales de Jean de La Fontaine (domaine
-// public), adaptés aux niveaux.
+// 3ᵉ → 5ᵉ année de l'enseignement de base (8-11 ans) ; textes et morales de
+// Jean de La Fontaine (domaine public), adaptés aux niveaux.
+// Correspondance assumée avec l'ancienne désignation : CE2 ≈ 3ᵉ année, CM1 ≈ 4ᵉ, CM2 ≈ 5ᵉ
+// (voir scripts/niveaux.mjs ; décision annoncée au chapitre 1 § 1.5 du mémoire).
 //
 // Chaque fable fournit les 8 types d'exercices du moteur (TYPES_EXERCICES) :
 //   qcm · vrai_faux · texte_trous · ordre · association · question_ouverte
@@ -68,7 +72,7 @@ const F = (f) => f;
 const FABLES_BRUTES = [
   F({
     titre: "La Cigale et la Fourmi",
-    niveau: "CE2",
+    niveau: "3e",
     difficulte: "facile",
     texte:
       "La **Cigale**, étourdie, avait chanté tout l'été. Voici les froids venus : elle se trouva sans provision.\n\n" +
@@ -139,7 +143,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "Le Corbeau et le Renard",
-    niveau: "CE2",
+    niveau: "3e",
     difficulte: "facile",
     texte:
       "Maître **Corbeau**, sur un arbre perché, tenait en son bec un fromage.\n\n" +
@@ -210,7 +214,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "Le Lièvre et la Tortue",
-    niveau: "CE2",
+    niveau: "3e",
     difficulte: "facile",
     texte:
       "Le **Lièvre** se moquait de la **Tortue**, qui portait toujours sa maison sur son dos. « Viens donc courir contre moi ! » dit la Tortue. Le Lièvre, moqueur, accepte.\n\n" +
@@ -281,7 +285,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "Le Lion et le Rat",
-    niveau: "CM1",
+    niveau: "4e",
     difficulte: "moyen",
     texte:
       "Il faut, aussi bien qu'aux grands, qu'on fasse service aux **petits**. Un **Lion** tenait un **Rat** sous sa patte ; le Rat obtint grâce, et promit qu'un jour il s'en acquitterait.\n\n" +
@@ -351,7 +355,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "La Grenouille et le Bœuf",
-    niveau: "CM1",
+    niveau: "4e",
     difficulte: "moyen",
     texte:
       "Une **Grenouille**, voyant un **Bœuf** d'énorme taille, l'admira et l'envia ; elle enfle, se gonfle et tâche de devenir grosse comme lui.\n\n" +
@@ -421,7 +425,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "Le Loup et l'Agneau",
-    niveau: "CM1",
+    niveau: "4e",
     difficulte: "moyen",
     texte:
       "Un **Agneau** buvait dans un ruisseau ; un **Loup** le vit, et cherche un prétexte pour le manger.\n\n" +
@@ -491,7 +495,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "Le Petit Poisson et le Pêcheur",
-    niveau: "CM2",
+    niveau: "5e",
     difficulte: "difficile",
     texte:
       "Un **Pêcheur** prenait un **Poisson** qui n'était pas gros. « Rendez-moi, dit le Poisson, le temps de grandir : vous gagnerez davantage. »\n\n" +
@@ -561,7 +565,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "La Fourmi et la Colombe",
-    niveau: "CM2",
+    niveau: "5e",
     difficulte: "difficile",
     texte:
       "Une **Fourmi**, voulant boire, glissa dans le ruisseau. Une **Colombe**, la voyant prête à se noyer, lui jeta un brin d'herbe sur lequel la Fourmi monta.\n\n" +
@@ -631,7 +635,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "La Laitière et le Pot au lait",
-    niveau: "CE2",
+    niveau: "3e",
     difficulte: "facile",
     texte:
       "**Perrette**, coiffée d'un bonnet blanc et portant un pot au lait sur sa tête, part au marché. En chemin, elle calcule : le lait vendu, elle achète des œufs, puis un cochon, puis une vache…\n\n" +
@@ -701,7 +705,7 @@ const FABLES_BRUTES = [
 
   F({
     titre: "Le Chêne et le Roseau",
-    niveau: "CM2",
+    niveau: "5e",
     difficulte: "difficile",
     texte:
       "Le **Chêne** dit au **Roseau** : « Vous avez raison de vous plaindre ; moi, je protège les oiseaux et brise les vents. Vous êtes le plus faible des êtres.\n\n" +
@@ -806,20 +810,20 @@ export const FABLES = FABLES_BRUTES.map((fable) => ({
   scene: SCENES[slugDe(fable.titre)],
 }));
 
-export const NIVEAUX = ["CE2", "CM1", "CM2"];
+export const NIVEAUX = CODES_NIVEAUX; // jetons canoniques : "3e", "4e", "5e"
 
 /** 10 enseignants (nom, email, classes) — plusieurs niveaux représentés. */
 export const ENSEIGNANTS = [
-  { nom: "Amina Belhadj", classes: ["CE2A", "CE2B"] },
-  { nom: "Karim Trabelsi", classes: ["CM1A"] },
-  { nom: "Salma Gharbi", classes: ["CM2A"] },
-  { nom: "Youssef Mansour", classes: ["CE2A"] },
-  { nom: "Nadia Khelifi", classes: ["CM1B"] },
-  { nom: "Hedi Ben Salah", classes: ["CM2B"] },
-  { nom: "Rania Jaziri", classes: ["CE2C"] },
-  { nom: "Mehdi Ayari", classes: ["CM1A", "CM1B"] },
-  { nom: "Fatma Zouari", classes: ["CM2A"] },
-  { nom: "Sami Bouazizi", classes: ["CE2B", "CM2C"] },
+  { nom: "Amina Belhadj", classes: ["3eA", "3eB"] },
+  { nom: "Karim Trabelsi", classes: ["4eA"] },
+  { nom: "Salma Gharbi", classes: ["5eA"] },
+  { nom: "Youssef Mansour", classes: ["3eA"] },
+  { nom: "Nadia Khelifi", classes: ["4eB"] },
+  { nom: "Hedi Ben Salah", classes: ["5eB"] },
+  { nom: "Rania Jaziri", classes: ["3eC"] },
+  { nom: "Mehdi Ayari", classes: ["4eA", "4eB"] },
+  { nom: "Fatma Zouari", classes: ["5eA"] },
+  { nom: "Sami Bouazizi", classes: ["3eB", "5eC"] },
 ];
 
 /** Prénoms d'élèves (mixte, contexte tunisien + francophone) pour 100 comptes. */
@@ -835,7 +839,7 @@ export const PRENOMS = [
  * ressembler à une vraie classe, pas à du hasard uniforme.
  */
 export const PROFILS = {
-  CE2: { moyenne: 0.62, ecart: 0.16 },
-  CM1: { moyenne: 0.7, ecart: 0.14 },
-  CM2: { moyenne: 0.78, ecart: 0.12 },
+  "3e": { moyenne: 0.62, ecart: 0.16 },
+  "4e": { moyenne: 0.7, ecart: 0.14 },
+  "5e": { moyenne: 0.78, ecart: 0.12 },
 };

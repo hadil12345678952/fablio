@@ -210,7 +210,7 @@ production ; elle doit être **décidée et testée par le propriétaire** avant
 ```
 enseignants : 1      (demo.enseignant@fablio.tn / demo1234 — mot de passe rétabli)
 élèves      : 3      (lina, samy, nour — code secret 1234)
-codes       : 2      (CE2A-DEMO1, CE2B-DEMO2)
+codes       : 2      (3EA-DEMO1, 3EB-DEMO2)
 fables      : 3      (toutes publiées)
 exercices   : 9
 blocs_fable : 16     (5 / 5 / 6, dans le bon ordre)

@@ -22,6 +22,7 @@
     "rapport:simulation": "node scripts/rapport-simulation.mjs",
     "test:pages": "node tests/pages-cohorte.mjs",
     "comptes": "node scripts/liste-comptes.mjs",
+    "niveaux": "node scripts/renommer-niveaux.mjs",
     "visuels": "node scripts/normaliser-visuels.mjs",
     "visuels:verser": "node scripts/normaliser-visuels.mjs --verser"
   },

@@ -93,7 +93,7 @@ quatre registres de preuve, de force décroissante :
 
 1. **Analyse de l'existant** (didactique du français, usages de la fable, travaux sur
    l'évaluation formative et le learning analytics) → partie I ;
-2. **Caution technique par l'exécution** : 194 contrôles de bout en bout, 482 contrôles
+2. **Caution technique par l'exécution** : 194 contrôles de bout en bout, 496 contrôles
    de recette sur l'API réelle, 42 pages rendues, types et lint à zéro → chapitre 5 ;
 3. **Validation par jeu de données simulé** : 100 élèves, 5 754 tentatives, corpus
    déterministe reproductible → chapitre 5 et annexe ;
@@ -320,7 +320,7 @@ de capture de 24 vues (annexe F). Aucune capture ne sera simulée.*
    *Le scénario s'appuie sur les 12 blocs réellement présents dans le corpus.*
 7.2 Ce que la plateforme permet dans ce scénario, et ce qu'elle refuse (récitation,
    discussion à voix haute, écriture longue) : l'écart est instructif, pas un aveu.
-7.3 **Validation technique obtenue** : suites de recette (194 / 482 / 42), jeu de données
+7.3 **Validation technique obtenue** : suites de recette (194 / 496 / 42), jeu de données
    simulé (5 754 tentatives, 33 corrections en attente, 215 fables achevées, réussite par
    type), et surtout ce que cette validation **ne prouve pas**.
 7.4 **Épreuve d'usage en classe réelle** (une à deux séances, D1) :

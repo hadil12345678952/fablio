@@ -295,9 +295,9 @@ et un bloc vidéo dont l'URL est non reconnue est refusé (`400`) — y compris 
 ## 12. Codes de parrainage
 
 - Format : préfixe = étiquette en majuscules, caractères non alphanumériques retirés,
-  6 caractères max (`CE2 · Groupe A` → `CE2GROUPE`), puis `-` et 5 caractères tirés de
+  6 caractères max (`3eA · Groupe A` → `3EAGROUPE`), puis `-` et 5 caractères tirés de
   `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (alphabet sans `I`, `O`, `0`, `1` pour éviter les
-  confusions à l'oral). Exemple réel du seed : `CE2A-DEMO1` (le seed impose ses codes).
+  confusions à l'oral). Exemple réel du seed : `3EA-DEMO1` (le seed impose ses codes).
 - Unicité garantie par la base ; jusqu'à 5 tentatives en cas de collision (`500` ensuite).
 - Un code **désactivé** bloque connexion **et** inscription (`401`/`404`).
 - Supprimer un code ne supprime pas les élèves : `code_id` passe à `NULL`

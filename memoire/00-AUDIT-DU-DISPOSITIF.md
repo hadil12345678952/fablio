@@ -42,7 +42,7 @@ Deux précautions ont été prises, elles engagent la validité du mémoire :
 | Types d'exercices livrés | **8** |
 | Types de blocs de parcours livrés / déclarés | **5 / 14** |
 | Badges élève | **7** |
-| Contrôle qualité | **194/194** E2E · **482/482** recette de cohorte · **42/42** pages rendues · `tsc` 0 erreur · ESLint 0 erreur · build 32 routes |
+| Contrôle qualité | **194/194** E2E · **496/496** recette de cohorte · **42/42** pages rendues · `tsc` 0 erreur · ESLint 0 erreur · build 32 routes |
 | Historique de travail | 18 commits documentés (français, message = cause + correctif + preuve) |
 
 ---
@@ -363,7 +363,7 @@ l'audit :
    de **faisabilité en école**, pas un détail d'implémentation.
 10. Le parcours élève est volontairement pauvre en options (deux rubriques) :
     la charge cognitive est investie dans la lecture, pas dans la navigation.
-11. La réalisation est **vérifiée** : 194 contrôles de bout en bout, 482 contrôles
+11. La réalisation est **vérifiée** : 194 contrôles de bout en bout, 496 contrôles
     de recette sur l'API réelle, 42 pages rendues, zéro erreur de types et de lint.
 12. Les données de démonstration sont **traçables et reproductibles**, donc le
     dispositif peut être rejoué par un jury ou un futur utilisateur.
@@ -411,4 +411,66 @@ au chapitre 1.
 | 2 | Sur ces dix questions ouvertes, **neuf** portent des mots-clés (`reponsesAcceptees`) et **une seule n'en porte aucun** | `scripts/donnees-fablio.mjs:115,186,257,327,397,467,537,607,677,747` — la ligne 257 porte la liste vide | la file de correction manuelle n'est pas un artifice de démo : un item y est structurellement. Mais l'auto-correction d'un item ouvert est une **égalité normalisée de chaînes**, donc elle reconnaît un mot recopié, pas une phrase |
 | 3 | Aucun classement par score n'est exposé : les listes d'élèves sont **triées par pseudonyme** | `src/lib/statistiques.ts:210` et `:593` (`localeCompare` sur `pseudo`) ; le « cinq premiers sur cent » n'existe que dans `docs/SIMULATION-RESULTATS.md:150` | appui vérifiable de l'alignement sur Black & Wiliam (la notation et le classement peuvent déprimer l'engagement). A été un effet de la destination, pas une application de la littérature — à dire tel quel |
 | 4 | Notation d'un choix multiple à réponse unique = **tout ou rien**, par pénalisation des options erronées | `src/lib/exercices.ts:249-266` : `Math.max(0, (hits − faux) / Math.max(1, cor.size))` ; arrondi au quart en `:241` | **biais d'interprétation du taux de réussite** (77,9 % / 77,6 % / 86,4 % par niveau) : un élève qui a trouvé et a hésité marque 0. À écrire au chapitre 3 (§ 3.3) et au chapitre 8, jamais à taire |
-| 5 | Les niveaux de la cohorte sont nommés **CE2 / CM1 / CM2** (système français) alors que le terrain visé est tunisien (3ᵉ à 6ᵉ année de base) | `scripts/donnees-fablio.mjs`, champ `niveau` | point de raccord non traité : annoncé au chapitre 1 § 1.5, à trancher au chapitre 4 (§ 4.2). Un niveau mal nommé décale les attentes d'épreuve |
+| 5 | Les niveaux de la cohorte étaient nommés **CE2 / CM1 / CM2** (système français) alors que le terrain visé est tunisien | **traité** : renommés en 3ᵉ / 4ᵉ / 5ᵉ année — voir § 17 | Point clos le 15/10/2026. Le chapitre 1 § 1.5 annonce la correspondance et le chapitre 4 § 4.2 la reprend. |
+
+---
+
+## 17. Renommage des niveaux — CE2/CM1/CM2 → 3ᵉ/4ᵉ/5ᵉ année (15/10/2026)
+
+### 17.1 Ce qui a été trouvé avant de toucher quoi que ce soit
+
+Il n'existe **aucune colonne `eleves.niveau`** dans le schéma (`src/db/schema.ts`).
+Le niveau est porté par deux choses seulement : l'**étiquette** de la classe
+(`codes_parrainage.etiquette`, saisie par l'enseignant) et le **préfixe lisible** du code
+généré (`genererParrainage` en tire le début : « 3eA · Groupe A » → `3EAGROUPE-XXXXX`).
+Conséquence directe : **renommer les niveaux ne demande aucune migration de schéma**.
+
+En revanche, trois dérivaient le niveau par `left(etiquette, 3)` — hypothèse implicite que
+le jeton fait exactement trois caractères : `scripts/seed-complet.mjs:351`,
+`scripts/rapport-simulation.mjs:73` et `:113`, `scripts/liste-comptes.mjs:74`. Avec
+« 3eA », cette coupe donnait `3eA` comme niveau, et le regroupement SQL produisait des
+classes fantômes. C'est le vrai risque du renommage, et il était invisible tant que tous
+les jetons faisaient trois lettres.
+
+### 17.2 Ce qui a été fait
+
+| Endroit | Ce qui a changé |
+|---|---|
+| `src/lib/niveaux.ts` *(nouveau)* | Source du vrai pour l'application : trois niveaux (`3e`, `4e`, `5e`), libellés courts et officiels, tranches d'âge, aliases hérités (`CE2`, `CM1`, `CM2` acceptés), attendus de lecture par niveau. Deux fonctions de reconnaissance : `niveauDepuisJeton`, `niveauDepuisEtiquette`. |
+| `scripts/niveaux.mjs` *(nouveau)* | Copie conforme en JavaScript pour les scripts, plus `SQL_NIVEAU`, l'expression Postgres qui remplace `left(etiquette, 3)`. |
+| `scripts/verifier-cohorte.mjs` | **14 contrôles nouveaux**, dont la conformité des deux déclarations (jetons et alias), la reconnaissance de huit formes d'étiquette (`3eA`, `3EA`, `CM1`, `3`, `3ème année`…), l'absence de nom hérité en base et la détection du niveau de chaque élève. 482 → **496**. |
+| `scripts/renommer-niveaux.mjs` *(nouveau)*, `npm run niveaux` | Retabule les étiquettes et, sur option `--codes`, les codes de classe. Par défaut : simulation sans écriture ; par défaut encore, **comptes de démonstration seulement** (domaines marqueurs) ; transaction unique ; rapport avant/après. |
+| `scripts/vercel-build.mjs` | Étape explicite `FABLIO_RENAME_NIVEAUX=1\|codes`, production seulement, silencieuse sinon — le renommage ne peut pas surprendre un déploiement. |
+| `scripts/donnees-fablio.mjs` | Niveaux des fables, classes des dix enseignants (`3eA`…`5eC`), profils d'aptitude par niveau, `NIVEAUX` importé de la source unique. |
+| `scripts/seed-complet.mjs`, `rapport-simulation.mjs`, `liste-comptes.mjs`, `seed.mjs` | Dérivation du niveau par `SQL_NIVEAU` ; libellés affichés ; codes de démo `3EA-DEMO1`, `3EB-DEMO2`. |
+| `src/app/page.tsx`, `src/app/layout.tsx`, `formulaires-auth.tsx`, `gestion-codes.tsx`, `exercices.ts` | Copy grand public (« Cycle 3 · 3ᵉ, 4ᵉ, 5ᵉ année »), métadonnées, exemples de codes. Dans le formulaire de création de classe : trois pastilles de niveau et **reconnaissance en direct** (« Niveau reconnu : 3ᵉ année de l'enseignement de base · 8-9 ans »). |
+| `docs/` | `COMPTES-DEMO.md` et `SIMULATION-RESULTATS.md` régénérés depuis la base ; colonne « Niveau » ajoutée ; note de retabulation en tête d'`AUDIT-2026-10.md` (le document reste l'état constaté au jour de l'audit) ; identifiants corrigés dans README, business-logic, replication-status, test-report. |
+
+### 17.3 Ce qui a été vérifié après coup
+
+| Contrôle | Résultat |
+|---|---|
+| `npx tsc --noEmit` | 0 erreur |
+| ESLint sur les fichiers touchés | 0 erreur |
+| `next build` | 32 routes |
+| `node scripts/seed-complet.mjs --forcer --executer` | cohorte reconstruite ; **mêmes chiffres** : 5 754 tentatives, 33 en attente, réussite 77,9 / 77,6 / 86,4 % |
+| `node scripts/verifier-cohorte.mjs` | **496/496** |
+| `node tests/e2e-fablio.mjs` | **194/194** |
+| `npm run niveaux` | 0 nom hérité en base |
+
+**Le point méthodologique, à citer tel quel au chapitre 5.** Le renommage n'a déplacé
+aucun chiffre : la graine de simulation est fixe et les seuils d'aptitude ont été
+reportés à l'identique sur les nouveaux jetons (0,62 → 3ᵉ année, 0,70 → 4ᵉ, 0,78 → 5ᵉ).
+Si les taux de réussite avaient bougé, cela aurait révélé que le niveau entrait
+furtivement dans un calcul — il n'y entre pas : c'est un libellé de classe.
+
+### 17.4 Ce que le renommage laisse ouvert
+
+1. **La correspondance reste approximative**, et le mémoire doit la dire telle quelle :
+   un élève tunisien de 3ᵉ année n'a pas douze mois de français derrière lui comme un
+   CE2 français en a dans sa langue scolaire. Les corpus et les attendus du chapitre 2
+   sont calés sur l'âge et sur la durée d'exposition tunisiennes, non sur l'équivalence.
+2. **Le 6ᵉ année n'est pas couvert** par la liste des niveaux, alors que le terrain
+   pourrait l'être : à décider avant les séances, pas après.
+3. **Un code changé invalide un identifiant distribué.** D'où la règle posée dans le
+   script : après la première séance réelle, plus aucun `--codes`.

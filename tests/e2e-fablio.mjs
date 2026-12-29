@@ -16,6 +16,7 @@
 // ---------------------------------------------------------------------------
 
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+import { libelleNiveau } from "../scripts/niveaux.mjs";
 import {
   fermerBaseDeTest,
   ouvrirBaseDeTest,
@@ -171,7 +172,7 @@ section("4. Codes de parrainage et données de démonstration");
   const codes = r.json?.codes ?? [];
   verifier(
     "GET /api/enseignant/codes → codes de démo avec effectifs",
-    r.statut === 200 && codes.some((c) => c.code === "CE2A-DEMO1") && codes.some((c) => c.etiquette === "CE2 · Groupe A"),
+    r.statut === 200 && codes.some((c) => c.code === "3EA-DEMO1") && codes.some((c) => c.etiquette === `${libelleNiveau("3e")} · Groupe A`),
     JSON.stringify(codes.map((c) => [c.code, c.nbEleves]))
   );
 }
@@ -192,11 +193,11 @@ section("4. Codes de parrainage et données de démonstration");
 }
 
 section("5. Règles de notation (moteur noterExercice) via l'API");
-const cookieEleve = await seConnecterEleve("lina", "CE2A-DEMO1", "1234");
+const cookieEleve = await seConnecterEleve("lina", "3EA-DEMO1", "1234");
 verifier("connexion élève (pseudo + code de classe + PIN)", cookieEleve !== null);
 {
   const r = await requete("POST", "/api/auth/eleve/connexion", {
-    corps: { pseudo: "lina", code: "CE2A-DEMO1", pin: "0000" },
+    corps: { pseudo: "lina", code: "3EA-DEMO1", pin: "0000" },
   });
   verifier("PIN erroné → 401", r.statut === 401, `reçu ${r.statut}`);
   const r2 = await requete("POST", "/api/auth/eleve/connexion", {
@@ -329,7 +330,7 @@ section("7. Limite de tentatives (maxTentatives)");
   // limite sans l'historique des données de démonstration.
   const pseudoNeuf = `max${SUFFIXE}`;
   const inscription = await requete("POST", "/api/auth/eleve/inscription", {
-    corps: { pseudo: pseudoNeuf, code: "CE2A-DEMO1", pin: "4321" },
+    corps: { pseudo: pseudoNeuf, code: "3EA-DEMO1", pin: "4321" },
   });
   const cookieNeuf = inscription.session ? `fablio_session=${inscription.session}` : null;
   verifier("inscription d'un élève neuf via un code de classe actif", inscription.statut === 200 && !!cookieNeuf, JSON.stringify(inscription.json));
@@ -648,11 +649,11 @@ section("11. Cloisonnement enseignant ↔ élève (rattachement et ciblage)");
   });
   verifier("inscription élève avec code inexistant → 404", eleveAutre.statut === 404, JSON.stringify(eleveAutre.json));
   const pseudoInvalide = await requete("POST", "/api/auth/eleve/inscription", {
-    corps: { pseudo: "pseudo avec espaces", code: "CE2A-DEMO1", pin: "1234" },
+    corps: { pseudo: "pseudo avec espaces", code: "3EA-DEMO1", pin: "1234" },
   });
   verifier("pseudo avec espaces refusé → 400", pseudoInvalide.statut === 400, JSON.stringify(pseudoInvalide.json));
   const pinCourt = await requete("POST", "/api/auth/eleve/inscription", {
-    corps: { pseudo: `ok${SUFFIXE}`, code: "CE2A-DEMO1", pin: "12" },
+    corps: { pseudo: `ok${SUFFIXE}`, code: "3EA-DEMO1", pin: "12" },
   });
   verifier("PIN de moins de 4 caractères refusé → 400", pinCourt.statut === 400, JSON.stringify(pinCourt.json));
 
@@ -794,9 +795,9 @@ section("13. Réinitialisation du PIN par l'enseignant");
     corps: { pin: "9876" },
   });
   verifier("réinitialisation du PIN → 200", ok.statut === 200);
-  const connexion = await seConnecterEleve("samy", "CE2A-DEMO1", "9876");
+  const connexion = await seConnecterEleve("samy", "3EA-DEMO1", "9876");
   verifier("l'élève se connecte avec le nouveau PIN", connexion !== null);
-  const ancien = await seConnecterEleve("samy", "CE2A-DEMO1", "1234");
+  const ancien = await seConnecterEleve("samy", "3EA-DEMO1", "1234");
   verifier("l'ancien PIN est refusé", ancien === null);
   const autre = await requete("PATCH", `/api/enseignant/stats/eleves/${samy.id}`, {
     cookie: cookieEnseignant2,
@@ -952,21 +953,21 @@ section("19. Anti-force-brute de la connexion (audit 2026-10)");
   // Élève : le PIN court (4-12 caractères) est le vrai risque de devinette.
   const pseudoBrute = `pb${SUFFIXE}`;
   const inscuEleve = await requete("POST", "/api/auth/eleve/inscription", {
-    corps: { pseudo: pseudoBrute, code: "CE2A-DEMO1", pin: "123456" },
+    corps: { pseudo: pseudoBrute, code: "3EA-DEMO1", pin: "123456" },
   });
   verifier("élève jetable créé pour le test de bornage", inscuEleve.statut === 200, `reçu ${inscuEleve.statut}`);
 
   let pinsRefuses = 0;
   for (let i = 0; i < 5; i++) {
     const r = await requete("POST", "/api/auth/eleve/connexion", {
-      corps: { pseudo: pseudoBrute, code: "CE2A-DEMO1", pin: `000${i}` },
+      corps: { pseudo: pseudoBrute, code: "3EA-DEMO1", pin: `000${i}` },
     });
     if (r.statut === 401) pinsRefuses++;
   }
   verifier("5 PIN erronés → 5 × 401", pinsRefuses === 5, `reçus 401 : ${pinsRefuses}/5`);
 
   const eleveBloque = await requete("POST", "/api/auth/eleve/connexion", {
-    corps: { pseudo: pseudoBrute, code: "CE2A-DEMO1", pin: "123456" },
+    corps: { pseudo: pseudoBrute, code: "3EA-DEMO1", pin: "123456" },
   });
   verifier(
     "PIN correct refusé pendant le blocage de l'élève → 429",
@@ -975,7 +976,7 @@ section("19. Anti-force-brute de la connexion (audit 2026-10)");
   );
 
   const camarade = await requete("POST", "/api/auth/eleve/connexion", {
-    corps: { pseudo: "lina", code: "CE2A-DEMO1", pin: "1234" },
+    corps: { pseudo: "lina", code: "3EA-DEMO1", pin: "1234" },
   });
   verifier(
     "un camarade de la MÊME classe n'est pas bloqué",
@@ -1096,7 +1097,7 @@ section("22. Page d'accueil : contenu réel, aucune donnée inventée");
 
   // Les traces de la version précédente : slogan sans rapport avec le produit,
   // statistiques fabriquées présentées comme de vraies mesures de classe,
-  // code de classe imaginaire au format faux (le vrai format est CE2A-D1).
+  // code de classe imaginaire au format faux (le vrai format est 3EA-D1).
   for (const interdit of [
     "animaux",
     "Ouvre le livre",
@@ -1104,7 +1105,7 @@ section("22. Page d'accueil : contenu réel, aucune donnée inventée");
     "Semaine 12",
     "depourvu",
     "8 élèves sur 24",
-    "CE2A-X7K2Q",
+    "3EA-X7K2Q",
     "100 % gratuit",
     "open source",
     "Commencer",

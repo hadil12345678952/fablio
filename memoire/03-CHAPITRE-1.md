@@ -368,14 +368,37 @@ archaïque et reconstruire une intention allégorique. C'est beaucoup. C'est pr�
 pourquoi ce mémoire porte la question des **implicites** et du lexique au chapitre 2, et non
 celle de l'acculturation littéraire.
 
-Une remarque de dénomination, qui n'est pas anodine pour un déploiement. La maquette range
-les élèves sous les noms de niveaux français — CE2, CM1, CM2 — parce que le corpus est
-français et que le développement a été mené en France ; l'école tunisienne connaît les
-années de l'enseignement de base (3ᵉ à 6ᵉ année). La correspondance usuelle est approximative
-(CE2 ≈ 3ᵉ année, CM1 ≈ 4ᵉ, CM2 ≈ 5ᵉ) et elle recouvre des écarts d'âge et de langue
-importants. **Ce travail n'a pas encore tranché la question** : la nommer ici vaut engagement
-d'y revenir au chapitre 4 (§ 4.2), car un niveau mal nommé fausse immédiatement le
-raccordement entre le support et les attentes de l'épreuve.
+Une remarque de dénomination, qui n'est pas anodine pour un déploiement. La maquette
+rangeait les élèves sous les noms de niveaux français — CE2, CM1, CM2 —, parce que le
+corpus est français et que le développement a été mené en France ; l'école tunisienne
+connaît les années de l'enseignement de base. La maquette employait donc, pour désigner son
+public, un vocabulaire que ni l'enseignant ni l'inspecteur de la classe visitée n'emploient.
+
+La décision a été prise et **mise en œuvre** : les niveaux sont désormais nommés
+**3ᵉ, 4ᵉ et 5ᵉ année de l'enseignement de base**, la correspondance retenue étant
+CE2 ≈ 3ᵉ année, CM1 ≈ 4ᵉ, CM2 ≈ 5ᵉ (`src/lib/niveaux.ts`, `scripts/niveaux.mjs`,
+`scripts/renommer-niveaux.mjs`, et le rapport d'exécution en § 17 de
+`memoire/00-AUDIT-DU-DISPOSITIF.md`). Deux faits techniques méritent d'être notés ici,
+parce qu'ils disent quelque chose du dispositif, pas seulement du code.
+
+D'abord, **le niveau n'est pas une donnée de l'application** : il n'existe aucune colonne
+`niveau` dans la table des élèves. Il vit dans l'étiquette que l'enseignant donne à sa
+classe, et le préfixe du code de parrainage en est dérivé. Renommer les niveaux n'a donc
+demandé aucune migration — mais cela révèle que, dans le dispositif, **la classe est ce que
+le maître en nomme** : l'outil n'impose pas sa typologie des niveaux, il la lit. C'est une
+illustration minuscule et très concrète de l'*instrumentalisation* au sens de Rabardel
+[A.7] : c'est l'usage qui fixe la catégorie.
+
+Ensuite, la correspondance reste **approximative, et nous la laissons telle quelle** : un
+élève tunisien de 3ᵉ année n'a pas derrière lui la même durée de scolarisation en français
+qu'un élève français de CE2 dans sa langue scolaire. Le renommage aligne les mots,
+non les situations : les attendus de lecture et le temps d'exposition à la langue, examinés
+au chapitre 2, restent calés sur le contexte tunisien — âge de rencontre du français,
+volume horaire, statut de langue étrangère — et non sur l'équivalence de libellé. Le
+chapitre 4 (§ 4.2) reprend ce point en décrivant les utilisateurs, et le chapitre 7 devra
+le vérifier en séance : si la consigne d'un item réputé « 3ᵉ année » échoue, ce sera la
+preuve que l'étiquette recouvre mal la classe réelle — information qu'un nom hérité nous
+aurait dissimulée.
 
 La seconde observation est que la prescription est déjà, en 2006, de type actif. Les
 programmes de français du cycle préparatoire énoncent trois orientations — développer la

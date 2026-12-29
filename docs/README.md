@@ -37,8 +37,8 @@ node tests/e2e-fablio.mjs                              # 138/138 vérifications
 > ne sert plus qu'à régénérer les fichiers (`--verser`) depuis Fontsource.
 
 Comptes de **démonstration** (publics dans le dépôt) : enseignante
-`demo.enseignant@fablio.tn` / `demo1234` ; élèves `lina`, `samy` (code `CE2A-DEMO1`),
-`nour` (code `CE2B-DEMO2`), code secret `1234`.
+`demo.enseignant@fablio.tn` / `demo1234` ; élèves `lina`, `samy` (code `3EA-DEMO1`),
+`nour` (code `3EB-DEMO2`), code secret `1234`.
 
 ## Trois points à retenir
 

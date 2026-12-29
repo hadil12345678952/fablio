@@ -140,4 +140,42 @@ if (graine && graine !== "0") {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 4. Renommage des niveaux hérités (CE2 / CM1 / CM2 → 3ᵉ / 4ᵉ / 5ᵉ année)
+// ---------------------------------------------------------------------------
+// Décision de cadrage du mémoire (chapitre 1, § 1.5) : le terrain visé est tunisien.
+// Le niveau n'est pas une colonne : il vit dans `codes_parrainage.etiquette` et dans
+// le préfixe du code. Ce pas ne migre donc aucun schéma, il retabule des libellés.
+// Réservé à la PRODUCTION, explicite, et cantonné aux comptes de démonstration :
+//   FABLIO_RENAME_NIVEAUX=1        étiquettes seules (les codes restent valables)
+//   FABLIO_RENAME_NIVEAUX=codes    étiquettes ET codes (avant toute séance réelle)
+// Sans la variable : aucune écriture.
+const renommage = (env.FABLIO_RENAME_NIVEAUX || "").trim().toLowerCase();
+if (renommage && renommage !== "0") {
+  if (environnement !== "production") {
+    console.log(
+      `ℹ FABLIO_RENAME_NIVEAUX=${renommage} ignoré dans cet environnement « ${environnement} ».`
+    );
+  } else if (!env.DATABASE_URL) {
+    console.warn("⚠ FABLIO_RENAME_NIVEAUX demande une base : DATABASE_URL est absente, rien n'est fait.");
+  } else {
+    const options = ["--executer"].concat(renommage === "codes" ? ["--codes"] : []);
+    const code = lancer(
+      "node",
+      ["scripts/renommer-niveaux.mjs", ...options],
+      `Niveaux : renommage (${renommage})`
+    );
+    if (code !== 0)
+      console.warn(
+        `⚠ Le renommage des niveaux a échoué (code ${code}) — le déploiement continue.`
+      );
+    else
+      console.log(
+        "✓ Renommage des niveaux terminé.\n" +
+          "  Retirez FABLIO_RENAME_NIVEAUX du projet après usage : un code de classe\n" +
+          "  changé invalide les identifiants déjà distribués aux élèves."
+      );
+  }
+}
+
 process.exit(0);

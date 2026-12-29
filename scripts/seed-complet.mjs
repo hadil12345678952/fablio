@@ -4,7 +4,7 @@
 //   • CHACUN possède les 10 fables, chacune avec les 8 types d'exercices
 //     (100 fables · 800 exercices · 1200 blocs) — un compte enseignant montre
 //     donc un catalogue riche, pas une ligne unique
-//   • 100 élèves (10 par enseignant) répartis CE2 / CM1 / CM2, qui voient eux
+//   • 100 élèves (10 par enseignant) répartis en 3ᵉ / 4ᵉ / 5ᵉ année, qui voient eux
 //     aussi les 10 fables
 //   • des résultats simulés en **progression** : chaque élève a terminé
 //     plusieurs fables, en a une en cours, et n'a pas encore ouvert les autres
@@ -48,6 +48,7 @@ import bcrypt from "bcryptjs";
 import pg from "pg";
 import { chargerContrat } from "./contrat-fablio.mjs";
 import { ENSEIGNANTS, FABLES, PRENOMS, PROFILS } from "./donnees-fablio.mjs";
+import { codeNiveau, SQL_NIVEAU, libelleNiveau } from "./niveaux.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -100,7 +101,7 @@ const slug = (t) =>
     .replace(/^-|-$/g, "");
 
 /** Combien de fables un élève a-t-il abordées, selon son niveau. */
-const FABLES_ABORDEES = { CE2: [3, 6], CM1: [4, 8], CM2: [6, 10] };
+const FABLES_ABORDEES = { "3e": [3, 6], "4e": [4, 8], "5e": [6, 10] };
 
 // ---------------------------------------------------------------------------
 // Barèmes, consignes, feedbacks — cohérents avec ce que l'UI affiche
@@ -346,9 +347,10 @@ async function rapport(client) {
   `);
   console.table(r.rows[0]);
   // Pas de colonne eleves.niveau dans le schéma : le niveau se lit dans
-  // l'étiquette de la classe ('CE2A' -> 'CE2').
+  // l'étiquette de la classe ('3eA' -> '3e'). L'ancienne dérivation par
+  // left(etiquette, 3) est abandonnée : elle dépendait de la longueur du jeton.
   const n = await client.query(`
-    SELECT coalesce(left(c.etiquette, 3), '—') AS niveau,
+    SELECT ${SQL_NIVEAU} AS niveau,
            count(DISTINCT e.id)::int AS eleves,
            count(t.id)::int AS tentatives,
            round((100.0 * sum(t.score) FILTER (WHERE t.score IS NOT NULL)
@@ -477,8 +479,8 @@ async function principal() {
     const codes = prof.classes.map((etiquette) => ({
       id: crypto.randomUUID(),
       etiquette,
-      code: `${etiquette}-D${i + 1}`,
-      niveau: etiquette.startsWith("CE2") ? "CE2" : etiquette.startsWith("CM1") ? "CM1" : "CM2",
+      code: `${etiquette.toUpperCase()}-D${i + 1}`,
+      niveau: codeNiveau(etiquette),
     }));
 
     // ---- 10 fables, chacune avec ses 8 exercices et ses 12 blocs ----
@@ -638,7 +640,7 @@ async function principal() {
               nb.attente++;
             } else if (type === "question_ouverte") {
               // La question ouverte est la plus exigeante du moteur : estCorrect
-              // réclame ≥ 75 % des points. Un élève de CE2 (aptitude 0,62) ne
+              // réclame ≥ 75 % des points. Un élève de 3ᵉ année (aptitude 0,62) ne
               // l'atteint donc jamais à la première tentative — et comme UNE
               // seule question ratée empêche la fable de compter « terminée »,
               // le reste du corpus devient inatteignable. Or une question ouverte
@@ -789,7 +791,7 @@ async function principal() {
   console.log("  Résultats simulés par niveau :");
   for (const [niveau, b] of Object.entries(bilan)) {
     console.log(
-      `    ${niveau} · ${b.eleves} élèves · ${b.tentatives} tentatives notées · ` +
+      `    ${libelleNiveau(niveau)} (${niveau}) · ${b.eleves} élèves · ${b.tentatives} tentatives notées · ` +
         `réussite ${((100 * b.score) / Math.max(1, b.max)).toFixed(1)} % · ` +
         `fables abordées en moyenne ${(b.fables / b.eleves).toFixed(1)}/${FABLES.length}`
     );

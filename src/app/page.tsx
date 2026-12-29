@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MENTION_NIVEAUX } from "@/lib/niveaux";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -111,7 +112,7 @@ export default async function PageAccueil() {
           <div className="bg-points">
             <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:pt-20 lg:pb-24">
               <div>
-                <p className="etiquette text-rose">Cycle 3 · CE2, CM1, CM2</p>
+                <p className="etiquette text-rose">Cycle 3 · {MENTION_NIVEAUX}</p>
                 <h1 className="font-titre mt-4 text-4xl leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
                   Chaque fable devient{" "}
                   <span className="relative inline-block text-rose">
@@ -405,7 +406,7 @@ export default async function PageAccueil() {
                     <p className="font-titre mt-0.5 text-lg font-bold">Bonjour, Amina</p>
                   </div>
                   <span className="badge border-2 border-encre/10 bg-papier text-encre-doux">
-                    CE2A
+                    3EA
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 px-6 py-6">

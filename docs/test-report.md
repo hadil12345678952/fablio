@@ -16,7 +16,7 @@
 | Base de données | PostgreSQL **16.2** local (`scripts/pg-local.sh`), base `app_db`, port 5432 |
 | Serveur applicatif | `npx next start -H 0.0.0.0 -p 3000` (build de production), journal `/tmp/serveur-fablio.log` |
 | Données | jeu de démonstration du dépôt : 3 fables, 9 exercices, 3 élèves, 2 codes, **23 tentatives**, **16 blocs** |
-| Identifiants utilisés | `demo.enseignant@fablio.tn` / `demo1234` · élèves `lina` `samy` `nour` / code `CE2A-DEMO1` ou `CE2B-DEMO2` / code secret `1234` (identifiants **de démonstration, publics dans le dépôt**) |
+| Identifiants utilisés | `demo.enseignant@fablio.tn` / `demo1234` · élèves `lina` `samy` `nour` / code `3EA-DEMO1` ou `3EB-DEMO2` / code secret `1234` (identifiants **de démonstration, publics dans le dépôt**) |
 
 ---
 

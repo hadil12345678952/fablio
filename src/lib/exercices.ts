@@ -510,7 +510,7 @@ export function validerPayload(
   }
 }
 
-/** Génère un code de parrainage lisible : « CE2A-X7K2QM ». */
+/** Génère un code de parrainage lisible : « 3EA-X7K2QM ». */
 export function genererCodeParrainage(etiquette: string): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const base = etiquette

@@ -1,6 +1,6 @@
 # Simulation de résultats — cohorte de démonstration
 
-> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 15:00 UTC.
+> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 16:23 UTC.
 > Ne pas éditer à la main : chaque chiffre vient de la base ou de l'API réelle.
 
 ## Ce que c'est — et ce que ce n'est pas
@@ -29,7 +29,7 @@ historique `demo.enseignant@fablio.tn`.
 | Objet | Quantité | Détail |
 | --- | --- | --- |
 | Enseignants | 10 | noms tunisiens, 1 à 2 classes chacun |
-| Classes (codes de parrainage) | 13 | CE2 / CM1 / CM2 mélangés |
+| Classes (codes de parrainage) | 13 | 3ᵉ / 4ᵉ / 5ᵉ année mélangées |
 | Élèves | 100 | 10 par enseignant, **chacun voyant 10 fables** |
 | Fables publiées | 100 | **10 par enseignant** (les 10 fables du corpus, recopiées pour chacun) |
 | Exercices publiés | 800 | 8 types × 100 fables |
@@ -45,16 +45,16 @@ chiffres sont comparables entre la préproduction et la production.
 
 | Niveau | Aptitude moyenne visée | Écart-type |
 | --- | --- | --- |
-| CE2 | 0,62 | 0,16 |
-| CM1 | 0,70 | 0,14 |
-| CM2 | 0,78 | 0,12 |
+| 3ᵉ année (ex-CE2) | 0,62 | 0,16 |
+| 4ᵉ année (ex-CM1) | 0,70 | 0,14 |
+| 5ᵉ année (ex-CM2) | 0,78 | 0,12 |
 
 Comportements réalistes reproduits, calqués sur le moteur (`src/lib/exercices.ts`) :
 
 * chaque élève a **un avancement différent** : il a terminé plusieurs fables, en a
   **une en cours** (seule la moitié de ses exercices faits), et n'a pas encore
   ouvert les suivantes — le nombre de fables abordées dépend du niveau
-  (CE2 : 3–6, CM1 : 4–8, CM2 : 6–10) ;
+  (3ᵉ année : 3–6, 4ᵉ : 4–8, 5ᵉ : 6–10) ;
 * les tentatives couvrent **45 jours** et **glissent avec l'ordre de travail**
   (la fable n° 1 est ancienne, la dernière fraîche), pour que le graphique
   « 14 derniers jours » ait une courbe au lieu d'être plat ou vide ;
@@ -78,11 +78,11 @@ Comportements réalistes reproduits, calqués sur le moteur (`src/lib/exercices.
 
 | Niveau | Élèves | Tentatives | Points gagnés | Taux de réussite |
 | --- | --- | --- | --- | --- |
-| CE2 | 35 | 1461 | 77.9 % | 65.5 % |
-| CM1 | 30 | 1766 | 77.6 % | 63.4 % |
-| CM2 | 35 | 2527 | 86.4 % | 77.5 % |
+| 3ᵉ année | 35 | 1461 | 77.9 % | 65.5 % |
+| 4ᵉ année | 30 | 1766 | 77.6 % | 63.4 % |
+| 5ᵉ année | 35 | 2527 | 86.4 % | 77.5 % |
 
-La progression CE2 → CM1 → CM2 est celle attendue : c'est le signal que les
+La progression 3ᵉ → 4ᵉ → 5ᵉ année est celle attendue : c'est le signal que les
 moyennes ne mélangent pas les cohorts et que le regroupement par étiquette de
 classe fonctionne.
 
@@ -112,16 +112,16 @@ chacun : ce sont donc **exactement** les chiffres affichés dans le tableau de b
 
 | Enseignant | Classes | Niveaux | Fables au catalogue | Exercices | Élèves | Tentatives | Score moyen | Réussite |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Amina Belhadj | CE2A-D1, CE2B-D1 | CE2 | 10 | 80 | 10 | 374 | 80 % | 70 % |
-| Fatma Zouari | CM2A-D9 | CM2 | 10 | 80 | 10 | 786 | 82 % | 71 % |
-| Hedi Ben Salah | CM2B-D6 | CM2 | 10 | 80 | 10 | 705 | 88 % | 82 % |
-| Karim Trabelsi | CM1A-D2 | CM1 | 10 | 80 | 10 | 589 | 74 % | 60 % |
-| Mehdi Ayari | CM1A-D8, CM1B-D8 | CM1 | 10 | 80 | 10 | 529 | 80 % | 69 % |
-| Nadia Khelifi | CM1B-D5 | CM1 | 10 | 80 | 10 | 648 | 76 % | 62 % |
-| Rania Jaziri | CE2C-D7 | CE2 | 10 | 80 | 10 | 481 | 78 % | 67 % |
-| Salma Gharbi | CM2A-D3 | CM2 | 10 | 80 | 10 | 677 | 87 % | 80 % |
-| Sami Bouazizi | CE2B-D10, CM2C-D10 | CE2/CM2 | 10 | 80 | 10 | 531 | 83 % | 73 % |
-| Youssef Mansour | CE2A-D4 | CE2 | 10 | 80 | 10 | 434 | 74 % | 60 % |
+| Amina Belhadj | 3EA-D1, 3EB-D1 | 3ᵉ année | 10 | 80 | 10 | 374 | 80 % | 70 % |
+| Fatma Zouari | 5EA-D9 | 5ᵉ année | 10 | 80 | 10 | 786 | 82 % | 71 % |
+| Hedi Ben Salah | 5EB-D6 | 5ᵉ année | 10 | 80 | 10 | 705 | 88 % | 82 % |
+| Karim Trabelsi | 4EA-D2 | 4ᵉ année | 10 | 80 | 10 | 589 | 74 % | 60 % |
+| Mehdi Ayari | 4EA-D8, 4EB-D8 | 4ᵉ année | 10 | 80 | 10 | 529 | 80 % | 69 % |
+| Nadia Khelifi | 4EB-D5 | 4ᵉ année | 10 | 80 | 10 | 648 | 76 % | 62 % |
+| Rania Jaziri | 3EC-D7 | 3ᵉ année | 10 | 80 | 10 | 481 | 78 % | 67 % |
+| Salma Gharbi | 5EA-D3 | 5ᵉ année | 10 | 80 | 10 | 677 | 87 % | 80 % |
+| Sami Bouazizi | 3EB-D10, 5EC-D10 | 3ᵉ année / 5ᵉ année | 10 | 80 | 10 | 531 | 83 % | 73 % |
+| Youssef Mansour | 3EA-D4 | 3ᵉ année | 10 | 80 | 10 | 434 | 74 % | 60 % |
 
 Sur 10 connexions API, 10
 synthèses renvoyées en HTTP 200.
@@ -153,21 +153,21 @@ fables réellement achevées sur 100 élèves.
 
 | Élève | Niveau | Enseignant | Tentatives | Points gagnés |
 | --- | --- | --- | --- | --- |
-| zied1 | CE2 | Rania Jaziri | 15 | 100.0 % |
-| aymen4 | CM1 | Mehdi Ayari | 57 | 99.4 % |
-| wassim6 | CE2 | Youssef Mansour | 24 | 99.3 % |
-| lina8 | CM1 | Nadia Khelifi | 57 | 98.4 % |
-| amal7 | CM2 | Hedi Ben Salah | 63 | 98.3 % |
+| zied1 | 3ᵉ année | Rania Jaziri | 15 | 100.0 % |
+| aymen4 | 4ᵉ année | Mehdi Ayari | 57 | 99.4 % |
+| wassim6 | 3ᵉ année | Youssef Mansour | 24 | 99.3 % |
+| lina8 | 4ᵉ année | Nadia Khelifi | 57 | 98.4 % |
+| amal7 | 5ᵉ année | Hedi Ben Salah | 63 | 98.3 % |
 
 **Cinq derniers :**
 
 | Élève | Niveau | Enseignant | Tentatives | Points gagnés |
 | --- | --- | --- | --- | --- |
-| sami7 | CM1 | Nadia Khelifi | 117 | 59.6 % |
-| ilyes4 | CM1 | Karim Trabelsi | 81 | 58.4 % |
-| nesrine3 | CE2 | Youssef Mansour | 60 | 57.2 % |
-| chaima10 | CE2 | Rania Jaziri | 71 | 56.3 % |
-| amira9 | CE2 | Youssef Mansour | 58 | 54.6 % |
+| sami7 | 4ᵉ année | Nadia Khelifi | 117 | 59.6 % |
+| ilyes4 | 4ᵉ année | Karim Trabelsi | 81 | 58.4 % |
+| nesrine3 | 3ᵉ année | Youssef Mansour | 60 | 57.2 % |
+| chaima10 | 3ᵉ année | Rania Jaziri | 71 | 56.3 % |
+| amira9 | 3ᵉ année | Youssef Mansour | 58 | 54.6 % |
 
 L'écart entre le premier et le dernier (100.0 % contre
 54.6 %) est volontaire : une classe homogène ne

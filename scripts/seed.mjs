@@ -2,7 +2,7 @@
 // Données de démonstration Fablio (idempotent : ON CONFLICT DO NOTHING)
 //
 //   Enseignant : demo.enseignant@fablio.tn / demo1234
-//   Codes      : CE2A-DEMO1 (Groupe A) · CE2B-DEMO2 (Groupe B)
+//   Codes      : 3EA-DEMO1 (Groupe A) · 3EB-DEMO2 (Groupe B)
 //   Élèves     : lina, samy (Groupe A) · nour (Groupe B) — code secret : 1234
 //
 // Lancer avec : node scripts/seed.mjs
@@ -139,12 +139,12 @@ async function main() {
   // --- Codes de parrainage --------------------------------------------------
   await client.query(
     `INSERT INTO codes_parrainage (id, enseignant_id, code, etiquette)
-     VALUES ($1, $2, 'CE2A-DEMO1', 'CE2 · Groupe A') ON CONFLICT (id) DO NOTHING`,
+     VALUES ($1, $2, '3EA-DEMO1', '3ᵉ année · Groupe A') ON CONFLICT (id) DO NOTHING`,
     [T.codeA, T.enseignant]
   );
   await client.query(
     `INSERT INTO codes_parrainage (id, enseignant_id, code, etiquette)
-     VALUES ($1, $2, 'CE2B-DEMO2', 'CE2 · Groupe B') ON CONFLICT (id) DO NOTHING`,
+     VALUES ($1, $2, '3EB-DEMO2', '3ᵉ année · Groupe B') ON CONFLICT (id) DO NOTHING`,
     [T.codeB, T.enseignant]
   );
 
@@ -478,7 +478,7 @@ async function main() {
   const compte = await client.query(`SELECT COUNT(*)::int AS n FROM tentatives`);
   console.log(`Base de démonstration prête (${compte.rows[0].n} tentatives enregistrées).`);
   console.log("Enseignant : demo.enseignant@fablio.tn / demo1234");
-  console.log("Codes classe : CE2A-DEMO1 · CE2B-DEMO2");
+  console.log("Codes classe : 3EA-DEMO1 · 3EB-DEMO2");
   console.log("Élèves : lina, samy, nour — code secret 1234");
 
   await client.end();

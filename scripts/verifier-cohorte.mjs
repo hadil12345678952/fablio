@@ -30,6 +30,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { FABLES } from "./donnees-fablio.mjs";
+import { codeNiveau, CODES_NIVEAUX, SQL_NIVEAU } from "./niveaux.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -119,6 +120,65 @@ const parMaitre = new Map();
 for (const f of fables.rows) {
   if (!parMaitre.has(f.enseignant_id)) parMaitre.set(f.enseignant_id, []);
   parMaitre.get(f.enseignant_id).push(f);
+}
+
+// ---------------------------------------------------------------------------
+// NIVEAUX — cohérence des deux déclarations et de la base
+// ---------------------------------------------------------------------------
+{
+  const ts = fs.readFileSync(path.join(RACINE, "src/lib/niveaux.ts"), "utf8");
+  const js = fs.readFileSync(path.join(RACINE, "scripts/niveaux.mjs"), "utf8");
+  const jetons = (texte) =>
+    [...texte.matchAll(/^\s*code:\s*"([^"]+)"/gm)].map((m) => m[1]);
+  const alias = (texte) =>
+    [...texte.matchAll(/^\s*alias:\s*\[([^\]]+)\]/gm)]
+      .map((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]).join("|"))
+      .join(";");
+  valider(
+    JSON.stringify(jetons(ts)) === JSON.stringify(jetons(js)),
+    "jetons de niveau identiques entre src/lib/niveaux.ts et scripts/niveaux.mjs",
+    `${jetons(ts).join(",")} vs ${jetons(js).join(",")}`
+  );
+  valider(
+    alias(ts) === alias(js),
+    "alias de niveau identiques entre les deux déclarations"
+  );
+  valider(
+    JSON.stringify(jetons(js)) === JSON.stringify(["3e", "4e", "5e"]),
+    "les niveaux déclarés sont 3ᵉ, 4ᵉ, 5ᵉ année (pas CE2/CM1/CM2)",
+    jetons(js).join(",")
+  );
+  for (const [etiquette, attendu] of [
+    ["3eA", "3e"], ["3EA", "3e"], ["4eB", "4e"], ["5eC", "5e"],
+    ["CE2A", "3e"], ["CM1", "4e"], ["CM2 · Groupe A", "5e"], ["3", "3e"],
+  ]) {
+    valider(
+      codeNiveau(etiquette) === attendu,
+      `étiquette « ${etiquette} » reconnue comme ${attendu}`,
+      `obtenu : ${codeNiveau(etiquette)}`
+    );
+  }
+  valider(
+    FABLES.every((f) => CODES_NIVEAUX.includes(f.niveau)),
+    "chaque fable du corpus porte un niveau canonique",
+    [...new Set(FABLES.map((f) => f.niveau))].join(",")
+  );
+  const herites = await client.query(
+    `SELECT count(*)::int AS n FROM codes_parrainage
+      WHERE etiquette ~* 'CE2|CM1|CM2' OR code ~* 'CE2|CM1|CM2'`
+  );
+  valider(herites.rows[0].n === 0, "aucun code de classe ne porte un nom hérité (CE2/CM1/CM2)", `${herites.rows[0].n} restant(s)`);
+  const sansNiveau = await client.query(`
+    SELECT count(*)::int AS n
+      FROM eleves e
+      LEFT JOIN codes_parrainage c ON c.id = e.code_id
+     WHERE coalesce(${SQL_NIVEAU}, '—') = '—'
+  `);
+  valider(
+    sansNiveau.rows[0].n === 0,
+    "tout élève rattaché à une classe a un niveau identifiable",
+    `${sansNiveau.rows[0].n} élève(s) sans niveau`
+  );
 }
 
 console.log(
@@ -310,7 +370,8 @@ for (const [enseignantId, sesFables] of parMaitre) {
   await fetch(`${BASE}/api/auth/deconnexion`, { method: "POST", headers: h });
 }
 
-// Exigence globale plutôt que par élève : un CE2 qui n'a abordé que 3 fables peut
+// Exigence globale plutôt que par élève : un élève de 3ᵉ année qui n'a abordé que 3
+// fables peut
 // légitimement n'en avoir aucune de complètement réussie. Ce qui serait anormal,
 // c'est que PERSONNE n'en ait jamais — l'app ne montrerait alors aucun badge.
 const nbTerminees = cartesTerminees.reduce((a, x) => a + Number(x.split(":")[1] || 0), 0);

@@ -19,6 +19,7 @@
 // ---------------------------------------------------------------------------
 
 import "dotenv/config";
+import { SQL_NIVEAU, libelleNiveau } from "./niveaux.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
@@ -71,7 +72,7 @@ const codes = (
 const eleves = (
   await client.query(
     `SELECT e.enseignant_id, e.pseudo, c.etiquette, c.code,
-            left(c.etiquette, 3) AS niveau,
+            ${SQL_NIVEAU} AS niveau,
             (SELECT count(*) FROM tentatives t WHERE t.eleve_id = e.id)::int AS tentatives
        FROM eleves e
        JOIN codes_parrainage c ON c.id = e.code_id
@@ -160,9 +161,15 @@ ${table(
 ## Codes de classe
 
 ${table(
-  ["Enseignant", "Étiquette", "Code à saisir par l'élève", "Actif"],
+  ["Enseignant", "Étiquette", "Niveau", "Code à saisir par l'élève", "Actif"],
   enseignants.flatMap((e) =>
-    (codesParEnseignant.get(e.id) || []).map((c) => [e.nom, c.etiquette, "`" + c.code + "`", c.actif ? "oui" : "non"])
+    (codesParEnseignant.get(e.id) || []).map((c) => [
+      e.nom,
+      c.etiquette,
+      libelleNiveau(c.etiquette),
+      "`" + c.code + "`",
+      c.actif ? "oui" : "non",
+    ])
   )
 )}
 
@@ -182,7 +189,7 @@ ${table(
     "`" + x.pseudo + "`",
     x.etiquette,
     "`" + (codeDe.get(x.etiquette) || x.code) + "`",
-    x.niveau,
+    libelleNiveau(x.niveau),
     x.tentatives,
     "`" + PIN_ELEVE + "`",
   ])

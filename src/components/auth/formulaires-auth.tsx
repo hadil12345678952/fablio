@@ -155,7 +155,7 @@ export function FormulaireConnexion({ roleInitial }: { roleInitial: Role }) {
                   id="code"
                   required
                   className="champ-eleve pl-12 tracking-widest uppercase"
-                  placeholder="CE2A-X7K2Q"
+                  placeholder="3EA-X7K2Q"
                   onChange={maj("code")}
                 />
               </div>
@@ -329,7 +329,7 @@ export function FormulaireInscription({ roleInitial }: { roleInitial: Role }) {
                   id="code"
                   required
                   className="champ-eleve pl-12 tracking-widest uppercase"
-                  placeholder="CE2A-X7K2Q"
+                  placeholder="3EA-X7K2Q"
                   onChange={maj("code")}
                 />
               </div>

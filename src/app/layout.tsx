@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import { MENTION_NIVEAUX } from "@/lib/niveaux";
 import "./globals.css";
 
 // ---------------------------------------------------------------------------
@@ -71,7 +72,8 @@ export const metadata: Metadata = {
     template: "%s · Fablio",
   },
   description:
-    "Plateforme de lecture et de compréhension pour le cycle 3 (CE2, CM1, CM2) : " +
+    "Plateforme de lecture et de compréhension pour le cycle 3 "
+    + "(" + MENTION_NIVEAUX + ") : " +
     "l'enseignant compose sa fable — texte, audio, vidéo, huit formats d'exercices —, " +
     "l'élève rejoint la classe avec un code, et le suivi des réponses reste lisible.",
 };

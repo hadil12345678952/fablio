@@ -13,6 +13,7 @@ import {
   Power,
 } from "lucide-react";
 import type { CodeAvecEffectif } from "@/lib/queries";
+import { NIVEAUX, niveauDepuisEtiquette } from "@/lib/niveaux";
 
 export function GestionCodes({ codes }: { codes: CodeAvecEffectif[] }) {
   const [etiquette, setEtiquette] = useState("");
@@ -77,10 +78,30 @@ export function GestionCodes({ codes }: { codes: CodeAvecEffectif[] }) {
             id="etiquette"
             value={etiquette}
             onChange={(e) => setEtiquette(e.target.value)}
-            placeholder="CE2 · Groupe A"
+            placeholder="3eA · Groupe A"
             className="champ"
             maxLength={40}
           />
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {NIVEAUX.map((niveau) => (
+              <button
+                key={niveau.code}
+                type="button"
+                onClick={() => setEtiquette((v) => (v.trim() ? v : `${niveau.code}A · `))}
+                className="badge border-2 border-encre/10 bg-papier text-encre-doux"
+                title={niveau.attendu}
+              >
+                {niveau.libelle}
+              </button>
+            ))}
+            <span className="text-xs text-encre-doux">
+              {niveauDepuisEtiquette(etiquette)
+                ? `Niveau reconnu : ${
+                    niveauDepuisEtiquette(etiquette)!.libelleOfficiel
+                  } · ${niveauDepuisEtiquette(etiquette)!.age}`
+                : "Le nom saisi sert de préfixe au code généré (3eA → 3EA-…)."}
+            </span>
+          </div>
         </div>
         <button type="submit" disabled={enCours} className="btn-primaire">
           {enCours ? (
