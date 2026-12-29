@@ -55,3 +55,5 @@ Comptes de **démonstration** (publics dans le dépôt) : enseignante
 3. **`public/` était absent du dépôt** (illustrations en 404) : quatre visuels de
    démonstration sont désormais versionnés et **testés** (section 21 de la suite E2E) ;
    à remplacer par les illustrations définitives de l'école sous les mêmes chemins.
+
+- **COMPTES-DEMO.md** — la liste complète des comptes de démonstration (10 enseignants, 100 élèves, codes de classes). À régénérer avec `npm run comptes`.

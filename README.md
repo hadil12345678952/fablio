@@ -35,13 +35,56 @@ npm run db:blocs               # parcours par blocs à partir des fables existan
 npm run dev                    # http://localhost:3000
 ```
 
-Comptes de démonstration (après seed) :
+### Comptes de démonstration
+
+Deux niveaux de comptes existent, et **la liste complète se lit d'une commande** :
+
+```bash
+npm run comptes          # écrit docs/COMPTES-DEMO.md et l'affiche
+npm run comptes -- --stdin   # affiche seulement (sans toucher au dépôt)
+```
+
+```bash
+DATABASE_URL="postgresql://…neon…?sslmode=require" npm run comptes   # base en ligne
+```
+
+**① Compte de démonstration historique** (créé par `npm run db:seed`) :
 
 | Rôle | Identifiants |
 |---|---|
 | Enseignant | `demo.enseignant@fablio.tn` / `demo1234` |
 | Codes de classe | `CE2A-DEMO1`, `CE2B-DEMO2` |
 | Élèves | `lina`, `samy`, `nour` — code secret `1234` |
+
+**② Cohorte riche** (créée par `npm run db:cohorte`, 10 fables complètes) —
+**10 enseignants** qui se connectent par e-mail, mot de passe `demo1234` :
+
+| # | Enseignant | E-mail | Classe(s) → code |
+|---|---|---|---|
+| 1 | Amina Belhadj | `amina.belhadj.1@fablio-demo.edu` | CE2A-D1, CE2B-D1 |
+| 2 | Karim Trabelsi | `karim.trabelsi.2@fablio-demo.edu` | CM1A-D2 |
+| 3 | Salma Gharbi | `salma.gharbi.3@fablio-demo.edu` | CM2A-D3 |
+| 4 | Youssef Mansour | `youssef.mansour.4@fablio-demo.edu` | CE2A-D4 |
+| 5 | Nadia Khelifi | `nadia.khelifi.5@fablio-demo.edu` | CM1B-D5 |
+| 6 | Hedi Ben Salah | `hedi.ben-salah.6@fablio-demo.edu` | CM2B-D6 |
+| 7 | Rania Jaziri | `rania.jaziri.7@fablio-demo.edu` | CE2C-D7 |
+| 8 | Mehdi Ayari | `mehdi.ayari.8@fablio-demo.edu` | CM1A-D8, CM1B-D8 |
+| 9 | Fatma Zouari | `fatma.zouari.9@fablio-demo.edu` | CM2A-D9 |
+| 10 | Sami Bouazizi | `sami.bouazizi.10@fablio-demo.edu` | CE2B-D10, CM2C-D10 |
+
+**100 élèves** (10 par enseignant), code secret `1234` partout. L'élève se
+connecte avec **pseudo + code de classe + code secret**. Les pseudos sont
+numérotés (`adam7`, `ines2`, `wassim8`, …) : la liste exacte par classe est dans
+**[`docs/COMPTES-DEMO.md`](docs/COMPTES-DEMO.md)**.
+
+Les 10 fables : La Cigale et la Fourmi · Le Corbeau et le Renard · Le Lièvre et
+la Tortue · Le Lion et le Rat · La Grenouille et le Bœuf · Le Loup et l'Agneau ·
+Le Petit Poisson et le Pêcheur · La Fourmi et la Colombe · La Laitière et le Pot
+au lait · Le Chêne et le Roseau.
+
+> ⚠️ Identifiants volontairement faibles et uniformes : ils ne ouvrent que des
+> comptes de démonstration. `node scripts/seed-complet.mjs --supprimer` les retire
+> tous (cascade), sans toucher au compte historique.
 
 ## Scripts utiles
 

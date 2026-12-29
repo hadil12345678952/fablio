@@ -20,7 +20,8 @@
     "db:cohorte:rapport": "node scripts/seed-complet.mjs --rapport",
     "verifier:cohorte": "node scripts/verifier-cohorte.mjs",
     "rapport:simulation": "node scripts/rapport-simulation.mjs",
-    "test:pages": "node tests/pages-cohorte.mjs"
+    "test:pages": "node tests/pages-cohorte.mjs",
+    "comptes": "node scripts/liste-comptes.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
