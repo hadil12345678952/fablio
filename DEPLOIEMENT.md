@@ -154,10 +154,10 @@ Crée : enseignant `demo.enseignant@fablio.tn` / `demo1234`, classes
 
 ### 2.5 (Recommandé pour une démo) Cohorte complète
 
-Le seed de base fait 3 fables et 3 élèves : insuffisant pour montrer les
-statistiques. Cette cohorte charge l'app en situation réelle — **10 fables
-couvrant les 8 types d'exercices, 10 enseignants, 100 élèves de trois niveaux,
-642 tentatives étalées sur 45 jours** :
+Le seed de base fait 3 fables et 3 élèves, une seule par enseignant : insuffisant
+pour montrer les statistiques, et vide côté menu élève. Cette cohorte charge l'app en situation réelle — **10 enseignants
+× 10 fables couvrant les 8 types d'exercices (100 fables, 800 exercices,
+1 200 blocs), 100 élèves de trois niveaux, 3 724 tentatives étalées sur 45 jours** :
 
 ```bash
 export DATABASE_URL="postgresql://…neon.tech/neondb?sslmode=require"

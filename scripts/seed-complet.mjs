@@ -1,9 +1,13 @@
 // ---------------------------------------------------------------------------
 // PEUPLEMENT COMPLET — Fablio
-//   • 10 fables complètes (parcours par blocs + les 8 types d'exercices publiés)
 //   • 10 enseignants, leurs codes de classe
-//   • 100 élèves de plusieurs niveaux (CE2, CM1, CM2)
-//   • des résultats simulés réalistes (tentatives, scores, corrections en attente)
+//   • CHACUN possède les 10 fables, chacune avec les 8 types d'exercices
+//     (100 fables · 800 exercices · 1200 blocs) — un compte enseignant montre
+//     donc un catalogue riche, pas une ligne unique
+//   • 100 élèves (10 par enseignant) répartis CE2 / CM1 / CM2, qui voient eux
+//     aussi les 10 fables
+//   • des résultats simulés en **progression** : chaque élève a terminé
+//     plusieurs fables, en a une en cours, et n'a pas encore ouvert les autres
 //
 // Usage :
 //   node scripts/seed-complet.mjs                # validation + simulation, 0 écriture
@@ -12,17 +16,25 @@
 //   node scripts/seed-complet.mjs --supprimer    # retirer la cohorte et ses données
 //   node scripts/seed-complet.mjs --rapport      # état chiffré de la base
 //
-// Trois garanties de conception :
-//   1. IDEMPOTENT — un marqueur (domaine d'e-mail dédié) identifie exactement ce
-//      qui a été créé ici ; on peut rejouer, forcer ou supprimer sans jamais
-//      toucher aux données d'un vrai utilisateur.
-//   2. CONFORME AU MOTEUR — chaque payload d'exercice passe par `validerPayload`
-//      et chaque bloc par `validerContenuBloc({strict:true})`, chargés depuis les
-//      VRAIS modules TypeScript (scripts/contrat-fablio.mjs). Une fable insérée
-//      ici satisfait donc `validerFablePourPublication` : elle est publiable.
-//   3. DÉTERMINISTE + ATOMIQUE — générateur à graine fixe (deux environnements
-//      produisent les mêmes chiffres) et transaction unique (aucune demi-cohorte
-//      en cas d'erreur).
+// Pourquoi les fables sont dupliquées par enseignant plutôt que partagées :
+// `fablesPourEleve` (src/lib/queries.ts) filtre sur `fables.enseignant_id =
+// eleve.enseignant_id`. Le cloisonnement entre maîtres est une règle du produit,
+// vérifiée par la suite E2E — pas une limitation à contourner. Un élève ne voit
+// donc que le catalogue de SON enseignant : pour remplir le menu des élèves, il
+// faut d'abord remplir celui des enseignants. Chaque maître possède sa propre
+// copie de chaque fable, comme deux instituteurs qui préparent la même leçon.
+//
+// Quatre garanties de conception :
+//   1. IDEMPOTENT — marqueur (domaine d'e-mail dédié) : on rejoue, on force, on
+//      supprime, sans jamais toucher aux données d'un vrai utilisateur.
+//   2. CONFORME AU MOTEUR — chaque payload passe par `validerPayload` et chaque
+//      bloc par `validerContenuBloc({strict:true})`, chargés depuis les VRAIS
+//      modules TypeScript (scripts/contrat-fablio.mjs). Une fable insérée ici
+//      satisfait donc `validerFablePourPublication`.
+//   3. DÉTERMINISTE — graine fixe : deux environnements produisent les mêmes
+//      ordres de grandeur, donc des chiffres comparables.
+//   4. RAPIDE — insertions **groupées** (multi-row) : sans cela, ~10 000 allers-
+//      retours TLS vers Neon dépasseraient largement le temps de build.
 //
 // ⚠ Écrit dans la base pointée par DATABASE_URL.
 // ---------------------------------------------------------------------------
@@ -34,15 +46,20 @@ import pg from "pg";
 import { chargerContrat } from "./contrat-fablio.mjs";
 import { ENSEIGNANTS, FABLES, PRENOMS, PROFILS } from "./donnees-fablio.mjs";
 
-const EXECUTER = process.argv.includes("--executer") || process.argv.includes("--forcer");
-const SUPPRIMER = process.argv.includes("--supprimer");
+// `--forcer` seul = SIMULATION de la reconstruction ; `--forcer --executer` = VRAIE
+// reconstruction. Mélanger les deux serait un `rm -rf` déguisé en option de style.
+const EXECUTER = process.argv.includes("--executer");
 const FORCER = process.argv.includes("--forcer");
+const SUPPRIMER = process.argv.includes("--supprimer");
 const RAPPORT = process.argv.includes("--rapport");
 
 const DOMAINE_MARQUEUR = "@fablio-demo.edu";
 const PIN_ELEVES = "1234";
 const MOT_DE_PASSE = "demo1234";
+const ELEVES_PAR_ENSEIGNANT = 10;
 const JOURS_HISTORIQUE = 45;
+/** Nombre de lignes par INSERT multi-row (limite PostgreSQL : 65 535 paramètres). */
+const TAILLE_LOT = 120;
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -76,6 +93,9 @@ const slug = (t) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+/** Combien de fables un élève a-t-il abordées, selon son niveau. */
+const FABLES_ABORDEES = { CE2: [3, 6], CM1: [4, 8], CM2: [6, 10] };
 
 // ---------------------------------------------------------------------------
 // Barèmes, consignes, feedbacks — cohérents avec ce que l'UI affiche
@@ -165,6 +185,68 @@ function construireBlocs(fable, idsExercices) {
 }
 
 // ---------------------------------------------------------------------------
+// Insertion groupée
+// ---------------------------------------------------------------------------
+/**
+ * INSERT multi-lignes, par lots. Une seule requête pour 120 lignes au lieu de
+ * 120 requêtes : sur une base distante (Neon), la différence se compte en
+ * minutes, et elle tient dans le temps de build.
+ *
+ * Une colonne se donne soit par son nom (`"titre"`), soit par
+ * `{ nom: "payload", json: true }` pour une colonne jsonb. L'encodage JSON doit
+ * être **déclaré, pas deviné** : `typeof true === "boolean"`, et le pilote envoie
+ * un booléen en `t`/`f` — qui n'est pas du JSON valide. Deviner la forme de la
+ * valeur casse donc silencieusement la première colonne jsonb booléenne
+ * (`tentatives.reponse` d'un vrai/faux), et elle casse en base, pas ici.
+ *
+ * @param {import("pg").Client} client
+ * @param {string} table
+ * @param {(string | { nom: string, json?: boolean })[]} colonnes
+ * @param {any[][]} lignes
+ * @param {string} [retournant] colonne RETURNING (ex. "id")
+ * @returns {Promise<any[]>} les valeurs retournées, dans l'ordre des lignes
+ */
+async function insererEnMasse(client, table, colonnesSpec, lignes, retournant) {
+  const noms = colonnesSpec.map((c) => (typeof c === "string" ? c : c.nom));
+  const estJson = colonnesSpec.map((c) => typeof c !== "string" && c.json === true);
+  const parLigne = noms.length;
+  if (TAILLE_LOT * parLigne > 65_000) {
+    throw new Error(`Lot trop grand pour ${table} (${TAILLE_LOT} × ${parLigne} paramètres)`);
+  }
+  const rendu = [];
+  for (let debut = 0; debut < lignes.length; debut += TAILLE_LOT) {
+    const lot = lignes.slice(debut, debut + TAILLE_LOT);
+    const valeurs = [];
+    const params = [];
+    lot.forEach((ligne, i) => {
+      const offsets = noms.map((_, j) => `$${i * parLigne + j + 1}`);
+      valeurs.push(`(${offsets.join(",")})`);
+      ligne.forEach((valeur, j) => {
+        if (estJson[j]) {
+          params.push(valeur === null || valeur === undefined ? null : JSON.stringify(valeur));
+        } else if (Array.isArray(valeur) || (valeur && typeof valeur === "object" && !(valeur instanceof Date))) {
+          params.push(JSON.stringify(valeur)); // jsonb non déclaré : au moins ce n'est pas un scalaire
+        } else {
+          params.push(valeur);
+        }
+      });
+    });
+    const sql = `INSERT INTO ${table} (${noms.join(",")}) VALUES ${valeurs.join(",")}` + (retournant ? ` RETURNING ${retournant}` : "");
+    let r;
+    try {
+      r = await client.query(sql, params);
+    } catch (e) {
+      // Sans ce contexte, l'erreur PostgreSQL (« invalid input syntax for type
+      // json ») ne dit pas sur quelle colonne ni avec quelle valeur.
+      const plat = params.slice(0, 11).map((v) => `${v === null ? "NULL" : typeof v}:${String(v).slice(0, 40)}`);
+      throw new Error(`INSERT ${table} (${noms.join(",")}) — ${e.message}\n    1ers paramètres : ${plat.join(" | ")}`);
+    }
+    if (retournant) rendu.push(...r.rows.map((x) => x[retournant]));
+  }
+  return rendu;
+}
+
+// ---------------------------------------------------------------------------
 // Validation préalable : la cohorte doit être admissible par le moteur lui-même
 // ---------------------------------------------------------------------------
 async function validerCohorte() {
@@ -172,8 +254,7 @@ async function validerCohorte() {
   const anomalies = [];
 
   for (const fable of FABLES) {
-    const typesDemandes = ORDRE_TYPES;
-    for (const type of typesDemandes) {
+    for (const type of ORDRE_TYPES) {
       if (!TYPES_EXERCICES.includes(type)) {
         anomalies.push(`type inconnu du moteur : ${type}`);
         continue;
@@ -188,7 +269,7 @@ async function validerCohorte() {
     }
 
     // Blocs : ids factices, seul le contenu est validé (strict = règles de publication).
-    const ids = Object.fromEntries(typesDemandes.map((t) => [t, crypto.randomUUID()]));
+    const ids = Object.fromEntries(ORDRE_TYPES.map((t) => [t, crypto.randomUUID()]));
     for (const b of construireBlocs(fable, ids)) {
       if (b.type === "exercice") continue; // contenu vide, la référence vit dans exercice_id
       const erreur = validerContenuBloc(b.type, b.contenu, { strict: true });
@@ -252,6 +333,25 @@ async function rapport(client) {
      GROUP BY x.type ORDER BY reussite_pct ASC NULLS LAST
   `);
   console.table(types.rows);
+  // Répartition des élèves par nombre de fables commencées — c'est ce qui rend le
+  // menu élève intéressant, donc ce qui doit se vérifier.
+  const etalement = await client.query(`
+    SELECT nb_fables, count(*)::int AS eleves FROM (
+      SELECT e.id, count(DISTINCT t.fable_id)::int AS nb_fables
+        FROM eleves e JOIN enseignants en ON en.id = e.enseignant_id
+        LEFT JOIN tentatives t ON t.eleve_id = e.id
+       WHERE en.email LIKE '%${DOMAINE_MARQUEUR}'
+       GROUP BY e.id
+    ) x GROUP BY nb_fables ORDER BY nb_fables
+  `);
+  console.table(etalement.rows);
+  const catalogue = await client.query(`
+    SELECT count(*)::int AS enseignants, min(n) AS fables_min, max(n) AS fables_max, round(avg(n),1) AS fables_moy
+      FROM (SELECT enseignant_id, count(*)::int AS n FROM fables
+             WHERE enseignant_id IN (SELECT id FROM enseignants WHERE email LIKE $1)
+             GROUP BY enseignant_id) y
+  `, [`%${DOMAINE_MARQUEUR}`]);
+  console.table(catalogue.rows[0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -311,229 +411,295 @@ async function principal() {
 
   // RÉFÉRENCE DE TEMPS = l'horloge de la BASE, pas celle de la machine.
   // Les tentatives doivent tomber dans la fenêtre « 14 derniers jours » que
-  // l'application calcule avec now() côté PostgreSQL. Si l'on se fiait à
-  // l'horloge du poste (décalée, ou décalée d'un fuseau différent), les
-  // données seraient écrites dans le futur et les graphiques sortiraient vides.
-  const horloge = await client.query("select now()::timestamptz as maintenant, current_setting('server_version') as version");
+  // l'application calcule avec now() côté PostgreSQL.
+  const horloge = await client.query(
+    "select now()::timestamptz as maintenant, current_setting('server_version') as version"
+  );
   const MAINTENANT = new Date(horloge.rows[0].maintenant).getTime();
   console.log(`  Horloge de référence (PostgreSQL ${horloge.rows[0].version}) : ${new Date(MAINTENANT).toISOString()}`);
 
-  let nb = { enseignants: 0, codes: 0, eleves: 0, fables: 0, exercices: 0, blocs: 0, tentatives: 0, attente: 0 };
+  const nb = {
+    enseignants: 0,
+    codes: 0,
+    eleves: 0,
+    fables: 0,
+    exercices: 0,
+    blocs: 0,
+    tentatives: 0,
+    attente: 0,
+  };
   const bilan = {};
-  const fablesInserees = [];
+  const catalogue = [];
 
   if (EXECUTER) await client.query("BEGIN");
 
   for (const [i, prof] of ENSEIGNANTS.entries()) {
     const [prenom, ...reste] = slug(prof.nom).split("-");
     const email = `${prenom}.${reste.join("-") || "prof"}.${i + 1}${DOMAINE_MARQUEUR}`;
+    const enseignantId = crypto.randomUUID();
 
-    let enseignantId = crypto.randomUUID();
-    if (EXECUTER) {
-      const r = await client.query(
-        `INSERT INTO enseignants (nom, email, mot_de_passe_hash) VALUES ($1,$2,$3) RETURNING id`,
-        [prof.nom, email, hashEnseignant]
-      );
-      enseignantId = r.rows[0].id;
-    }
-    nb.enseignants++;
+    // ---- codes de classe ----
+    const codes = prof.classes.map((etiquette) => ({
+      id: crypto.randomUUID(),
+      etiquette,
+      code: `${etiquette}-D${i + 1}`,
+      niveau: etiquette.startsWith("CE2") ? "CE2" : etiquette.startsWith("CM1") ? "CM1" : "CM2",
+    }));
 
-    const codes = [];
-    for (const etiquette of prof.classes) {
-      const code = `${etiquette}-D${i + 1}`;
-      const niveau = etiquette.startsWith("CE2") ? "CE2" : etiquette.startsWith("CM1") ? "CM1" : "CM2";
-      let codeId = crypto.randomUUID();
-      if (EXECUTER) {
-        const r = await client.query(
-          `INSERT INTO codes_parrainage (enseignant_id, code, etiquette, actif) VALUES ($1,$2,$3,true) RETURNING id`,
-          [enseignantId, code, etiquette]
-        );
-        codeId = r.rows[0].id;
+    // ---- 10 fables, chacune avec ses 8 exercices et ses 12 blocs ----
+    const lignesFables = [];
+    const idsFables = [];
+    const lignesExercices = [];
+    const idsExercicesParFable = [];
+    const lignesBlocs = [];
+
+    for (const [numeroFable, fable] of FABLES.entries()) {
+      const fableId = crypto.randomUUID();
+      idsFables.push(fableId);
+      // Fable datée dans le passé récent : l'ordre d'ancienneté suit l'ordre du
+      // corpus, donc le parcours « dans l'ordre de la liste » est crédible.
+      const jours = (FABLES.length - numeroFable) * 3;
+      lignesFables.push([
+        fableId,
+        enseignantId,
+        fable.titre,
+        fable.texte,
+        fable.morale,
+        fable.visuel,
+        "",
+        fable.video,
+        fable.difficulte,
+        true,
+        codes.map((c) => c.id), // toutes les classes du maître => aucun élève exclu
+        new Date(MAINTENANT - jours * 86_400_000),
+      ]);
+
+      const ids = {};
+      for (const [o, type] of ORDRE_TYPES.entries()) {
+        const exerciceId = crypto.randomUUID();
+        ids[type] = exerciceId;
+        lignesExercices.push([
+          exerciceId,
+          fableId,
+          type,
+          CONSIGNES[type].replace("{fable}", fable.titre),
+          fable.exos[type],
+          POINTS[type],
+          FEEDBACK[type].ok,
+          FEEDBACK[type].non,
+          o,
+          true,
+          type === "question_ouverte" ? 1 : type === "h5p" ? null : entre(2, 3),
+        ]);
+        nb.exercices++;
       }
-      codes.push({ codeId, code, etiquette, niveau });
-      nb.codes++;
-    }
+      idsExercicesParFable.push(ids);
 
-    const fable = FABLES[i % FABLES.length];
-    let fableId = crypto.randomUUID();
-    if (EXECUTER) {
-      const r = await client.query(
-        `INSERT INTO fables
-           (enseignant_id, titre, texte, morale, image_url, audio_url, video_url,
-            difficulte, publie, cible_code_ids)
-         VALUES ($1,$2,$3,$4,$5,'',$6,$7,true,$8) RETURNING id`,
-        [
-          enseignantId,
-          fable.titre,
-          fable.texte,
-          fable.morale,
-          fable.visuel,
-          fable.video,
-          fable.difficulte,
-          // La fable est affectée à TOUTES les classes de l'enseignant :
-          // un élève ne doit jamais se retrouver devant un catalogue vide.
-          JSON.stringify(codes.map((c) => c.codeId)),
-        ]
-      );
-      fableId = r.rows[0].id;
-    }
-    nb.fables++;
-    fablesInserees.push({ titre: fable.titre, enseignant: prof.nom, codes: codes.map((c) => c.code) });
-
-    const ids = {};
-    for (const [o, type] of ORDRE_TYPES.entries()) {
-      const payload = fable.exos[type];
-      const maxTentatives = type === "question_ouverte" ? 1 : type === "h5p" ? null : entre(2, 3);
-      let exerciceId = crypto.randomUUID();
-      if (EXECUTER) {
-        const r = await client.query(
-          `INSERT INTO exercices
-             (fable_id, type, consigne, payload, points, feedback_correct,
-              feedback_incorrect, ordre, publie, max_tentatives)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,$9) RETURNING id`,
-          [
-            fableId,
-            type,
-            CONSIGNES[type].replace("{fable}", fable.titre),
-            JSON.stringify(payload),
-            POINTS[type],
-            FEEDBACK[type].ok,
-            FEEDBACK[type].non,
-            o,
-            maxTentatives,
-          ]
-        );
-        exerciceId = r.rows[0].id;
+      for (const b of construireBlocs(fable, ids)) {
+        lignesBlocs.push([
+          fableId,
+          b.type,
+          b.ordre,
+          b.titre,
+          b.contenu,
+          b.exerciceId,
+          true,
+        ]);
+        nb.blocs++;
       }
-      ids[type] = exerciceId;
-      nb.exercices++;
+      nb.fables++;
     }
 
-    for (const b of construireBlocs(fable, ids)) {
-      if (EXECUTER) {
-        await client.query(
-          `INSERT INTO blocs_fable (fable_id, type, ordre, titre, contenu, exercice_id, visible)
-           VALUES ($1,$2,$3,$4,$5,$6,true)`,
-          [fableId, b.type, b.ordre, b.titre, JSON.stringify(b.contenu), b.exerciceId]
-        );
-      }
-      nb.blocs++;
-    }
-
+    // ---- élèves ----
     const eleves = [];
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < ELEVES_PAR_ENSEIGNANT; k++) {
       const base = PRENOMS[(i * 7 + k) % PRENOMS.length];
-      const pseudo = `${slug(base)}${k + 1}`;
       const classe = codes[k % codes.length];
-      let eleveId = crypto.randomUUID();
-      if (EXECUTER) {
-        const r = await client.query(
-          `INSERT INTO eleves (enseignant_id, code_id, pseudo, pin_hash) VALUES ($1,$2,$3,$4) RETURNING id`,
-          [enseignantId, classe.codeId, pseudo, hashPin]
-        );
-        eleveId = r.rows[0].id;
-      }
-      eleves.push({ eleveId, niveau: classe.niveau });
+      eleves.push({
+        id: crypto.randomUUID(),
+        pseudo: `${slug(base)}${k + 1}`,
+        niveau: classe.niveau,
+        codeId: classe.id,
+      });
       nb.eleves++;
     }
 
-    // ----- résultats simulés -----
+    // ---- résultats simulés, en progression ----
+    const lignesTentatives = [];
+    let fablesAbordéesEnseignant = 0;
+    let nbFablesTerminees = 0;
     for (const eleve of eleves) {
       const p = PROFILS[eleve.niveau];
-      // Chaque élève a sa propre aptitude, tirée autour de la moyenne du niveau.
+      // Aptitude propre à l'élève, tirée autour de la moyenne du niveau.
       const aptitude = normale(p.moyenne, p.ecart * 1.6, 0.15, 0.99);
-      bilan[eleve.niveau] ??= { eleves: 0, tentatives: 0, score: 0, max: 0 };
+      // Un élève avance fable après fable : il en a terminé quelques-unes, en a
+      // une en cours, et n'a pas ouvert les suivantes. C'est ce qui rend le
+      // menu élève vivant (badge « terminé », barre à moitié pleine, vide).
+      const [minF, maxF] = FABLES_ABORDEES[eleve.niveau] || [3, 7];
+      const abordees = Math.min(FABLES.length, entre(minF, maxF));
+      bilan[eleve.niveau] ??= { eleves: 0, tentatives: 0, score: 0, max: 0, fables: 0 };
       bilan[eleve.niveau].eleves++;
+      bilan[eleve.niveau].fables += abordees;
+      fablesAbordéesEnseignant += abordees;
 
-      for (const type of ORDRE_TYPES) {
-        if (alea() >= 0.8) continue; // l'élève n'a pas encore tout fait
-        const maxPts = POINTS[type];
-        const numero = type === "question_ouverte" ? 1 : entre(1, 3);
-        const date = new Date(MAINTENANT - entre(0, JOURS_HISTORIQUE) * 86_400_000 - entre(0, 86_399_000));
+      // Les fables « terminées » = toutes abordées sauf la dernière en cours.
+      nbFablesTerminees += Math.max(0, abordees - 1);
+      for (let f = 0; f < abordees; f++) {
+        const enCours = f === abordees - 1; // la dernière attaquée n'est pas finie
+        const ids = idsExercicesParFable[f];
+        const fable = FABLES[f];
 
-        // Les deux cas où le moteur laisse la correction à l'enseignant (score NULL) :
-        // H5P sans validation automatique, et question ouverte sans réponses attendues.
-        const attente = type === "h5p" && !fable.exos.h5p.validationAutomatique;
-        let score = null;
-        let estCorrect = null;
+        // Progresse légèrement au fil des fables : l'entraînement compte.
+        const gout = Math.min(0.99, aptitude + f * 0.012);
 
-        if (attente) {
-          nb.attente++;
-        } else if (type === "question_ouverte") {
-          // Correction manuelle déjà saisie : demi-points, comme dans l'UI.
-          score = Math.min(maxPts, arrondi4(maxPts * aptitude * (0.8 + alea() * 0.25)));
-          estCorrect = score >= maxPts * 0.75;
-        } else if (type === "video_interactive") {
-          const bons = alea() < aptitude ? (alea() < 0.7 ? 2 : 1) : 0;
-          score = arrondi4((maxPts * bons) / 2);
-          estCorrect = bons === 2;
-        } else {
-          const reussi = alea() < aptitude;
-          score = reussi ? maxPts : arrondi4(maxPts * (0.25 + alea() * 0.25));
-          estCorrect = reussi;
+        // CALENDRIER. `f` est l'ordre de travail, donc « il y a combien de jours »
+        // décroît : la fable 0 est ancienne, la dernière est fraîche. Sans ce
+        // glissement, toutes les tentatives tombent dans un même créneau et le
+        // graphique « 14 derniers jours » de l'enseignant sort plat ou vide.
+        const pas = JOURS_HISTORIQUE / abordees;
+        const ilYA = Math.max(0, Math.min(JOURS_HISTORIQUE, JOURS_HISTORIQUE - f * pas + (alea() - 0.5) * pas));
+
+        for (const type of ORDRE_TYPES) {
+          // Fable terminée : l'élève a fait ~80 % des exercices. Fable en cours :
+          // à peine la moitié, et c'est ce qui produit une barre de progression
+          // partielle au lieu d'un catalogue uniforme.
+          const aFait = enCours ? alea() < 0.45 : alea() < 0.8;
+          if (!aFait) continue;
+          const maxPts = POINTS[type];
+          const numero = type === "question_ouverte" ? 1 : entre(1, 3);
+
+          const date = new Date(MAINTENANT - ilYA * 86_400_000 - entre(0, 86_399_000));
+
+          // Deux cas où le moteur laisse la correction à l'enseignant (score NULL) :
+          // H5P sans validation automatique, question ouverte sans réponses attendues.
+          const attente = type === "h5p" && !fable.exos.h5p.validationAutomatique;
+          let score = null;
+          let estCorrect = null;
+
+          if (attente) {
+            nb.attente++;
+          } else if (type === "question_ouverte") {
+            score = Math.min(maxPts, arrondi4(maxPts * gout * (0.8 + alea() * 0.25)));
+            estCorrect = score >= maxPts * 0.75;
+          } else if (type === "video_interactive") {
+            const bons = alea() < gout ? (alea() < 0.7 ? 2 : 1) : 0;
+            score = arrondi4((maxPts * bons) / 2);
+            estCorrect = bons === 2;
+          } else {
+            const reussi = alea() < gout;
+            score = reussi ? maxPts : arrondi4(maxPts * (0.25 + alea() * 0.25));
+            estCorrect = reussi;
+          }
+
+          if (score !== null) {
+            bilan[eleve.niveau].tentatives++;
+            bilan[eleve.niveau].score += score;
+            bilan[eleve.niveau].max += maxPts;
+          }
+
+          lignesTentatives.push([
+            eleve.id,
+            ids[type],
+            idsFables[f],
+            REPONSE_EXEMPLE[type],
+            score,
+            maxPts,
+            estCorrect,
+            numero,
+            entre(12, 260),
+            score === null ? null : date,
+            date,
+          ]);
+          nb.tentatives++;
         }
-
-        if (score !== null) {
-          bilan[eleve.niveau].tentatives++;
-          bilan[eleve.niveau].score += score;
-          bilan[eleve.niveau].max += maxPts;
-        }
-
-        if (EXECUTER) {
-          await client.query(
-            `INSERT INTO tentatives
-               (eleve_id, exercice_id, fable_id, reponse, score, max_score,
-                est_correct, numero, duree_secondes, corrige_le, cree_le)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-            [
-              eleve.eleveId,
-              ids[type],
-              fableId,
-              JSON.stringify(REPONSE_EXEMPLE[type]),
-              score,
-              maxPts,
-              estCorrect,
-              numero,
-              entre(12, 260),
-              score === null ? null : date,
-              date,
-            ]
-          );
-        }
-        nb.tentatives++;
       }
     }
+
+    // ---- écriture effective (groupée) ----
+    if (EXECUTER) {
+      await insererEnMasse(client, "enseignants", ["id", "nom", "email", "mot_de_passe_hash"], [
+        [enseignantId, prof.nom, email, hashEnseignant],
+      ]);
+      await insererEnMasse(client, "codes_parrainage", ["id", "enseignant_id", "code", "etiquette", "actif"], [
+        ...codes.map((c) => [c.id, enseignantId, c.code, c.etiquette, true]),
+      ]);
+      await insererEnMasse(
+        client,
+        "fables",
+        ["id", "enseignant_id", "titre", "texte", "morale", "image_url", "audio_url", "video_url", "difficulte", "publie", { nom: "cible_code_ids", json: true }, "cree_le"],
+        lignesFables
+      );
+      await insererEnMasse(
+        client,
+        "exercices",
+        ["id", "fable_id", "type", "consigne", { nom: "payload", json: true }, "points", "feedback_correct", "feedback_incorrect", "ordre", "publie", "max_tentatives"],
+        lignesExercices
+      );
+      await insererEnMasse(
+        client,
+        "blocs_fable",
+        ["fable_id", "type", "ordre", "titre", { nom: "contenu", json: true }, "exercice_id", "visible"],
+        lignesBlocs
+      );
+      await insererEnMasse(
+        client,
+        "eleves",
+        ["id", "enseignant_id", "code_id", "pseudo", "pin_hash"],
+        eleves.map((e) => [e.id, enseignantId, e.codeId, e.pseudo, hashPin])
+      );
+      await insererEnMasse(
+        client,
+        "tentatives",
+        ["eleve_id", "exercice_id", "fable_id", { nom: "reponse", json: true }, "score", "max_score", "est_correct", "numero", "duree_secondes", "corrige_le", "cree_le"],
+        lignesTentatives
+      );
+    }
+    nb.enseignants++;
+    nb.codes += codes.length;
+
+    catalogue.push({
+      enseignant: prof.nom,
+      "fables au catalogue": FABLES.length,
+      eleves: ELEVES_PAR_ENSEIGNANT,
+      tentatives: lignesTentatives.length,
+      "fables/élève (moy.)": Number((fablesAbordéesEnseignant / ELEVES_PAR_ENSEIGNANT).toFixed(1)),
+      "fables terminées": nbFablesTerminees,
+    });
   }
 
   if (EXECUTER) {
-    // Purger les compteurs anti-force-brute : les comptes créés doivent être
+    // Purge des compteurs anti-force-brute : les comptes créés doivent être
     // utilisables immédiatement.
     await client.query(`DELETE FROM tentatives_connexion`);
     await client.query("COMMIT");
   }
 
+  // ---------- rapport ----------
   console.log(`\n${EXECUTER ? "✓ Cohorte insérée" : "→ Simulation (aucune écriture)"} :`);
   console.log(
     `  ${nb.enseignants} enseignants · ${nb.codes} codes de classe · ${nb.eleves} élèves\n` +
-      `  ${nb.fables} fables · ${nb.exercices} exercices (8 types) · ${nb.blocs} blocs de parcours\n` +
+      `  ${nb.fables} fables (${FABLES.length} par enseignant) · ${nb.exercices} exercices (8 types) · ${nb.blocs} blocs\n` +
       `  ${nb.tentatives} tentatives, dont ${nb.attente} en attente de correction manuelle`
   );
   console.log("  Résultats simulés par niveau :");
   for (const [niveau, b] of Object.entries(bilan)) {
     console.log(
       `    ${niveau} · ${b.eleves} élèves · ${b.tentatives} tentatives notées · ` +
-        `réussite ${((100 * b.score) / Math.max(1, b.max)).toFixed(1)} %`
+        `réussite ${((100 * b.score) / Math.max(1, b.max)).toFixed(1)} % · ` +
+        `fables abordées en moyenne ${(b.fables / b.eleves).toFixed(1)}/${FABLES.length}`
     );
   }
-  console.log("\n  Fables publiées :");
-  for (const f of fablesInserees) console.log(`    • ${f.titre} — ${f.enseignant} — ${f.codes.join(", ")}`);
+  console.log("\n  Catalogue par enseignant :");
+  console.table(catalogue);
   console.log(
     `\n  Connexion : ${MOT_DE_PASSE} (enseignants) · ${PIN_ELEVES} (élèves).\n` +
-      `  Emails enseignants : ${slug(ENSEIGNANTS[0].nom).replace(/-/g, ".")}.1${DOMAINE_MARQUEUR} …`
+      `  Liste complète : npm run comptes → docs/COMPTES-DEMO.md`
   );
   if (!EXECUTER) console.log("  Relance avec --executer pour écrire dans DATABASE_URL.");
   await client.end();
 }
+
+
 
 principal().catch((e) => {
   console.error("✗ Échec du peuplement :", e.message);

@@ -1,26 +1,27 @@
 // ---------------------------------------------------------------------------
 // VÉRIFICATION DE LA COHORTE — exécutée contre l'API RÉELLE de l'application
 //
-// Pour chaque fable de démonstration :
+// Par enseignant de la cohorte :
 //   1. connexion enseignant réelle (POST /api/auth/enseignant/connexion) ;
-//   2. dépublication puis REPUBLICATION via PUT /api/enseignant/fables/[id] —
-//      c'est ce chemin-là qui déclenche `validerFablePourPublication` côté
-//      serveur (titre, difficulté, blocs visibles, contenu strict, exercices
-//      publiés). Une fable qui repasse est donc conforme en base ET aux règles
-//      métier ; cela prouve au passage que le correctif R13 (création forcée en
-//      brouillon) n'a pas cassé la bascule de publication ;
-//   3. statistiques enseignant : synthèse, fiche fable, liste d'élèves — ces
-//      routes lisent les tentatives simulées (moyennes, taux de réussite) ;
-//   4. export CSV des résultats (Format Export) ;
-//   5. côté élève : la fable doit être visible dans /api/eleve/fables et la page
-//      de lecture /eleve/fables/[id] doit se rendre.
+//   2. aller-retour de publication sur **toutes** ses fables via
+//      PUT /api/enseignant/fables/[id] — c'est ce chemin qui déclenche
+//      `validerFablePourPublication` côté serveur (titre, difficulté, blocs
+//      visibles, contenu strict, exercices publiés). Une fable qui repasse est
+//      conforme en base ET aux règles métier ; cela prouve aussi que le correctif
+//      R13 (création forcée en brouillon) n'a pas cassé la bascule ;
+//   3. statistiques : synthèse, fiche de fable, liste d'élèves — ces routes
+//      lisent les tentatives simulées ;
+//   4. export CSV des résultats ;
+//   5. côté élève : la fable est visible dans /api/eleve/fables, la page de
+//      lecture se rend, et le **catalogue compte plusieurs fables** (c'est
+//      précisément l'objet de l'enrichissement).
 //
 // Usage :
 //   node scripts/verifier-cohorte.mjs
-//   BASE_URL=https://fablio.vercel.app node scripts/verifier-cohorte.mjs
-//   (--supprimer-cohorte réservé ; voir scripts/seed-complet.mjs)
+//   BASE_URL=https://fablio-xxx.vercel.app node scripts/verifier-cohorte.mjs
+//   node scripts/verifier-cohorte.mjs --max-fables=3   # échantillon plus rapide
 //
-// Sortie : code 0 si tout passe, 1 sinon (utilisable en CI).
+// Sortie : 0 si tout passe, 1 sinon (utilisable en CI).
 // ---------------------------------------------------------------------------
 
 import "dotenv/config";
@@ -31,9 +32,12 @@ const BASE = (
   process.env.BASE_URL ||
   "http://127.0.0.1:3000"
 ).replace(/\/$/, "");
+const MAX_FABLES = Number(process.argv.find((a) => a.startsWith("--max-fables="))?.slice(13) || 0);
 const DOMAINE = "@fablio-demo.edu";
 const MOT_DE_PASSE = "demo1234";
 const PIN = "1234";
+const FABLES_ATTENDUES = 10; // chaque enseignant doit en trouver 10, pas 1
+const TYPES_ATTENDUS = 8;
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -74,8 +78,8 @@ async function connexion(corps, chemin) {
   };
 }
 
-// Le corps d'une Response ne se lit qu'une fois : on lit le texte, puis on
-// parse dessus (jamais un second r.text()).
+// Le corps d'une Response ne se lit qu'une fois : on lit le texte, puis on parse
+// dessus (jamais un second r.text()).
 const lire = async (chemin, entetes = {}) => {
   const r = await fetch(`${BASE}${chemin}`, { headers: { accept: "*/*", ...entetes } });
   const texte = await r.text();
@@ -89,149 +93,186 @@ const lire = async (chemin, entetes = {}) => {
 };
 
 const fables = await client.query(
-  `SELECT f.id, f.titre, f.publie, e.email, e.nom AS enseignant, e.id AS enseignant_id,
+  `SELECT f.id, f.titre, e.id AS enseignant_id, e.email, e.nom AS enseignant,
           (SELECT count(*) FROM blocs_fable b WHERE b.fable_id = f.id AND b.visible) AS blocs_visibles,
           (SELECT count(*) FROM exercices x WHERE x.fable_id = f.id AND x.publie) AS exercices_publies
      FROM fables f JOIN enseignants e ON e.id = f.enseignant_id
-    WHERE e.email LIKE $1 ORDER BY e.email`,
+    WHERE e.email LIKE $1 ORDER BY e.email, f.cree_le`,
   [`%${DOMAINE}`]
 );
 
-console.log(`Vérification de ${fables.rowCount} fables via ${BASE}\n`);
+const elevesParEnseignant = await client.query(
+  `SELECT el.enseignant_id, el.pseudo, c.code
+     FROM eleves el JOIN codes_parrainage c ON c.id = el.code_id
+     JOIN enseignants e ON e.id = el.enseignant_id
+    WHERE e.email LIKE $1 ORDER BY el.cree_le`,
+  [`%${DOMAINE}`]
+);
+
+const parMaitre = new Map();
+for (const f of fables.rows) {
+  if (!parMaitre.has(f.enseignant_id)) parMaitre.set(f.enseignant_id, []);
+  parMaitre.get(f.enseignant_id).push(f);
+}
+
+console.log(
+  `Vérification via ${BASE} : ${parMaitre.size} enseignant(s), ${fables.rowCount} fables, ` +
+    `${elevesParEnseignant.rowCount} élève(s)` +
+    (MAX_FABLES ? ` (aller-retour de publication limité à ${MAX_FABLES} fables/enseignant)` : "")
+);
+console.log("");
+
 if (fables.rowCount === 0) {
   console.error(
-    "✗ Aucune fable de démonstration en base — lance d'abord : node scripts/seed-complet.mjs --executer"
+    "✗ Aucune fable de démonstration en base — lancez : node scripts/seed-complet.mjs --forcer --executer"
   );
   process.exit(1);
 }
 
+const elevesDe = new Map();
+for (const e of elevesParEnseignant.rows) {
+  if (!elevesDe.has(e.enseignant_id)) elevesDe.set(e.enseignant_id, []);
+  elevesDe.get(e.enseignant_id).push(e);
+}
+
 let totalCsv = 0;
-let totalAttente = 0;
-const totalSynthese = [];
+const synthese = [];
 
-for (const fable of fables.rows) {
-  console.log(`• ${fable.titre} — ${fable.enseignant}`);
+for (const [enseignantId, sesFables] of parMaitre) {
+  const premier = sesFables[0];
+  console.log(`• ${premier.enseignant} — ${sesFables.length} fables au catalogue`);
 
+  // --- 1. connexion ---
   const sess = await connexion(
-    { email: fable.email, motDePasse: MOT_DE_PASSE },
+    { email: premier.email, motDePasse: MOT_DE_PASSE },
     "/api/auth/enseignant/connexion"
   );
   valider(sess.statut === 200, "connexion enseignant", `HTTP ${sess.statut} ${sess.json?.erreur || ""}`);
   if (sess.statut !== 200) continue;
   const h = sess.entetes;
 
-  // --- 2. aller-retour de publication : c'est le chemin validé par le moteur ---
-  const depub = await fetch(`${BASE}/api/enseignant/fables/${fable.id}`, {
-    method: "PUT",
-    headers: { "content-type": "application/json", ...h },
-    body: JSON.stringify({ publie: false }),
-  });
-  valider(depub.status === 200, "dépublication", `HTTP ${depub.status}`);
-
-  const repub = await fetch(`${BASE}/api/enseignant/fables/${fable.id}`, {
-    method: "PUT",
-    headers: { "content-type": "application/json", ...h },
-    body: JSON.stringify({ publie: true }),
-  });
-  const rp = await repub.json().catch(() => ({}));
   valider(
-    repub.status === 200 && rp?.ok === true && rp?.fable?.publie === true,
-    "publication validée par le moteur",
-    `HTTP ${repub.status} ${rp.erreur || JSON.stringify(rp).slice(0, 90)}`
-  );
-  console.log(
-    `   ${fable.blocs_visibles} blocs visibles · ${fable.exercices_publies} exercices publiés`
+    sesFables.length === FABLES_ATTENDUES,
+    `le compte contient ${FABLES_ATTENDUES} fables`,
+    `${sesFables.length}`
   );
 
-  // --- 3. statistiques (lisent les tentatives simulées) ---
-  const synthese = await lire("/api/enseignant/stats/synthese", h);
-  valider(synthese.statut === 200, "GET stats/synthese", `HTTP ${synthese.statut}`);
-  const sy = synthese.json?.synthese || {};
-  valider(
-    sy?.nbEleves === 10 && sy.nbExercices === 8 && sy.nbTentatives > 0,
-    "la synthèse agrège les résultats simulés",
-    `élèves ${sy?.nbEleves}, exos ${sy?.nbExercices}, tentatives ${sy?.nbTentatives}`
-  );
-  valider(
-    sy?.scoreMoyenPct > 0 && sy.scoreMoyenPct <= 100 && Array.isArray(sy?.serie14),
-    "la série temporelle et le score moyen sont calculés",
-    `${sy?.scoreMoyenPct} % · ${sy?.serie14?.length || 0} jours`
-  );
-  totalSynthese.push({
-    enseignant: fable.enseignant,
-    eleves: sy.nbEleves,
-    tentatives: sy.nbTentatives,
-    scoreMoyenPct: sy.scoreMoyenPct,
-    tauxReussite: sy.tauxReussite,
-  });
+  // --- 2. aller-retour de publication, sur chaque fable ---
+  const aTester = MAX_FABLES ? sesFables.slice(0, MAX_FABLES) : sesFables;
+  for (const fable of aTester) {
+    const depub = await fetch(`${BASE}/api/enseignant/fables/${fable.id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", ...h },
+      body: JSON.stringify({ publie: false }),
+    });
+    const repub = await fetch(`${BASE}/api/enseignant/fables/${fable.id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", ...h },
+      body: JSON.stringify({ publie: true }),
+    });
+    const rp = await repub.json().catch(() => ({}));
+    valider(
+      depub.status === 200 && repub.status === 200 && rp?.ok === true && rp?.fable?.publie === true,
+      `publication validée : ${fable.titre}`,
+      `HTTP ${depub.status}/${repub.status} ${rp.erreur || ""}`
+    );
+    valider(
+      Number(fable.blocs_visibles) === 12 && Number(fable.exercices_publies) === TYPES_ATTENDUS,
+      `parcours complet : ${fable.titre}`,
+      `${fable.blocs_visibles} blocs, ${fable.exercices_publies} exercices`
+    );
+  }
 
-  const parFable = await lire(`/api/enseignant/stats/fables/${fable.id}`, h);
-  valider(parFable.statut === 200, "GET stats/fables/[id]", `HTTP ${parFable.statut}`);
-  const pf = parFable.json || {};
-  const st = pf?.stats || {};
+  // --- 3. statistiques ---
+  const sy = (await lire("/api/enseignant/stats/synthese", h)).json?.synthese || {};
   valider(
-    st.nbTentatives > 0 && st.nbElevesActifs === 10 && Array.isArray(st.exercices),
-    "la fiche de fable exploite les résultats simulés",
-    `tentatives ${st.nbTentatives}, élèves actifs ${st.nbElevesActifs}, ${st.exercices?.length} exercices`
+    sy.nbEleves === 10 && sy.nbFablesPubliees === FABLES_ATTENDUES && sy.nbExercices === FABLES_ATTENDUES * TYPES_ATTENDUS && sy.nbTentatives > 0,
+    "la synthèse agrège tout le catalogue",
+    `fables ${sy.nbFablesPubliees}, exos ${sy.nbExercices}, tentatives ${sy.nbTentatives}`
   );
   valider(
-    (st.exercices || []).length === 8 &&
-      st.exercices.every((x) => x.tentatives >= 0 && typeof x.typeEtiquette === "string"),
-    "les 8 types sont statistiques et étiquetés",
-    `${(st.exercices || []).length} types`
+    sy.scoreMoyenPct > 0 && sy.scoreMoyenPct <= 100 && Array.isArray(sy?.serie14) && sy.serie14.length > 0,
+    "série temporelle non vide (calendrier cohérent)",
+    `${sy?.serie14?.length || 0} jour(s), score ${sy?.scoreMoyenPct} %`
   );
 
-  const listeEleves = await lire("/api/enseignant/stats/eleves", h);
-  valider(listeEleves.statut === 200, "GET stats/eleves", `HTTP ${listeEleves.statut}`);
-  const le = listeEleves.json || {};
+  const uneFable = sesFables[0];
+  const st = (await lire(`/api/enseignant/stats/fables/${uneFable.id}`, h)).json?.stats || {};
+  valider(
+    st.nbElevesActifs > 0 && Array.isArray(st.exercices) && st.exercices.length === TYPES_ATTENDUS,
+    "la fiche de fable détaille les 8 types",
+    `${st.exercices?.length} types, ${st.nbElevesActifs} élèves actifs`
+  );
+
+  const le = (await lire("/api/enseignant/stats/eleves", h)).json || {};
   const lignes = Array.isArray(le?.eleves) ? le.eleves : [];
   valider(
-    lignes.length === 10 && lignes.every((e) => e.tentatives > 0 && typeof e.scoreMoyenPct === "number"),
+    lignes.length === 10 && lignes.every((x) => x.tentatives > 0 && typeof x.scoreMoyenPct === "number"),
     "les 10 élèves sont classés avec un score",
     `${lignes.length} ligne(s)`
   );
-  totalAttente += Number(le?.enAttente ?? le?.nbReponsesEnAttente ?? 0);
+  valider(
+    lignes.some((x) => x.fablesTouchees > 1),
+    "au moins un élève a touché plusieurs fables",
+    `max ${Math.max(0, ...lignes.map((x) => x.fablesTouchees || 0))} fables touchées`
+  );
 
   // --- 4. export ---
   const csv = await lire("/api/enseignant/export/resultats.csv", h);
-  valider(csv.statut === 200 && csv.texte.includes(";"), "export CSV des résultats", `HTTP ${csv.statut}`);
-  totalCsv += Math.max(0, csv.texte.split("\n").length - 1);
+  const nbLignes = Math.max(0, csv.texte.split("\n").length - 1);
+  valider(csv.statut === 200 && csv.texte.includes(";") && nbLignes > 100, "export CSV des résultats", `HTTP ${csv.statut}, ${nbLignes} lignes`);
+  totalCsv += nbLignes;
 
-  // --- 5. côté élève ---
-  const eleve = await client.query(
-    `SELECT el.pseudo, c.code, el.id
-       FROM eleves el JOIN codes_parrainage c ON c.id = el.code_id
-      WHERE el.enseignant_id = $1
-      ORDER BY el.cree_le LIMIT 1`,
-    [fable.enseignant_id]
-  );
-  if (eleve.rowCount) {
+  synthese.push({
+    enseignant: premier.enseignant,
+    fables: sy.nbFablesPubliees,
+    exercices: sy.nbExercices,
+    eleves: sy.nbEleves,
+    tentatives: sy.nbTentatives,
+    "score %": sy.scoreMoyenPct,
+    "réussite %": sy.tauxReussite,
+    csv: nbLignes,
+  });
+
+  // --- 5. côté élève : le menu doit être rempli ---
+  const eleve = (elevesDe.get(enseignantId) || [])[0];
+  if (eleve) {
     const s2 = await connexion(
-      { pseudo: eleve.rows[0].pseudo, code: eleve.rows[0].code, pin: PIN },
+      { pseudo: eleve.pseudo, code: eleve.code, pin: PIN },
       "/api/auth/eleve/connexion"
     );
-    valider(
-      s2.statut === 200,
-      `connexion élève ${eleve.rows[0].pseudo}`,
-      `HTTP ${s2.statut} ${s2.json?.erreur || ""}`
-    );
+    valider(s2.statut === 200, `connexion élève ${eleve.pseudo}`, `HTTP ${s2.statut} ${s2.json?.erreur || ""}`);
     if (s2.statut === 200) {
-      const liste = await lire("/api/eleve/fables", s2.entetes);
-      const lj = liste.json || {};
-      const carte = (lj.fables || []).find((x) => x.id === fable.id);
-      valider(!!carte, "fable visible côté élève", `${(lj.fables || []).length} fable(s)`);
-      valider(carte?.nbExercices === 8, "8 exercices publiés vus par l'élève", `${carte?.nbExercices}`);
-
-      const lecture = await lire(`/eleve/fables/${fable.id}`, s2.entetes);
+      const lj = (await lire("/api/eleve/fables", s2.entetes)).json || {};
+      const cartes = lj.fables || [];
       valider(
-        lecture.statut === 200 && /Comprendre l\'histoire|La Cigale/.test(lecture.texte),
+        cartes.length === FABLES_ATTENDUES,
+        `menu élève : ${FABLES_ATTENDUES} fables proposées à ${eleve.pseudo}`,
+        `${cartes.length}`
+      );
+      valider(
+        cartes.every((c) => c.nbExercices === TYPES_ATTENDUS),
+        "chaque fable de l'élève a ses 8 exercices",
+        cartes.map((c) => c.nbExercices).join(",")
+      );
+      // Le mélange des états est l'objet de la simulation : terminé / en cours / non commencé.
+      const terminees = cartes.filter((c) => c.terminee).length;
+      const enCours = cartes.filter((c) => !c.terminee && c.nbReussis > 0).length;
+      const vierges = cartes.filter((c) => c.nbReussis === 0 && !c.terminee).length;
+      valider(
+        cartes.some((c) => c.nbReussis > 0) && cartes.some((c) => c.nbReussis < c.nbExercices),
+        "progression visible et partielle (pas un catalogue uniforme)",
+        `${terminees} terminée(s), ${enCours} en cours, ${vierges} non commencée(s)`
+      );
+
+      const vue = cartes.find((c) => c.id === uneFable.id) || cartes[0];
+      const lecture = await lire(`/eleve/fables/${vue.id}`, s2.entetes);
+      valider(
+        lecture.statut === 200 && /Comprendre l'histoire|La morale/.test(lecture.texte),
         "page de lecture rendue",
         `HTTP ${lecture.statut}, ${lecture.texte.length} octets`
       );
-
-      const prog = await lire("/api/eleve/progression", s2.entetes);
-      valider(prog.statut === 200, "GET eleve/progression", `HTTP ${prog.statut}`);
-
+      valider((await lire("/api/eleve/progression", s2.entetes)).statut === 200, "GET eleve/progression");
       await fetch(`${BASE}/api/auth/deconnexion`, { method: "POST", headers: s2.entetes });
     }
   }
@@ -239,12 +280,8 @@ for (const fable of fables.rows) {
   await fetch(`${BASE}/api/auth/deconnexion`, { method: "POST", headers: h });
 }
 
-console.log("\nSynthèse par enseignant (données simulées lues par l'API) :");
-console.table(totalSynthese);
-console.log(
-  `\nExport CSV cumulé : ${totalCsv} ligne(s) de résultats.` +
-    (totalAttente ? ` · ${totalAttente} réponse(s) en attente signalée(s).` : "")
-);
+console.table(synthese);
+console.log(`\nExport CSV cumulé : ${totalCsv} ligne(s) de résultats.`);
 console.log(`Résultat : ${ok} contrôle(s) réussi(s), ${echecs.length} échec(s).`);
 if (echecs.length) {
   console.log("\nÉchecs détaillés :");

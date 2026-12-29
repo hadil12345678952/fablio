@@ -167,6 +167,16 @@ for (const e of eleves) {
     continue;
   }
   const cheminF = `/eleve/fables/${e.fable_id}`;
+  // Le catalogue de l'élève doit être REMPLI : c'est l'objet de l'enrichissement.
+  {
+    const r = await page("/eleve", s.entetes);
+    const cartes = (await (await fetch(`${BASE}/api/eleve/fables`, { headers: s.entetes })).json().catch(() => ({})))?.fables || [];
+    kontroler(`${e.niveau}/${e.pseudo} · menu de ${cartes.length} fables`, r, {
+      statut: 200,
+      dans: cartes.length >= 2 ? new RegExp(escape(cartes[0].titre), "i") : /Fable/i,
+    });
+    if (cartes.length < 2) echecs.push(`${e.pseudo} : seulement ${cartes.length} fable(s) au menu`);
+  }
   for (const [chemin, motif, nom] of [
     ["/eleve", new RegExp(escape(e.pseudo)), "accueil"],
     [cheminF, new RegExp(escape(e.titre), "i"), "lecture de fable"],

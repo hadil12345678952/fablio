@@ -56,8 +56,11 @@ DATABASE_URL="postgresql://…neon…?sslmode=require" npm run comptes   # base 
 | Codes de classe | `CE2A-DEMO1`, `CE2B-DEMO2` |
 | Élèves | `lina`, `samy`, `nour` — code secret `1234` |
 
-**② Cohorte riche** (créée par `npm run db:cohorte`, 10 fables complètes) —
-**10 enseignants** qui se connectent par e-mail, mot de passe `demo1234` :
+**② Cohorte riche** (créée par `npm run db:cohorte`) — **10 enseignants** qui se
+connectent par e-mail, mot de passe `demo1234`. Chacun possède **les 10 fables du
+corpus** (100 fables, 800 exercices, 1 200 blocs au total) : un compte enseignant
+montre un catalogue, pas une ligne. La classe ciblée est la ou les siennes, donc
+**chaque élève voit les 10 fables** lui aussi.
 
 | # | Enseignant | E-mail | Classe(s) → code |
 |---|---|---|---|

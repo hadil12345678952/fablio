@@ -137,6 +137,31 @@ const enseignants = (
   )
 ).rows;
 
+// Le nombre de fables par enseignant se MESURE (il a changé une fois, il peut
+// changer encore : le rapport ne doit pas le supposer).
+const catalogue = (
+  await client.query(
+    `SELECT min(n)::int AS fables_min, max(n)::int AS fables_max,
+            round(avg(n), 1) AS fables_moyenne, count(*)::int AS enseignants
+       FROM (SELECT f.enseignant_id, count(*)::int AS n
+               FROM fables f JOIN enseignants e ON e.id = f.enseignant_id
+              WHERE e.email LIKE $1 GROUP BY f.enseignant_id) y`,
+    [MARQUE]
+  )
+).rows[0];
+
+const fablesParMaitre = (
+  await client.query(
+    `SELECT en.id, en.nom, count(f.id)::int AS nb,
+            (SELECT string_agg(x.titre, ' · ')
+               FROM (SELECT f2.titre FROM fables f2 WHERE f2.enseignant_id = en.id ORDER BY f2.cree_le LIMIT 3) x)
+              AS trois_premieres
+       FROM enseignants en LEFT JOIN fables f ON f.enseignant_id = en.id
+      WHERE en.email LIKE $1 GROUP BY en.id, en.nom ORDER BY en.nom`,
+    [MARQUE]
+  )
+).rows;
+
 // ---------------------------------------------------------------------------
 // 2. ce que l'API affiche réellement (recoupement)
 // ---------------------------------------------------------------------------
@@ -203,11 +228,11 @@ historique \`demo.enseignant@fablio.tn\`.
 | --- | --- | --- |
 | Enseignants | ${t(globaux.enseignants)} | noms tunisiens, 1 à 2 classes chacun |
 | Classes (codes de parrainage) | ${t(globaux.codes)} | CE2 / CM1 / CM2 mélangés |
-| Élèves | ${t(globaux.eleves)} | 10 par enseignant |
-| Fables publiées | ${t(globaux.fables)} | 1 par enseignant, 10 fables de La Fontaine |
+| Élèves | ${t(globaux.eleves)} | 10 par enseignant, **chacun voyant ${t(catalogue.fables_min)} fables** |
+| Fables publiées | ${t(globaux.fables)} | **${t(catalogue.fables_min)} par enseignant** (les 10 fables du corpus, recopiées pour chacun) |
 | Exercices publiés | ${t(globaux.exercices)} | 8 types × ${t(globaux.fables)} fables |
 | Blocs de parcours | ${t(globaux.blocs)} | 12 par fable (texte, image, vidéo, exercices) |
-| Tentatives | ${t(globaux.tentatives)} | étalées sur 45 jours |
+| Tentatives | ${t(globaux.tentatives)} | étalées sur 45 jours, ${t((Number(globaux.tentatives) / Math.max(1, globaux.eleves)).toFixed(1))} par élève |
 | À corriger à la main | ${t(globaux.en_attente)} | score NULL (H5P sans validation auto) |
 
 ## Modèle de génération
@@ -224,9 +249,16 @@ chiffres sont comparables entre la préproduction et la production.
 
 Comportements réalistes reproduits, calqués sur le moteur (\`src/lib/exercices.ts\`) :
 
-* chaque élève ne fait **pas tout** (~80 % des exercices tentés) ;
-* les tentatives couvrent **45 jours**, pour que la série temporelle ait une histoire ;
+* chaque élève a **un avancement différent** : il a terminé plusieurs fables, en a
+  **une en cours** (seule la moitié de ses exercices faits), et n'a pas encore
+  ouvert les suivantes — le nombre de fables abordées dépend du niveau
+  (CE2 : 3–6, CM1 : 4–8, CM2 : 6–10) ;
+* les tentatives couvrent **45 jours** et **glissent avec l'ordre de travail**
+  (la fable n° 1 est ancienne, la dernière fraîche), pour que le graphique
+  « 14 derniers jours » ait une courbe au lieu d'être plat ou vide ;
 * un élève peut **échouer puis réussir** (numéros de tentative 1..3) ;
+* l'aptitude augmente légèrement à chaque fable travaillée (+1,2 point) :
+  l'entraînement laisse une trace dans les statistiques ;
 * \`video_interactive\` est noté **par paliers** (deux arrêts → 0, ½ ou 1 point) ;
 * les scores sont **arrondis au quart de point**, comme dans l'UI de correction ;
 * l'activité H5P sans validation automatique reste **en attente** (\`score IS NULL\`) ;
@@ -274,15 +306,14 @@ gagnés » lisse mieux la difficulté réelle que la colonne « réussite ».
 chacun : ce sont donc **exactement** les chiffres affichés dans le tableau de bord.
 
 ${table(
-  ["Enseignant", "Classes", "Niveaux", "Fable publiée", "Élèves", "Fables", "Exercices", "Tentatives", "Score moyen", "Réussite"],
+  ["Enseignant", "Classes", "Niveaux", "Fables au catalogue", "Exercices", "Élèves", "Tentatives", "Score moyen", "Réussite"],
   api.map((a) => [
     a.nom,
     a.codes,
     a.niveaux,
-    a.fable,
-    a.nbEleves,
     a.nbFablesPubliees,
     a.nbExercices,
+    a.nbEleves,
     a.nbTentatives,
     a.scoreMoyenPct != null ? a.scoreMoyenPct + " %" : a.erreur,
     a.tauxReussite != null ? a.tauxReussite + " %" : "—",
@@ -291,6 +322,22 @@ ${table(
 
 Sur ${t(enseignants.length)} connexions API, ${t(api.filter((a) => a.statut === 200).length)}
 synthèses renvoyées en HTTP 200.
+
+## Ce que trouve un élève dans son menu
+
+Un élève ne voit que les fables publiées **de son enseignant** dont le code de
+classe est ciblé — c'est une règle du produit (\`fablesPourEleve\` filtre sur
+\`enseignant_id\`), pas une limite technique. Avec la cohorte actuelle :
+
+| | |
+|---|---|
+| Fables visibles par élève | **${t(catalogue.fables_min)}** (${t(fablesParMaitre[0]?.trois_premieres)}…) |
+| Exercices par fable | ${t(parType.length)} (les 8 types du moteur) |
+| Tentatives par élève | ${t((Number(globaux.tentatives) / Math.max(1, globaux.eleves)).toFixed(1))} en moyenne |
+
+Trois états coexistent dans le menu, et c'est voulu : fable **terminée** (badge
+vert), fable **en cours** (progression partielle), fable **non commencée**. Un
+catalogue uniforme ne montrerait rien.
 
 ## Classement des élèves
 
@@ -325,13 +372,13 @@ montre rien. La page \`/enseignant/eleves/[id]\` détaille chaque profil.
  chacune des ${t(globaux.fables)} fables :
 
 1. connexion enseignant ;
-2. dépublication puis **republication** via \`PUT /api/enseignant/fables/[id]\` —
-   c'est ce chemin qui déclenche \`validerFablePourPublication\` (blocs visibles,
-   contenu strict, exercices publiés) ;
+2. dépublication puis **republication** de **ses ${t(catalogue.fables_min)} fables** via
+   \`PUT /api/enseignant/fables/[id]\` — c'est ce chemin qui déclenche
+   \`validerFablePourPublication\` (blocs visibles, contenu strict, exercices publiés) ;
 3. les trois routes de statistiques (\`synthese\`, \`fables/[id]\`, \`eleves\`) ;
 4. l'export CSV des résultats ;
-5. la visibilité côté élève (\`/api/eleve/fables\`, 8 exercices) et le rendu de la
-   page de lecture \`/eleve/fables/[id]\`.
+5. la visibilité côté élève (\`/api/eleve/fables\` : ${t(catalogue.fables_min)} fables,
+   8 exercices chacune) et le rendu de la page de lecture \`/eleve/fables/[id]\`.
 
 > ⚠️ Ces chiffres sont une **maquette de données**, pas une mesure. Ils ne doivent
 > jamais être présentés comme des résultats d'élèves réels.

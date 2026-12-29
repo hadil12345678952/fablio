@@ -1,6 +1,6 @@
 # Simulation de résultats — cohorte de démonstration
 
-> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 10:31 UTC.
+> Régénéré par `node scripts/rapport-simulation.mjs` le 2026-12-29 13:43 UTC.
 > Ne pas éditer à la main : chaque chiffre vient de la base ou de l'API réelle.
 
 ## Ce que c'est — et ce que ce n'est pas
@@ -30,12 +30,12 @@ historique `demo.enseignant@fablio.tn`.
 | --- | --- | --- |
 | Enseignants | 10 | noms tunisiens, 1 à 2 classes chacun |
 | Classes (codes de parrainage) | 13 | CE2 / CM1 / CM2 mélangés |
-| Élèves | 100 | 10 par enseignant |
-| Fables publiées | 10 | 1 par enseignant, 10 fables de La Fontaine |
-| Exercices publiés | 80 | 8 types × 10 fables |
-| Blocs de parcours | 120 | 12 par fable (texte, image, vidéo, exercices) |
-| Tentatives | 642 | étalées sur 45 jours |
-| À corriger à la main | 40 | score NULL (H5P sans validation auto) |
+| Élèves | 100 | 10 par enseignant, **chacun voyant 10 fables** |
+| Fables publiées | 100 | **10 par enseignant** (les 10 fables du corpus, recopiées pour chacun) |
+| Exercices publiés | 800 | 8 types × 100 fables |
+| Blocs de parcours | 1200 | 12 par fable (texte, image, vidéo, exercices) |
+| Tentatives | 3724 | étalées sur 45 jours, 37.2 par élève |
+| À corriger à la main | 241 | score NULL (H5P sans validation auto) |
 
 ## Modèle de génération
 
@@ -51,9 +51,16 @@ chiffres sont comparables entre la préproduction et la production.
 
 Comportements réalistes reproduits, calqués sur le moteur (`src/lib/exercices.ts`) :
 
-* chaque élève ne fait **pas tout** (~80 % des exercices tentés) ;
-* les tentatives couvrent **45 jours**, pour que la série temporelle ait une histoire ;
+* chaque élève a **un avancement différent** : il a terminé plusieurs fables, en a
+  **une en cours** (seule la moitié de ses exercices faits), et n'a pas encore
+  ouvert les suivantes — le nombre de fables abordées dépend du niveau
+  (CE2 : 3–6, CM1 : 4–8, CM2 : 6–10) ;
+* les tentatives couvrent **45 jours** et **glissent avec l'ordre de travail**
+  (la fable n° 1 est ancienne, la dernière fraîche), pour que le graphique
+  « 14 derniers jours » ait une courbe au lieu d'être plat ou vide ;
 * un élève peut **échouer puis réussir** (numéros de tentative 1..3) ;
+* l'aptitude augmente légèrement à chaque fable travaillée (+1,2 point) :
+  l'entraînement laisse une trace dans les statistiques ;
 * `video_interactive` est noté **par paliers** (deux arrêts → 0, ½ ou 1 point) ;
 * les scores sont **arrondis au quart de point**, comme dans l'UI de correction ;
 * l'activité H5P sans validation automatique reste **en attente** (`score IS NULL`) ;
@@ -63,9 +70,9 @@ Comportements réalistes reproduits, calqués sur le moteur (`src/lib/exercices.
 
 | Niveau | Élèves | Tentatives | Points gagnés | Taux de réussite |
 | --- | --- | --- | --- | --- |
-| CE2 | 35 | 223 | 73.9 % | 57.6 % |
-| CM1 | 30 | 190 | 78.1 % | 66.9 % |
-| CM2 | 35 | 229 | 83.2 % | 72.5 % |
+| CE2 | 35 | 996 | 70.9 % | 54.5 % |
+| CM1 | 30 | 1030 | 76.0 % | 63.1 % |
+| CM2 | 35 | 1698 | 87.3 % | 79.3 % |
 
 La progression CE2 → CM1 → CM2 est celle attendue : c'est le signal que les
 moyennes ne mélangent pas les cohorts et que le regroupement par étiquette de
@@ -75,14 +82,14 @@ classe fonctionne.
 
 | Type | Tentatives | Réussite | Points gagnés | Durée moyenne |
 | --- | --- | --- | --- | --- |
-| `question_ouverte` | 87 | 41.4 % | 66.1 % | 146 s |
-| `video_interactive` | 78 | 47.4 % | 60.3 % | 138 s |
-| `ordre` | 82 | 67.1 % | 79.2 % | 133 s |
-| `association` | 78 | 69.2 % | 81.1 % | 134 s |
-| `texte_trous` | 83 | 74.7 % | 83.5 % | 150 s |
-| `qcm` | 80 | 77.5 % | 86.4 % | 146 s |
-| `vrai_faux` | 72 | 77.8 % | 86.3 % | 145 s |
-| `h5p` | 82 | 78.6 % | 86.1 % | 143 s |
+| `question_ouverte` | 464 | 47.0 % | 67.8 % | 134 s |
+| `video_interactive` | 460 | 54.6 % | 64.3 % | 135 s |
+| `qcm` | 453 | 73.3 % | 82.9 % | 137 s |
+| `texte_trous` | 482 | 73.4 % | 83.5 % | 138 s |
+| `ordre` | 466 | 74.0 % | 83.7 % | 138 s |
+| `association` | 461 | 74.6 % | 84.0 % | 138 s |
+| `vrai_faux` | 466 | 74.9 % | 84.1 % | 133 s |
+| `h5p` | 472 | 78.8 % | 86.7 % | 133 s |
 
 **Lecture.** Les dernières lignes désignent les exercices sur lesquels un
 enseignant devrait insister en classe. `video_interactive` et les exercices à
@@ -95,21 +102,37 @@ gagnés » lisse mieux la difficulté réelle que la colonne « réussite ».
 `GET /api/enseignant/stats/synthese`, en se connectant réellement en tant que
 chacun : ce sont donc **exactement** les chiffres affichés dans le tableau de bord.
 
-| Enseignant | Classes | Niveaux | Fable publiée | Élèves | Fables | Exercices | Tentatives | Score moyen | Réussite |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Amina Belhadj | CE2A-D1, CE2B-D1 | CE2 | La Cigale et la Fourmi | 10 | 1 | 8 | 60 | 78 % | 63 % |
-| Fatma Zouari | CM2A-D9 | CM2 | La Laitière et le Pot au lait | 10 | 1 | 8 | 70 | 76 % | 61 % |
-| Hedi Ben Salah | CM2B-D6 | CM2 | Le Loup et l'Agneau | 10 | 1 | 8 | 70 | 89 % | 84 % |
-| Karim Trabelsi | CM1A-D2 | CM1 | Le Corbeau et le Renard | 10 | 1 | 8 | 58 | 84 % | 74 % |
-| Mehdi Ayari | CM1A-D8, CM1B-D8 | CM1 | La Fourmi et la Colombe | 10 | 1 | 8 | 63 | 78 % | 68 % |
-| Nadia Khelifi | CM1B-D5 | CM1 | La Grenouille et le Bœuf | 10 | 1 | 8 | 69 | 72 % | 58 % |
-| Rania Jaziri | CE2C-D7 | CE2 | Le Petit Poisson et le Pêcheur | 10 | 1 | 8 | 67 | 68 % | 50 % |
-| Salma Gharbi | CM2A-D3 | CM2 | Le Lièvre et la Tortue | 10 | 1 | 8 | 58 | 77 % | 61 % |
-| Sami Bouazizi | CE2B-D10, CM2C-D10 | CE2/CM2 | Le Chêne et le Roseau | 10 | 1 | 8 | 66 | 78 % | 67 % |
-| Youssef Mansour | CE2A-D4 | CE2 | Le Lion et le Rat | 10 | 1 | 8 | 61 | 79 % | 66 % |
+| Enseignant | Classes | Niveaux | Fables au catalogue | Exercices | Élèves | Tentatives | Score moyen | Réussite |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Amina Belhadj | CE2A-D1, CE2B-D1 | CE2 | 10 | 80 | 10 | 286 | 71 % | 55 % |
+| Fatma Zouari | CM2A-D9 | CM2 | 10 | 80 | 10 | 483 | 90 % | 85 % |
+| Hedi Ben Salah | CM2B-D6 | CM2 | 10 | 80 | 10 | 485 | 87 % | 78 % |
+| Karim Trabelsi | CM1A-D2 | CM1 | 10 | 80 | 10 | 353 | 82 % | 71 % |
+| Mehdi Ayari | CM1A-D8, CM1B-D8 | CM1 | 10 | 80 | 10 | 313 | 77 % | 67 % |
+| Nadia Khelifi | CM1B-D5 | CM1 | 10 | 80 | 10 | 364 | 68 % | 52 % |
+| Rania Jaziri | CE2C-D7 | CE2 | 10 | 80 | 10 | 280 | 71 % | 56 % |
+| Salma Gharbi | CM2A-D3 | CM2 | 10 | 80 | 10 | 502 | 84 % | 74 % |
+| Sami Bouazizi | CE2B-D10, CM2C-D10 | CE2/CM2 | 10 | 80 | 10 | 369 | 79 % | 67 % |
+| Youssef Mansour | CE2A-D4 | CE2 | 10 | 80 | 10 | 289 | 70 % | 57 % |
 
 Sur 10 connexions API, 10
 synthèses renvoyées en HTTP 200.
+
+## Ce que trouve un élève dans son menu
+
+Un élève ne voit que les fables publiées **de son enseignant** dont le code de
+classe est ciblé — c'est une règle du produit (`fablesPourEleve` filtre sur
+`enseignant_id`), pas une limite technique. Avec la cohorte actuelle :
+
+| | |
+|---|---|
+| Fables visibles par élève | **10** (La Cigale et la Fourmi · Le Corbeau et le Renard · Le Lièvre et la Tortue…) |
+| Exercices par fable | 8 (les 8 types du moteur) |
+| Tentatives par élève | 37.2 en moyenne |
+
+Trois états coexistent dans le menu, et c'est voulu : fable **terminée** (badge
+vert), fable **en cours** (progression partielle), fable **non commencée**. Un
+catalogue uniforme ne montrerait rien.
 
 ## Classement des élèves
 
@@ -117,46 +140,46 @@ synthèses renvoyées en HTTP 200.
 
 | Élève | Niveau | Enseignant | Tentatives | Points gagnés |
 | --- | --- | --- | --- | --- |
-| nour10 | CE2 | Youssef Mansour | 5 | 100.0 % |
-| salma9 | CM1 | Karim Trabelsi | 4 | 100.0 % |
-| sirine10 | CE2 | Amina Belhadj | 5 | 100.0 % |
-| tarek1 | CM1 | Nadia Khelifi | 6 | 100.0 % |
-| khalil4 | CM2 | Hedi Ben Salah | 8 | 99.7 % |
+| amira4 | CM2 | Fatma Zouari | 41 | 99.6 % |
+| zied10 | CM2 | Sami Bouazizi | 39 | 99.1 % |
+| ilyes8 | CM2 | Sami Bouazizi | 60 | 98.3 % |
+| lina3 | CE2 | Sami Bouazizi | 15 | 98.3 % |
+| ines2 | CM2 | Fatma Zouari | 50 | 98.1 % |
 
 **Cinq derniers :**
 
 | Élève | Niveau | Enseignant | Tentatives | Points gagnés |
 | --- | --- | --- | --- | --- |
-| sami7 | CM1 | Nadia Khelifi | 6 | 44.0 % |
-| dorra7 | CM1 | Mehdi Ayari | 6 | 42.2 % |
-| amira2 | CM1 | Nadia Khelifi | 8 | 39.2 % |
-| nour1 | CE2 | Amina Belhadj | 4 | 33.8 % |
-| rania1 | CE2 | Sami Bouazizi | 7 | 33.6 % |
+| sirine7 | CE2 | Sami Bouazizi | 23 | 47.0 % |
+| mariem8 | CE2 | Amina Belhadj | 33 | 46.1 % |
+| kais4 | CE2 | Youssef Mansour | 38 | 43.1 % |
+| chaima10 | CE2 | Rania Jaziri | 36 | 34.6 % |
+| anis3 | CE2 | Rania Jaziri | 18 | 32.3 % |
 
-L'écart entre le premier et le dernier (100.0 % contre
-33.6 %) est volontaire : une classe homogène ne
+L'écart entre le premier et le dernier (99.6 % contre
+32.3 %) est volontaire : une classe homogène ne
 montre rien. La page `/enseignant/eleves/[id]` détaille chaque profil.
 
 ## Voir l'application avec ces données
 
 * **Enseignant** — page `/connexion`, un e-mail de la table ci-dessus, mot de passe
   `demo1234`. Tableau de bord, statistiques par fable, éditeur de parcours, export CSV.
-* **Élève** — page `/connexion`, onglet élève : pseudo (ex. `nour10`),
+* **Élève** — page `/connexion`, onglet élève : pseudo (ex. `amira4`),
   code de classe de la table ci-dessus, code secret `1234`.
 
 ## Vérification automatique
 
 `node scripts/verifier-cohorte.mjs` contrôle, **par l'API réelle** et pour
- chacune des 10 fables :
+ chacune des 100 fables :
 
 1. connexion enseignant ;
-2. dépublication puis **republication** via `PUT /api/enseignant/fables/[id]` —
-   c'est ce chemin qui déclenche `validerFablePourPublication` (blocs visibles,
-   contenu strict, exercices publiés) ;
+2. dépublication puis **republication** de **ses 10 fables** via
+   `PUT /api/enseignant/fables/[id]` — c'est ce chemin qui déclenche
+   `validerFablePourPublication` (blocs visibles, contenu strict, exercices publiés) ;
 3. les trois routes de statistiques (`synthese`, `fables/[id]`, `eleves`) ;
 4. l'export CSV des résultats ;
-5. la visibilité côté élève (`/api/eleve/fables`, 8 exercices) et le rendu de la
-   page de lecture `/eleve/fables/[id]`.
+5. la visibilité côté élève (`/api/eleve/fables` : 10 fables,
+   8 exercices chacune) et le rendu de la page de lecture `/eleve/fables/[id]`.
 
 > ⚠️ Ces chiffres sont une **maquette de données**, pas une mesure. Ils ne doivent
 > jamais être présentés comme des résultats d'élèves réels.
