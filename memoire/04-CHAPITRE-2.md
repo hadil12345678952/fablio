@@ -117,9 +117,14 @@ patrimoine scolaire », puis la fable comme vehicle d'une « culture humaniste �
 et au collège, et enfin comme support de l'argumentation au lycée (A.32). La conclusion
 utiles pour un mémoire en technologies éducatives est double : (i) la fable est un
 **artefact curriculaire**, dont la disponibilité scolaire dépend des listes et des
-programmes ; (ii) les exercices qu'on attache à la fable — mémorisation, récitation,
+programmes ; (ii) les exercices qu'on attache à la fable — mémorisation, récitation, dictée,
 lecture analytique, mise en réseau — ne sont pas des propriétés du texte mais des
-stratifications d'usage. Marlène Lebrun, à partir d'expériences en maternelle et en CM,
+stratifications d'usage. La **dictée** mérite d'être nommée ici, parce qu'elle est la seule
+de cette liste que le dispositif pourrait déjà faire sans développement neuf — le texte à
+trous en est le cousin direct, et la normalisation des réponses (`normaliser`) décide
+précisément de ce qu'une dictée jugerait (ch. 2 § 2.5) ; mais elle suppose une
+consigne orale, un tempo, et une phrase dictée, trois choses que le schéma de données ne
+représente pas. Le mémoire la laisse donc à l'inventaire des renoncements (ch. 5). Marlène Lebrun, à partir d'expériences en maternelle et en CM,
 nomme le risque de cette stratification : les adaptations « tronquent le plus souvent le
 texte original pour le rendre plus accessible mais, en fait, plus conforme aux valeurs que
 l'on souhaite transmettre », et « le texte adapté de la fable lafontainienne présente un
@@ -349,7 +354,7 @@ En miroir, une ressource réelle : les **23 trous** du corpus n'appellent que **
 propres** (Cigale, Corbeau, Lion, Rat) ; les 19 autres portent sur des mots de contenu
 (« chanté », « froids », « perché », « fromage », « courir », « partir », « s'enfler »,
 « creva », « fort », « meilleure », « tiens », « plie », « romps », « couvée »,
-« se répand »), dont six verbes à des formes jamais révisées ailleurs. L'exercice lexical
+« se répand »), dont sept verbes à des formes que rien d'autre dans l'application ne fait travailler. L'exercice lexical
 est donc bien un travail sur le vocabulaire du récit — sauf qu'une partie de ce vocabulaire
 n'est plus dans le récit : sur les **24 réponses attendues**, **8 ne se lisent pas dans le
 texte donné à lire** (mesure de `npm run corpus`, § 6). Le trou de *La Fourmi et la Colombe*

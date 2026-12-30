@@ -403,7 +403,9 @@ K questionnaires et grilles · L extrait du rapport de tests · M journal de con
 | F5 | Organigramme du cycle de vie de la leçon | 5.5 | SVG |
 | F6 | Carte des écrans (arborescence des 16 pages par espace) | 6 | SVG |
 | F7 | Schéma du parcours-fable (blocs 0..11 avec inserts d'exercices) | 4.4 | SVG |
-| F8–F19 | 12 captures réelles (création, éditeur, exercices, publication, codes, lecture, quatre types d'exercices, tableaux de bord, distribution, file de correction, CSV) | 6 | plan de capture sur l'instance déployée |
+| F8–F31 | **24 captures réelles** (création, éditeur, exercices, publication, codes, lecture, quatre types d'exercices, tableaux de bord, distribution, file de correction, CSV) | 6 | plan de capture sur l'instance déployée |
+| T0 | Mesure du corpus de démonstration : longueur des textes, forme des morales, opération de chaque item, recouvrement lexical, supports | 2.1, 2.3, 2.5, 2.6, 2.7 | **calculé** — `npm run corpus` → `docs/CORPUS-FABLES.md` (`scripts/analyse-corpus.mjs`) |
+| T0 bis | Report intégral du corpus (textes, morales, huit items par fable, corrigés, arrêts vidéo) | annexe | **calculé** — `npm run corpus:annexe` → `memoire/annexes/corpus-fablio.txt` |
 | T1 | Huit types d'exercices ↔ composante évaluée ↔ limite | 3.2 | tableau rédigé |
 | T2 | Table des règles de notation réelles | 5.4 | dérivée du code, vérifiée |
 | T3 | Matrice besoin → fonction → écran → route → table → test | 4.8 | construite depuis l'audit |
@@ -498,3 +500,29 @@ comme il se doit.
 5. Les risques ouverts de sécurité et de conformité sont **assumés dans le corps**
    (chap. 5.9 et 8.3) au lieu d'être cachés : ils témoignent d'une conduite
    responsable du projet, notamment sur les données de mineurs.
+
+## 9. État d'avancement de la rédaction (tenu à jour à chaque commit)
+
+| Élément | Fichier | État | Volume |
+|---|---|---|---|
+| Audit du dispositif existant | `memoire/00-AUDIT-DU-DISPOSITIF.md` | écrit, § 17 tenu à jour | ≈ 510 l. |
+| Plan académique, décisions D1–D6 | ce fichier | écrit | ≈ 520 l. |
+| Bibliographie vérifiée, statuts A/B/C | `memoire/02-BIBLIOGRAPHIE-VERIFIEE.md` | **39 notices statut A**, dont 10 ouvertes pour le chapitre 2 ; 12 lignes statut B ; 9 recherches vides | ≈ 240 l. |
+| Chapitre 1 — Cadre | `memoire/03-CHAPITRE-1.md` | rédigé (§ 1.1–1.7) | 6 631 mots |
+| **Chapitre 2 — La fable comme support didactique** | `memoire/04-CHAPITRE-2.md` | **rédigé (§ 2.1–2.8 + limites)**, sourcé sur le corpus mesuré et sur les notices A.29–A.39 | **≈ 7 900 mots** |
+| Mesures de corpus | `docs/CORPUS-FABLES.md` | régénérable (`npm run corpus`) ; 11 anomalies consignées | 163 l. |
+| Annexe corpus | `memoire/annexes/corpus-fablio.txt` | régénérable (`npm run corpus:annexe`) | 753 l. |
+| Chapitres 3 à 8, introduction, conclusion | — | **non écrits** | — |
+| Captures d'écran F8–F31 (24) | à produire sur l'instance déployée | **non produites** — tâche laissée au propriétaire (SSO Vercel : le sable ne peut pas naviguer en production, `memoire/00` § 17.4) | 24 figures |
+| Figures F1–F7, tableaux T1–T10 | — | non produits | — |
+
+Trois remarques de méthode, qui engagent la suite. (1) Le chapitre 2 a été écrit **après**
+la mesure du corpus, non avant : les sections 2.1, 2.3, 2.5, 2.6 et 2.7 citent des chiffres
+que `npm run corpus` régénère, ce qui rend le chapitre réfutable commande par commande.
+(2) Deux affirmations que le premier jet contenait ont été **retirées** faute de source
+ouverte dans le sable — une citation de l'Épître au Dauphin et une comparaison vers par vers
+avec le texte de 1668 ; elles sont consignées en statut B et en réserve de méthode
+(`memoire/02` § 4, ch. 2 § 2.6). (3) Le chapitre 3 héritera des deux constats chiffrés du
+chapitre 2 — 12 items sur 60 au-dessus de la surface du texte, 75 % de recouvrement lexical —
+pour traiter la correction automatique comme un choix didactique, non comme un détail
+technique.

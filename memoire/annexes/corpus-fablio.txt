@@ -1,0 +1,752 @@
+ANNEXE — CORPUS FABLIO : LE JEU DE DONNÉES DE DÉMONSTRATION, REPORTÉ INTÉGRALEMENT
+====================================================================================
+
+Source : scripts/donnees-fablio.mjs, tableau exporté `FABLES` (10 entrées).
+Régénéré le 2026-12-30 par `node scripts/annexe-corpus.mjs` — aucune ligne écrite à la main.
+Ce fichier reporte le contenu ; `docs/CORPUS-FABLES.md` le mesure (`npm run corpus`).
+Les deux sont régénérables, donc vérifiables : si un chiffre du chapitre 2 est contesté,
+il suffit de relancer la commande.
+
+Rappel du cadrage (mémoire, ch. 2 et ch. 4) : ce corpus est un JEU DE DÉMONSTRATION
+produit pour ce travail. Les textes sont des adaptations en prose scolaire, non le
+texte de l'édition de référence ; les supports vidéo et H5P sont des exemples.
+Un enseignant qui reprend le dispositif est censé remplacer les deux.
+
+================================================================================
+01. La Cigale et la Fourmi
+    niveau 3e — difficulté facile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+La **Cigale**, étourdie, avait chanté tout l'été. Voici les froids venus : elle se trouva sans provision.
+
+Elle alla demander à la **Fourmi**, sa voisine, de lui prêter de quoi vivre jusqu'à la saison nouvelle.
+
+« Que faisiez-vous au temps chaud ? demanda la Fourmi.
+— Nuit et jour, je chantais, je ne m'en défends.
+— Vous chantiez ? J'en suis fort aie. Eh bien ! dansez maintenant. »
+
+MORALE (colonne `morale`)
+Il faut penser à l'avenir : travailler pendant qu'il est temps, pour ne pas mendier plus tard.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1013
+          image : /images/fables/cigale-fourmi.jpg
+          scène : La Cigale, bec ouvert, demande du secours à la Fourmi, qui reste à sa porte.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Que faisait la Cigale pendant tout l'été ?
+      (x) Elle chantait
+      ( ) Elle stockait du blé
+      ( ) Elle dormait
+      ( ) Elle creusait son terrier
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      La Fourmi prête quand même de la nourriture à la Cigale.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. La Cigale a chanté tout l'été.
+      2. L'hiver arrive, elle n'a rien à manger.
+      3. Elle demande de l'aide à la Fourmi.
+      4. La Fourmi lui refuse le prêt.
+      5. La Cigale devra danser l'hiver.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      La Cigale  ->  insouciante
+      La Fourmi  ->  prévoyante
+      L'été  ->  le temps de travailler
+      L'hiver  ->  le temps du besoin
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      La [Cigale], étourdie, avait [chanté] tout l'été. Voici les [froids] venus.
+      banque proposée à l'élève : Fourmi, été, danser  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — À la fin, la Fourmi dit : « dansez maintenant ». Que veut-elle dire ?
+      mots-clés de correction automatique : conséquences, insouciance, travailler, prévoir
+      corrigé type : Elle lui reproche d'avoir chanté au lieu de mettre de la nourriture de côté : maintenant elle subit les conséquences de son insouciance.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Comment s'appelle le lieu où travaille la Fourmi ?
+        (x) Sa fourmilière
+        ( ) Son terrier
+        ( ) Sa ruche
+        explication affichée après réponse : La Fourmi vit dans une fourmilière et y stocke sa nourriture.
+      arrêt à 5 s — Que met la Fourmi de côté pour l'hiver ?
+        (x) Des grains de blé
+        ( ) Des feuilles mortes
+        ( ) Rien du tout
+        explication affichée après réponse : Elle récolte des graines pendant les beaux jours.
+
+  [8] ACTIVITÉ H5P — Associe les saisons aux bons travaux
+      iframe : https://h5p.org/h5p/embed/1013 · hauteur 380 px
+      validation automatique : non · score demandé à l'élève : oui
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+02. Le Corbeau et le Renard
+    niveau 3e — difficulté facile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Maître **Corbeau**, sur un arbre perché, tenait en son bec un fromage.
+
+Maître **Renard**, par l'odeur attiré, lui tint à peu près ce langage : « Hé ! bonjour, Monsieur du Corbeau. Que vous êtes joli ! que vous me semblez beau ! Sans mentir, si votre ramage se rapporte à votre plumage, vous êtes le phénix des hôtes de ces bois. »
+
+À ces mots le Corbeau, transporté de joie, poussa un cri : il laissa tomber le fromage. le Renard le prit et dit : « Apprenez que tout flatteur vit aux dépens de celui qui l'écoute. »
+
+MORALE (colonne `morale`)
+Il ne faut pas se fier aux flatteurs : ils vivent aux dépens de ceux qui les écoutent.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1063
+          image : /images/fables/corbeau-renard.jpg
+          scène : Le Corbeau perché, un fromage dans le bec, écoute le Renard, posté au pied de l'arbre.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Que tenait le Corbeau dans son bec ?
+      (x) Un fromage
+      ( ) Une tartine
+      ( ) Un ver
+      ( ) Une plume
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      Le Renard a attrapé le fromage en secouant l'arbre.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. Le Corbeau tient un fromage sur sa branche.
+      2. Le Renard sent l'odeur du fromage.
+      3. Le Renard flatte le Corbeau.
+      4. Le Corbeau, fier, ouvre le bec pour chanter.
+      5. Le fromage tombe et le Renard le prend.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le Corbeau  ->  se laisse tromper par la vanité
+      Le Renard  ->  utilise la flatterie
+      Le fromage  ->  la récompense du flatteur
+      Le chant  ->  ce qui fait tomber la proie
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      Maître [Corbeau], sur un arbre [perché], tenait en son bec un [fromage].
+      banque proposée à l'élève : Renard,  perché  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Quelle leçon le Renard donne-t-il à la fin ? Explique avec tes mots.
+      mots-clés de correction automatique : flatteur, flatterie, mentir, vanité, intérêt
+      corrigé type : Tout flatteur vit aux dépens de celui qui l'écoute : celui qui loue sans sincérité cherche un intérêt.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Sur quoi le Corbeau est-il posé ?
+        (x) Une branche
+        ( ) Un toit
+        ( ) Un rocher
+        explication affichée après réponse : Il est perché au sommet d'un grand arbre.
+      arrêt à 5 s — Qui est trompé dans cette fable ?
+        (x) Le Corbeau
+        ( ) Le Renard
+        ( ) Personne
+        explication affichée après réponse : Le Corbeau croit les louanges et perd son fromage.
+
+  [8] ACTIVITÉ H5P — Qui dit quoi ? Le Corbeau ou le Renard
+      iframe : https://h5p.org/h5p/embed/1063 · hauteur 380 px
+      validation automatique : oui · score demandé à l'élève : non
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+03. Le Lièvre et la Tortue
+    niveau 3e — difficulté facile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Le **Lièvre** se moquait de la **Tortue**, qui portait toujours sa maison sur son dos. « Viens donc courir contre moi ! » dit la Tortue. Le Lièvre, moqueur, accepte.
+
+Partie la première, la Tortue avance sans s'arrêter. Le Lièvre, croyant avoir le temps, broute l'herbe, se couche et s'endort.
+
+Quand il se réveille, la Tortue touche au but.
+
+MORALE (colonne `morale`)
+Rien ne sert de courir, il faut partir à point : la constance vaut mieux que la vitesse sans effort.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1130
+          image : /images/fables/lievre-tortue.jpg
+          scène : Le Lièvre détale en courant ; la Tortue avance, sans s'arrêter, vers le buisson qui marque le but.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Pourquoi le Lièvre perd-il la course ?
+      (x) Il s'endort et méprise son adversaire
+      ( ) Il se blesse à la patte
+      ( ) Il prend le mauvais chemin
+      ( ) La Tortue est plus rapide
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      La Tortue gagne la course sans s'arrêter.
+      attendu : VRAI (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. Le Lièvre se moque de la lenteur de la Tortue.
+      2. La course est acceptée.
+      3. Le Lièvre s'arrête pour dormir.
+      4. La Tortue avance sans s'arrêter.
+      5. La Tortue arrive la première.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le Lièvre  ->  trop confiant
+      La Tortue  ->  persévérante
+      Dormir  ->  la faute du Lièvre
+      Arriver à point  ->  la règle de la Tortue
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      Rien ne sert de [courir], il faut [partir] à point.
+      banque proposée à l'élève : gagner, trotter  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Donne un exemple de ta vie d'élève où la persévérance vaut mieux que la rapidité.
+      mots-clés de correction automatique : (AUCUN → score null, correction manuelle systématique)
+      corrigé type : Toute réponse cohérente : apprendre ses leçons un peu chaque jour plutôt que la veille du contrôle, s'entraîner à lire, etc.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Qui se repose pendant la course ?
+        (x) Le Lièvre
+        ( ) La Tortue
+        ( ) Les deux
+        explication affichée après réponse : Le Lièvre est sûr de gagner et fait une sieste.
+      arrêt à 5 s — Quelle qualité gagne à la fin ?
+        (x) La patience
+        ( ) La vitesse
+        ( ) La force
+        explication affichée après réponse : La Tortue gagne par sa constance.
+
+  [8] ACTIVITÉ H5P — Vrai ou faux sur la course
+      iframe : https://h5p.org/h5p/embed/1130 · hauteur 380 px
+      validation automatique : non · score demandé à l'élève : oui
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+04. Le Lion et le Rat
+    niveau 4e — difficulté moyen
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Il faut, aussi bien qu'aux grands, qu'on fasse service aux **petits**. Un **Lion** tenait un **Rat** sous sa patte ; le Rat obtint grâce, et promit qu'un jour il s'en acquitterait.
+
+Le Lion, tombé dans un filet, ne put se sauver de ses pattes ni de sa force. Le Rat vint limer les liens et le délivra.
+
+MORALE (colonne `morale`)
+Nul n'est si petit qu'il ne puisse être utile un jour : patience et longueur de temps font plus que force.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1013
+          image : /images/fables/lion-rat.jpg
+          scène : Le Lion, pris dans un filet de cordes, gronde ; le Rat est en train de ronger un nœud.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Comment le Rat délivre-t-il le Lion ?
+      (x) Il lime les cordes du filet
+      ( ) Il appelle d'autres lions
+      ( ) Il mord le chasseur
+      ( ) Il creuse sous le filet
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      Le Lion avait d'abord méprisé le petit Rat.
+      attendu : VRAI (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. Le Rat est attrapé par le Lion.
+      2. Le Lion lui laisse la vie.
+      3. Le Lion tombe dans un filet.
+      4. Le Rat ronge les liens.
+      5. Le Lion est délivré.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le Lion  ->  la force impuissante
+      Le Rat  ->  le petit qui rend service
+      Le filet  ->  le piège
+      Les dents du Rat  ->  l'outil de la délivrance
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      Un [Lion] tenait un [Rat] sous sa patte.
+      banque proposée à l'élève : Renard, Cerf  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Que veut dire « il faut qu'on fasse service aux petits » ?
+      mots-clés de correction automatique : mépriser, utile, petit, aide
+      corrigé type : Il ne faut mépriser personne : les plus faibles peuvent nous être utiles un jour.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Qui aide le Lion au final ?
+        (x) Le Rat
+        ( ) Un autre Lion
+        ( ) Le chasseur
+        explication affichée après réponse : C'est le petit Rat, grâce à ses dents.
+      arrêt à 5 s — Quelle qualité sauve le Lion ?
+        (x) La bonté qu'il a eue
+        ( ) Sa vitesse
+        ( ) Sa ruse
+        explication affichée après réponse : En épargnant le Rat, il s'était fait un ami.
+
+  [8] ACTIVITÉ H5P — Comprendre le piège du Lion
+      iframe : https://h5p.org/h5p/embed/1013 · hauteur 380 px
+      validation automatique : oui · score demandé à l'élève : non
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+05. La Grenouille et le Bœuf
+    niveau 4e — difficulté moyen
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Une **Grenouille**, voyant un **Bœuf** d'énorme taille, l'admira et l'envia ; elle enfle, se gonfle et tâche de devenir grosse comme lui.
+
+« Regarde, ma sœur, s'il est assez gros ? — Non. — Ni maintenant ? — Toujours moins. » À force de s'enfler, la Grenouille creva.
+
+MORALE (colonne `morale`)
+Tout homme qui s'élève au-dessus de son état se perd : il faut se connaître et ne pas se gonfler d'orgueil.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1063
+          image : /images/fables/grenouille-boeuf.jpg
+          scène : La Grenouille, gonflée comme une boule, fait face au Bœuf qui paît tranquillement.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Que fait la Grenouille pour ressembler au Bœuf ?
+      (x) Elle se gonfle d'air
+      ( ) Elle mange beaucoup
+      ( ) Elle dort
+      ( ) Elle court autour de lui
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      La Grenouille réussit à devenir aussi grosse que le Bœuf.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. La Grenouille voit le Bœuf.
+      2. Elle l'admire et l'envie.
+      3. Elle se met à enfler.
+      4. Sa sœur l'avertit.
+      5. La Grenouille crève.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      La Grenouille  ->  vaniteuse
+      Le Bœuf  ->  modèle démesuré
+      S'enfler  ->  vouloir paraître
+      Crèver  ->  la fin de l'excès
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      À force de [s'enfler], la Grenouille [creva].
+      banque proposée à l'élève : grogner, bondir  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Pourquoi la sœur de la Grenouille lui dit-elle « toujours moins » ?
+      mots-clés de correction automatique : jamais, vérité, possible, orgueil
+      corrigé type : Elle lui fait comprendre la vérité : elle ne sera jamais aussi grosse qu'un Bœuf, et l'orgueil la pousse à sa perte.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Quel défaut mène la Grenouille ?
+        (x) L'envie
+        ( ) La paresse
+        ( ) La peur
+        explication affichée après réponse : Elle envie la taille du Bœuf.
+      arrêt à 5 s — Qui la met en garde ?
+        (x) Sa sœur
+        ( ) Le Bœuf
+        ( ) Un rat
+        explication affichée après réponse : Sa sœur lui dit la vérité, sans succès.
+
+  [8] ACTIVITÉ H5P — Choisis la bonne échelle
+      iframe : https://h5p.org/h5p/embed/1063 · hauteur 380 px
+      validation automatique : non · score demandé à l'élève : oui
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+06. Le Loup et l'Agneau
+    niveau 4e — difficulté moyen
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Un **Agneau** buvait dans un ruisseau ; un **Loup** le vit, et cherche un prétexte pour le manger.
+
+« Comment oses-tu troubler mon breuvage ? — Vous buvez plus tôt que moi, dit l'Agneau. — Tu as tort, alors c'est ton père. — Je ne suis pas ton fils. — C'est donc quelqu'un des vôtres, car vous ne me pardonnerez jamais. » Et, le portant dans la forêt, il le dévora sans autre information.
+
+MORALE (colonne `morale`)
+La raison du plus fort est toujours la meilleure : les injustes cherchent des prétextes, pas des preuves.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1130
+          image : /images/fables/loup-agneau.jpg
+          scène : Le Loup, debout dans le courant, désigne l'Agneau qui boit plus bas au bord de l'eau.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Pourquoi le Loup accuse-t-il l'Agneau ?
+      (x) Il cherche un prétexte pour le manger
+      ( ) L'Agneau l'a mordu
+      ( ) L'Agneau a bu tout l'eau
+      ( ) Ils sont voisins
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      L'Agneau gagne le débat par ses arguments.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. L'Agneau boit dans le ruisseau.
+      2. Le Loup cherche un prétexte.
+      3. L'Agneau répond avec politesse.
+      4. Le Loup invente une nouvelle accusation.
+      5. Le Loup emporte et dévore l'Agneau.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le Loup  ->  l'injuste
+      L'Agneau  ->  la victime
+      Le prétexte  ->  une fausse raison
+      La forêt  ->  le lieu du crime
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      La raison du plus [fort] est toujours la [meilleure].
+      banque proposée à l'élève : faible, première  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Donne un exemple d'injustice où l'on cherche un prétexte plutôt qu'une preuve.
+      mots-clés de correction automatique : prétexte, injustice, accuser, fort
+      corrigé type : Réponse attendue : accuser un camarade pour un motif ridicule alors qu'on veut lui nuire ; le plus fort impose sa volonté.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Où l'Agneau se tenait-il ?
+        (x) Dans le ruisseau
+        ( ) Dans la forêt
+        ( ) Sur la colline
+        explication affichée après réponse : Il buvait l'eau du ruisseau.
+      arrêt à 5 s — Que cherche le Loup ?
+        (x) Un prétexte
+        ( ) Un ami
+        ( ) De l'eau
+        explication affichée après réponse : Il a déjà décidé de manger l'Agneau.
+
+  [8] ACTIVITÉ H5P — Prétexte ou vraie raison ?
+      iframe : https://h5p.org/h5p/embed/1130 · hauteur 380 px
+      validation automatique : oui · score demandé à l'élève : non
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+07. Le Petit Poisson et le Pêcheur
+    niveau 5e — difficulté difficile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Un **Pêcheur** prenait un **Poisson** qui n'était pas gros. « Rendez-moi, dit le Poisson, le temps de grandir : vous gagnerez davantage. »
+
+Le Pêcheur répondit : « Je perdrais mon bien si je te relâchais ; petit poisson que tu es, je te mange. »
+
+MORALE (colonne `morale`)
+Un tiens vaut mieux que deux tu l'auras : il faut savoir saisir ce qu'on a plutôt qu'attendre un profit incertain.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1013
+          image : /images/fables/petit-poisson-pecheur.jpg
+          scène : Le petit poisson saute hors de l'eau vers le Pêcheur, agenouillé sur la berge, les mains tendues.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Que promet le Petit Poisson au Pêcheur ?
+      (x) De grossir pour donner plus de profit
+      ( ) De lui amener d'autres poissons
+      ( ) De chanter pour lui
+      ( ) De retourner à la mer
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      Le Pêcheur accepte d'attendre que le poisson grandisse.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. Le Pêcheur attrape un petit poisson.
+      2. Le poisson demande à être relâché.
+      3. Il promet de grossir.
+      4. Le Pêcheur refuse.
+      5. Il mange le poisson sur-le-champ.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le Pêcheur  ->  raisonne sur le certain
+      Le Poisson  ->  raisonne sur l'espérance
+      Attendre  ->  le risque
+      Manger  ->  le profit immédiat
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      Un [tiens / un peu] vaut mieux que deux [tu l'auras].
+      banque proposée à l'élève : demain  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Dans quels cas vaut-il mieux attendre un gain plus grand plutôt que de tout prendre tout de suite ?
+      mots-clés de correction automatique : épargner, attendre, sûr, risque, semences
+      corrigé type : Réponse nuancée attendue : quand le gain attendu est sûr et que l'attente ne coûte rien (épargner, apprendre, semer) ; sinon mieux vaut ce qu'on tient.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Que veut le Poisson ?
+        (x) Du temps pour grandir
+        ( ) De l'eau claire
+        ( ) Un autre pêcheur
+        explication affichée après réponse : Il promet un meilleur profit plus tard.
+      arrêt à 5 s — Que choisit le Pêcheur ?
+        (x) Le profit immédiat
+        ( ) L'attente
+        ( ) Il le relâche
+        explication affichée après réponse : Il préfère un bien certain tout de suite.
+
+  [8] ACTIVITÉ H5P — Certain ou incertain : classe les gains
+      iframe : https://h5p.org/h5p/embed/1013 · hauteur 380 px
+      validation automatique : non · score demandé à l'élève : oui
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+08. La Fourmi et la Colombe
+    niveau 5e — difficulté difficile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Une **Fourmi**, voulant boire, glissa dans le ruisseau. Une **Colombe**, la voyant prête à se noyer, lui jeta un brin d'herbe sur lequel la Fourmi monta.
+
+Peu après, un chasseur visa la Colombe ; la Fourmi, par une piqûre, détourna son coup et sauva l'oiseau.
+
+MORALE (colonne `morale`)
+On a souvent besoin d'un plus petit que soi : le bien fait retrouve toujours son chemin.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1063
+          image : /images/fables/fourmi-colombe.jpg
+          scène : Une Fourmi agrippée à un brin d'herbe au milieu du ruisseau ; la Colombe, sur sa branche, lui porte secours.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Comment la Fourmi sauve-t-elle la Colombe ?
+      (x) Elle pique le chasseur
+      ( ) Elle crie très fort
+      ( ) Elle emporte le fusil
+      ( ) Elle cache la Colombe
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      La Colombe sauve d'abord la Fourmi en lui jetant un brin d'herbe.
+      attendu : VRAI (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. La Fourmi glisse dans le ruisseau.
+      2. La Colombe lui jette un brin d'herbe.
+      3. La Fourmi est sauvée.
+      4. Un chasseur vise la Colombe.
+      5. La Fourmi pique le chasseur et sauve l'oiseau.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le brin d'herbe  ->  le secours de la Colombe
+      La piqûre  ->  le secours de la Fourmi
+      Le chasseur  ->  le danger
+      La reconnaissance  ->  la morale
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      On a souvent besoin d'un plus [petit] que [soi].
+      banque proposée à l'élève : grand, fort  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Que signifie « On a souvent besoin d'un plus petit que soi » ?
+      mots-clés de correction automatique : petit, faible, aider, reconnaissance
+      corrigé type : Même les faibles peuvent nous aider : il ne faut mépriser personne, et la gratitude compte.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Que lance la Colombe à la Fourmi ?
+        (x) Un brin d'herbe
+        ( ) Une plume
+        ( ) Une pierre
+        explication affichée après réponse : Un fétu de paille qui sert de radeau.
+      arrêt à 5 s — Qui sauve finalement la Colombe ?
+        (x) La Fourmi
+        ( ) Un autre oiseau
+        ( ) Personne
+        explication affichée après réponse : La Fourmi, par sa piqûre, dérange le chasseur.
+
+  [8] ACTIVITÉ H5P — Entraide : qui aide qui ?
+      iframe : https://h5p.org/h5p/embed/1063 · hauteur 380 px
+      validation automatique : oui · score demandé à l'élève : non
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+09. La Laitière et le Pot au lait
+    niveau 3e — difficulté facile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+**Perrette**, coiffée d'un bonnet blanc et portant un pot au lait sur sa tête, part au marché. En chemin, elle calcule : le lait vendu, elle achète des œufs, puis un cochon, puis une vache…
+
+Dansant de joie, elle heurte du pied une barrière : le pot tombe, le lait se répand. Adieu, vache, cochon, couvée.
+
+MORALE (colonne `morale`)
+Il ne faut pas bâtir de châteaux en Espagne : vendre la peau de l'ours avant de l'avoir tué.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1130
+          image : /images/fables/laitiere-pot-au-lait.jpg
+          scène : Perrette, le pot au lait sur la tête, chemine vers la ville : le lait déjà renversé coule dans le chemin.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Que fait Perrette en chemin vers le marché ?
+      (x) Elle rêve à ce qu'elle achètera
+      ( ) Elle vend son lait
+      ( ) Elle nourrit sa vache
+      ( ) Elle se repose
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      Perrette arrive au marché et achète une vache.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. Perrette part au marché avec son pot.
+      2. Elle calcule ses futures dépenses.
+      3. Elle se voit déjà riche.
+      4. Elle heurte une barrière.
+      5. Le lait est répandu.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le lait  ->  le bien réel
+      La couvée  ->  le rêve
+      La barrière  ->  l'accident
+      Le compte  ->  la projection
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      Le pot [tombe], le lait [se répand], adieu la [couvée].
+      banque proposée à l'élève : casse, revient  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Que veut dire « vendre la peau de l'ours avant de l'avoir tué » ?
+      mots-clés de correction automatique : pas encore, projet, gain, attendre, certain
+      corrigé type : Compter sur un gain pas encore obtenu ; il faut attendre le résultat avant de faire des projets.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Que porte Perrette sur sa tête ?
+        (x) Un pot au lait
+        ( ) Un panier d'œufs
+        ( ) Une bouteille
+        explication affichée après réponse : Le pot contient le lait qu'elle doit vendre.
+      arrêt à 5 s — Que perd-elle à la fin ?
+        (x) Son lait
+        ( ) Sa bourse
+        ( ) Son bonnet
+        explication affichée après réponse : Tout son bien : le lait se répand par terre.
+
+  [8] ACTIVITÉ H5P — Rêve ou réalité ?
+      iframe : https://h5p.org/h5p/embed/1130 · hauteur 380 px
+      validation automatique : non · score demandé à l'élève : oui
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
+================================================================================
+10. Le Chêne et le Roseau
+    niveau 5e — difficulté difficile
+================================================================================
+
+TEXTE DONNÉ À LIRE (tel que stocké ; ** = mis en évidence)
+Le **Chêne** dit au **Roseau** : « Vous avez raison de vous plaindre ; moi, je protège les oiseaux et brise les vents. Vous êtes le plus faible des êtres.
+
+— Je plie, répond le Roseau, et ne romps pas. » Vient l'ouragan : l'arbre est déraciné, le roseau continue de vivre.
+
+MORALE (colonne `morale`)
+La souplesse vaut mieux que la rigidité : plier permet de survivre au plus fort orage.
+
+SUPPORTS  vidéo : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+          H5P   : https://h5p.org/h5p/embed/1013
+          image : /images/fables/chene-roseau.jpg
+          scène : Le Chêne déraciné et déchiré par le vent, à côté du Roseau qui ploie sans rompre.
+
+ITEMS — les huit types d'exercice. Position réelle dans le parcours (ordre des
+blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trous ·
+4 vidéo interactive · 5 remise en ordre · 6 associations · [morale en bloc de texte] ·
+7 question ouverte · 8 activité H5P. La morale est donc donnée AVANT la question ouverte.
+
+  [1] QCM — Que fait le roseau pendant l'ouragan ?
+      (x) Il plie sans rompre
+      ( ) Il résiste et casse
+      ( ) Il se déracine
+      ( ) Il s'envole
+      cases correctes : 1 · réponse multiple autorisée : non
+
+  [2] VRAI / FAUX — un seul énoncé à tenir pour vrai ou pour faux
+      Le Chêne survit à l'ouragan mieux que le Roseau.
+      attendu : FAUX (item tout-ou-rien)
+
+  [3] REMISE EN ORDRE (5 unités, ordre attendu)
+      1. Le Chêne se vante de sa force.
+      2. Il plaint le Roseau.
+      3. Le Roseau répond qu'il plie.
+      4. L'ouragan arrive.
+      5. Le Chêne est déraciné, le Roseau vit encore.
+
+  [4] ASSOCIATIONS (4 paires attendues)
+      Le Chêne  ->  rigide
+      Le Roseau  ->  souple
+      L'ouragan  ->  l'épreuve
+      Plier  ->  survivre
+
+  [5] TEXTE À TROUS ([ ] = case à remplir, / = variantes acceptées)
+      Je [plie], répond le Roseau, et ne [romps] pas.
+      banque proposée à l'élève : tombe, jure  [dont distracteurs]
+
+  [6] QUESTION OUVERTE — Donne un exemple où la souplesse est plus forte que la rigidité.
+      mots-clés de correction automatique : souple, plier, adapter, survivre
+      corrigé type : Exemple attendu : un bambou qui plie sous la neige ; rester courtois face à la colère plutôt que répondre sèchement ; adapter sa méthode de travail.
+
+  [7] VIDÉO INTERACTIVE
+      source : https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+      arrêt à 2 s — Qui se plaint dans la fable ?
+        (x) Le Chêne au sujet du Roseau
+        ( ) Le Roseau au sujet du Chêne
+        ( ) Le vent
+        explication affichée après réponse : C'est le Chêne qui compatit, avec orgueil.
+      arrêt à 5 s — Qui est encore debout après la tempête ?
+        (x) Le Roseau
+        ( ) Le Chêne
+        ( ) Les deux
+        explication affichée après réponse : Le roseau a plié, le chêne a été déraciné.
+
+  [8] ACTIVITÉ H5P — Solide ou flexible : trie
+      iframe : https://h5p.org/h5p/embed/1013 · hauteur 380 px
+      validation automatique : oui · score demandé à l'élève : non
+      (contenu hébergé hors de la base : seule l'adresse est stockée)
+
