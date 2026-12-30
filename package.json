@@ -25,6 +25,7 @@
     "niveaux": "node scripts/renommer-niveaux.mjs",
     "corpus": "node scripts/analyse-corpus.mjs",
     "corpus:annexe": "node scripts/annexe-corpus.mjs",
+    "verifier:notation": "node scripts/verifier-notation.mjs",
     "visuels": "node scripts/normaliser-visuels.mjs",
     "visuels:verser": "node scripts/normaliser-visuels.mjs --verser"
   },

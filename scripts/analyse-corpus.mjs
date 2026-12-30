@@ -18,6 +18,10 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { FABLES } from "./donnees-fablio.mjs";
+// Le moteur de notation est importé **réel** (Node 22 détype les .ts à la volée) : les
+// quelques lignes « Rejeu du moteur » du rapport ne sont pas recopiées à la main, elles
+// sortent de `noterExercice`. Si la notation change, le rapport change avec elle.
+import { noterExercice } from "../src/lib/exercices.ts";
 import { libelleNiveau } from "./niveaux.mjs";
 
 const stdinSeulement = process.argv.includes("--stdin");
@@ -139,6 +143,9 @@ const analyse = FABLES.map((f) => {
     items,
     acceptees: acceptees.length,
     listeAcceptees: acceptees,
+    // Le moteur compare la réponse ENTIÈRE (normalisée) à chaque chaîne acceptée : la
+    // longueur des chaînes acceptées est donc une donnée de conception, pas un détail.
+    accepteesMonosyllabe: acceptees.filter((a) => !/\s/.test(a.trim())).length,
     trousParCase: f.exos.texte_trous.reponses,
     exosOrdre: f.exos.ordre.elements.length,
     exosAssociation: f.exos.association.paires.length,
@@ -214,6 +221,10 @@ if (enJson) {
 const anomalies = [];
 for (const a of analyse) {
   if (a.mots < 30) anomalies.push(`${a.titre} : texte de ${a.mots} mots seulement`);
+  if (a.acceptees > 0 && a.accepteesMonosyllabe === a.acceptees)
+    anomalies.push(
+      `${a.titre} : ses ${a.acceptees} réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »`
+    );
   if (a.acceptees === 0)
     anomalies.push(
       `${a.titre} : question ouverte sans réponse acceptée → toujours en correction manuelle`
@@ -233,7 +244,7 @@ for (const a of analyse) {
       );
   if (a.recouvrement !== null && a.recouvrement >= 0.99)
     anomalies.push(
-      `${a.titre} : les ${a.acceptees} mots-clés de correction se lisent tous dans la morale ou le texte`
+      `${a.titre} : les ${a.acceptees} chaînes de correction se lisent toutes dans la morale ou le texte — l'item se gagne sans lire le récit`
     );
 }
 if (videos.length === 1)
@@ -246,7 +257,7 @@ if (h5ps.length < analyse.length)
   );
 if (moraleAvantLaQuestion)
   anomalies.push(
-    "la morale est posée comme bloc de texte AVANT la question ouverte dans le parcours construit par `construireBlocs()` : l'élève a donc la réponse sous les yeux en rédigeant, et la correction par mots-clés (75 % de recouvrement lexical) peut être satisfaite par recopie"
+    "la morale est posée comme bloc de texte AVANT la question ouverte dans le parcours construit par `construireBlocs()` : l'élève a donc la réponse — un mot — sous les yeux en rédigeant, et 75 % des chaînes acceptées se lisent déjà dans cette morale"
   );
 const moraleEnDouble = sourceSeed.includes('pousser("texte", "La morale"') &&
   /morale \? \`Morale/.test(
@@ -320,16 +331,57 @@ L();
 for (const a of analyse) {
   L(`- **${a.titre}** — ${a.items.find((i) => i.type === "question_ouverte").enonce}`);
   L(
-    `  - ${a.acceptees} mot(s)-clé(s) accepté(s) : ${a.listeAcceptees.length ? a.listeAcceptees.join(", ") : "aucun → correction manuelle systématique"}`
+    `  - ${a.acceptees} chaîne(s) acceptée(s) (${a.accepteesMonosyllabe} en un seul mot), comparées exactement à la réponse entière : ${a.listeAcceptees.length ? a.listeAcceptees.join(", ") : "aucun → correction manuelle systématique"}`
   );
   L(
     `  - dont ${a.accepteesDejaDansCorpus} déjà lisible(s) dans la morale, le texte ou le corrigé type (${a.recouvrement === null ? "—" : `${(a.recouvrement * 100).toFixed(0)} %`})`
   );
 }
 L();
+const totalChaines = analyse.reduce((s, a) => s + a.acceptees, 0);
+const totalMono = analyse.reduce((s, a) => s + a.accepteesMonosyllabe, 0);
+L();
 L(
-  `Recouvrement lexical moyen entre les mots-clés de correction automatique et le corpus de la fable : **${(agrégats.recouvrementMoyen * 100).toFixed(1)} %**.`
+  "Le moteur ne cherche pas les réponses acceptées *dans* la réponse de l'élève : il compare" +
+    " les deux chaînes entières après normalisation (`src/lib/exercices.ts`, cas" +
+    " `question_ouverte`). Le corpus déclare **" + totalChaines + " chaînes acceptées pour " +
+    agrégats.questionOuverteAuto + " fables, dont **" + totalMono + "** tiennent en un seul mot." +
+    " La réponse attendue est donc un mot isolé, alors que la consigne affichée demande « une" +
+    " ou deux phrases » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`)."
 );
+L(
+  "Recouvrement lexical moyen entre ces chaînes et le corpus de la fable : **" +
+    (agrégats.recouvrementMoyen * 100).toFixed(1) +
+    " %** — la chaîne à frapper se lit donc, les trois quarts du temps, quelque part sur la page."
+);
+L();
+L("Rejeu du moteur sur la question de *La Cigale et la Fourmi* :");
+L();
+const cigale = FABLES.find((f) => f.titre === "La Cigale et la Fourmi");
+const POINTS_OUVERTE = 10; // barème du seed de démonstration, `POINTS.question_ouverte`
+const REJEUX = [
+  "travailler",
+  "Insouciance",
+  "Il fallait travailler au lieu de chanter.",
+  "elle veut dire qu'elle doit travailler maintenant",
+  "elle est bête",
+];
+L("| Réponse tapée par l'élève | Sortie réelle de `noterExercice` |");
+L("| --- | --- |");
+for (const reponse of REJEUX) {
+  const r = noterExercice(
+    "question_ouverte",
+    cigale.exos.question_ouverte,
+    reponse,
+    POINTS_OUVERTE
+  );
+  const attendu = (cigale.exos.question_ouverte.reponsesAcceptees || []).some(
+    (a) => a.toLowerCase() === reponse.toLowerCase()
+  );
+  L(
+    `| « ${reponse} »${attendu ? " *(une chaîne acceptée)*" : ""} | score ${r.score}/${r.maxScore} · estCorrect ${JSON.stringify(r.estCorrect)} |`
+  );
+}
 L();
 const totalTrous = analyse.reduce((s, a) => s + a.trous.total, 0);
 const totalVariantes = analyse.reduce((s, a) => s + a.trous.variantes, 0);
@@ -371,7 +423,7 @@ for (const [cle, n] of Object.entries(operations).sort((x, y) => y[1] - x[1]))
 L();
 const exigeante = (operations.implicite || 0) + (operations.transfert || 0) + (operations.causal || 0);
 L(
-  `Les items qui demandent plus que la surface du texte — implicite, mise en cause, transfert — : **${exigeante} sur ${analyse.length * surTexte.length}**. Ce sont exactement ceux que la notation automatique traite le plus mal (§ 3, recouvrement lexical ci-dessus) : le dispositif est donc, dans son jeu de démonstration, plus outillé pour vérifier le repérage que pour évaluer l'interprétation.`
+  `Les items qui demandent plus que la surface du texte — implicite, mise en cause, transfert — : **${exigeante} sur ${analyse.length * surTexte.length}**. Ce sont exactement ceux que la notation automatique traite le plus mal : le moteur exige que la réponse entière soit une chaîne courte déjà lisible sur la page (§ 3). Le dispositif est donc, dans son jeu de démonstration, plus outillé pour vérifier le repérage que pour évaluer l'interprétation.`
 );
 L();
 L();

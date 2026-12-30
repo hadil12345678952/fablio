@@ -201,24 +201,44 @@ items qui portent sur le texte, se distribue ainsi (`docs/CORPUS-FABLES.md`, § 
 | Exemplarité (association terme → trait) | 10 | automatique |
 | Lexique (texte à trous, 23 trous) | 10 | automatique (chaîne normalisée) |
 | Repérage d'information explicite (QCM) | 8 | automatique |
-| Second sens (implicite) | 5 | **mots-clés** |
-| Transfert hors du texte | 4 | **mots-clés** |
-| Relation causale | 3 | mixte |
+| Second sens (implicite) | 5 | **égal. exacte à un mot** |
+| Transfert hors du texte | 4 | **égal. exacte à un mot** |
+| Relation causale | 3 | mot unique ou file humaine |
 
 **Douze items sur soixante** demandent plus que la surface du texte — cinq de second sens,
 quatre de transfert, trois de cause — et ce sont précisément les douze que la correction
-automatique traite de la façon la plus fragile. La
-mesure est directe : **75,0 % des mots-clés** déclarés comme réponses acceptées se lisent
-déjà dans la morale, le texte ou le corrigé type de la fable (`docs/CORPUS-FABLES.md`,
-§ 3). La question ouverte de *La Cigale et la Fourmi* — « À la fin, la Fourmi dit :
-"dansez maintenant". Que veut-elle dire ? » — accepte `conséquences`, `insouciance`,
-`travailler`, `prévoir` ; le corrigé type contient « insouciance », la morale contient
-« travailler ». Une réponse juste, formulée autrement, est notée 0 ; une phrase vide qui
-place trois de ces mots est notée 1. Le cas extrême existe aussi : *Le Lièvre et la
-Tortue* ne déclare aucune réponse acceptée, ce qui, dans le moteur, produit
-`{score: null}` et place la tentative dans la file de correction manuelle
-(`src/lib/exercices.ts`, cas `question_ouverte`) — la seule fable du corpus dont l'item
-d'interprétation soit **honnêtement** traité comme non automatique.
+automatique traite le plus mal. Le mécanisme est à énoncer exactement, parce qu'il est plus
+simple et plus sévère qu'un « mot-clé ». Le moteur ne cherche pas les réponses acceptées
+*Dans* la réponse de l'élève : il compare les deux chaînes entières, après normalisation
+(`src/lib/exercices.ts`, cas `question_ouverte`) :
+
+```ts
+const ok = p.reponsesAcceptees.some((a) => normaliser(a) === normaliser(texte));
+return { score: ok ? points : 0, maxScore: points, estCorrect: ok };
+```
+
+Le corpus déclare **39 réponses acceptées pour 9 fables**, dont **38 tiennent en un seul
+mot** (la 39ᵉ est « pas encore », dans *La Laitière*). Rejouons trois réponses de la Cigale,
+dont la question demande ce que « dansez maintenant » veut dire :
+
+| Réponse de l'élève | Verdict du moteur |
+|---|---|
+| `travailler` | **10/10 · correct** |
+| `Insouciance` | **10/10 · correct** (la normalisation efface la casse et les accents) |
+| « Il fallait travailler au lieu de chanter. » | **0/10 · faux** |
+| « elle veut dire qu'elle doit travailler maintenant » | **0/10 · faux** |
+
+Autrement dit : la consigne du bloc dit à l'élève « Réponds avec tes propres mots, en une ou
+deux phrases » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`), et la notation lui
+donne zéro s'il obéit. Une réponse d'une phrase contenant le mot juste est notée 0 ; le mot
+juste seul est noté 10. Le désaccord n'est pas une question de granularité — il est
+**contradiction entre la consigne affichée et le critère appliqué**. Il faut y ajouter la
+mesure du corpus : **75,0 % des mots acceptés se lisent déjà** dans la morale, le texte ou le
+corrigé type (`docs/CORPUS-FABLES.md`, § 3), de sorte que la réponse la plus probablement
+saisie est un mot que l'élève vient de lire à l'écran. Le seul item d'interprétation qui soit
+traité honnêtement est *Le Lièvre et la Tortue*, qui ne déclare **aucune** réponse acceptée :
+le moteur rend `{score: null}` et envoie la tentative en correction humaine — comportement
+correct, mais obtenu par une absence de paramétrage, non par une décision.
 
 Une seconde faille, de même nature, touche un item tenu pour mécanique. Le texte à trous est
 noté par comparaison de chaînes après normalisation ; encore faut-il que le mot attendu se
@@ -247,8 +267,11 @@ réponse.
 lisible l'ordre des blocs — il le fait, l'ordre est contigu et affiché — et doit
 **avertir** lorsque la morale est placée avant un item d'interprétation. C'est une
 exigence nouvelle, consignée au chapitre 4. (2) Les items d'inférence doivent pouvoir être
-marqués « non auto-corrigibles » dès la création, pour que l'enseignant ne découvre pas la
-file de correction après la séance. (3) Le mémoire renonce à présenter le taux de réussite
+marqués « non auto-corrigibles » dès la création — et l'éditeur doit refuser un paramétrage
+incohérent : des réponses acceptées d'un seul mot sous une consigne qui demande une phrase.
+(2 bis) La normalisation utilisée pour la comparaison est celle du texte à trous ; elle efface
+les accents et la casse. Elle est adaptée à un mot à rétablir, pas à une réponse que l'on
+veut voir formulée. (3) Le mémoire renonce à présenter le taux de réussite
 de la question ouverte comme un indicateur de compréhension : il mesure, au mieux, la
 recognition lexicale. Cette réserve sera rappelée au chapitre 3 et au chapitre 8.
 

@@ -406,7 +406,7 @@ K questionnaires et grilles · L extrait du rapport de tests · M journal de con
 | F8–F31 | **24 captures réelles** (création, éditeur, exercices, publication, codes, lecture, quatre types d'exercices, tableaux de bord, distribution, file de correction, CSV) | 6 | plan de capture sur l'instance déployée |
 | T0 | Mesure du corpus de démonstration : longueur des textes, forme des morales, opération de chaque item, recouvrement lexical, supports | 2.1, 2.3, 2.5, 2.6, 2.7 | **calculé** — `npm run corpus` → `docs/CORPUS-FABLES.md` (`scripts/analyse-corpus.mjs`) |
 | T0 bis | Report intégral du corpus (textes, morales, huit items par fable, corrigés, arrêts vidéo) | annexe | **calculé** — `npm run corpus:annexe` → `memoire/annexes/corpus-fablio.txt` |
-| T1 | Huit types d'exercices ↔ composante évaluée ↔ limite | 3.2 | tableau rédigé |
+| T1 | Huit types d'exercices ↔ composante évaluée ↔ limite | 3.2 | tableau rédigé — **données prêtes** : barèmes lus en base (10·5·15·12·12·10·8·10, soit 82 points par fable), règles de `noterExercice`, rejeu `npm run verifier:notation` |
 | T2 | Table des règles de notation réelles | 5.4 | dérivée du code, vérifiée |
 | T3 | Matrice besoin → fonction → écran → route → table → test | 4.8 | construite depuis l'audit |
 | T4 | Volumétrie du dispositif | 2 | mesurée |
@@ -510,7 +510,8 @@ comme il se doit.
 | Bibliographie vérifiée, statuts A/B/C | `memoire/02-BIBLIOGRAPHIE-VERIFIEE.md` | **39 notices statut A**, dont 10 ouvertes pour le chapitre 2 ; 12 lignes statut B ; 9 recherches vides | ≈ 240 l. |
 | Chapitre 1 — Cadre | `memoire/03-CHAPITRE-1.md` | rédigé (§ 1.1–1.7) | 6 631 mots |
 | **Chapitre 2 — La fable comme support didactique** | `memoire/04-CHAPITRE-2.md` | **rédigé (§ 2.1–2.8 + limites)**, sourcé sur le corpus mesuré et sur les notices A.29–A.39 | **≈ 7 900 mots** |
-| Mesures de corpus | `docs/CORPUS-FABLES.md` | régénérable (`npm run corpus`) ; 11 anomalies consignées | 163 l. |
+| Mesures de corpus | `docs/CORPUS-FABLES.md` | régénérable (`npm run corpus`) ; **19 anomalies** consignées, dont le rejeu du moteur sur les réponses ouvertes | ≈ 180 l. |
+| Rejeu du moteur sur les traces | `docs/VERIFICATION-NOTATION.md` | régénérable (`npm run verifier:notation`) ; 5 884 tentatives, 1 717 couples impossibles | ≈ 90 l. |
 | Annexe corpus | `memoire/annexes/corpus-fablio.txt` | régénérable (`npm run corpus:annexe`) | 753 l. |
 | Chapitres 3 à 8, introduction, conclusion | — | **non écrits** | — |
 | Captures d'écran F8–F31 (24) | à produire sur l'instance déployée | **non produites** — tâche laissée au propriétaire (SSO Vercel : le sable ne peut pas naviguer en production, `memoire/00` § 17.4) | 24 figures |
