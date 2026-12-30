@@ -36,44 +36,44 @@ question ouverte notée 8/10, alors que la notation de ce type est tout-ou-rien.
 ## 3. Exemples de divergence (jusqu'à 3 par type)
 
 ### qcm
-- La Cigale et la Fourmi : stocké 5/10 · verdict false ; moteur donnerait 10/10 · verdict true
 - La Cigale et la Fourmi : stocké 3/10 · verdict false ; moteur donnerait 10/10 · verdict true
-- La Cigale et la Fourmi : stocké 4.5/10 · verdict false ; moteur donnerait 10/10 · verdict true
+- La Cigale et la Fourmi : stocké 3/10 · verdict false ; moteur donnerait 10/10 · verdict true
+- La Cigale et la Fourmi : stocké 3.25/10 · verdict false ; moteur donnerait 10/10 · verdict true
 
 ### vrai_faux
-- La Cigale et la Fourmi : stocké 2/5 · verdict false ; moteur donnerait 0/5 · verdict false
+- La Cigale et la Fourmi : stocké 5/5 · verdict true ; moteur donnerait 0/5 · verdict false
 - La Cigale et la Fourmi : stocké 5/5 · verdict true ; moteur donnerait 0/5 · verdict false
 - La Cigale et la Fourmi : stocké 5/5 · verdict true ; moteur donnerait 0/5 · verdict false
 
 ### texte_trous
-- La Cigale et la Fourmi : stocké 3.75/15 · verdict false ; moteur donnerait 15/15 · verdict true
-- La Cigale et la Fourmi : stocké 6/15 · verdict false ; moteur donnerait 15/15 · verdict true
+- La Cigale et la Fourmi : stocké 4.75/15 · verdict false ; moteur donnerait 15/15 · verdict true
 - La Cigale et la Fourmi : stocké 6.5/15 · verdict false ; moteur donnerait 15/15 · verdict true
+- La Cigale et la Fourmi : stocké 4.25/15 · verdict false ; moteur donnerait 15/15 · verdict true
 
 ### ordre
+- La Cigale et la Fourmi : stocké 4/12 · verdict false ; moteur donnerait 12/12 · verdict true
 - La Cigale et la Fourmi : stocké 5.5/12 · verdict false ; moteur donnerait 12/12 · verdict true
 - La Cigale et la Fourmi : stocké 4/12 · verdict false ; moteur donnerait 12/12 · verdict true
-- La Cigale et la Fourmi : stocké 3.5/12 · verdict false ; moteur donnerait 12/12 · verdict true
 
 ### association
-- La Cigale et la Fourmi : stocké 4/12 · verdict false ; moteur donnerait 12/12 · verdict true
-- La Cigale et la Fourmi : stocké 4.75/12 · verdict false ; moteur donnerait 12/12 · verdict true
-- La Cigale et la Fourmi : stocké 4.5/12 · verdict false ; moteur donnerait 12/12 · verdict true
+- La Cigale et la Fourmi : stocké 5/12 · verdict false ; moteur donnerait 12/12 · verdict true
+- La Cigale et la Fourmi : stocké 3.25/12 · verdict false ; moteur donnerait 12/12 · verdict true
+- La Cigale et la Fourmi : stocké 3.75/12 · verdict false ; moteur donnerait 12/12 · verdict true
 
 ### question_ouverte
-- La Cigale et la Fourmi : stocké 2.75/10 · verdict false ; moteur donnerait 0/10 · verdict false
-- La Cigale et la Fourmi : stocké 5/10 · verdict false ; moteur donnerait 0/10 · verdict false
-- La Cigale et la Fourmi : stocké 6.75/10 · verdict false ; moteur donnerait 0/10 · verdict false
+- La Cigale et la Fourmi : stocké 7.25/10 · verdict false ; moteur donnerait 0/10 · verdict false
+- La Cigale et la Fourmi : stocké 8/10 · verdict true ; moteur donnerait 0/10 · verdict false
+- La Cigale et la Fourmi : stocké 5.75/10 · verdict false ; moteur donnerait 0/10 · verdict false
 
 ### video_interactive
 - La Cigale et la Fourmi : stocké 0/8 · verdict false ; moteur donnerait 8/8 · verdict true
-- La Cigale et la Fourmi : stocké 4/8 · verdict false ; moteur donnerait 8/8 · verdict true
+- La Cigale et la Fourmi : stocké 0/8 · verdict false ; moteur donnerait 8/8 · verdict true
 - La Cigale et la Fourmi : stocké 0/8 · verdict false ; moteur donnerait 8/8 · verdict true
 
 ### h5p
-- La Cigale et la Fourmi : stocké 4/10 · verdict false ; moteur donnerait null/10 · verdict null
-- La Cigale et la Fourmi : stocké 4.75/10 · verdict false ; moteur donnerait null/10 · verdict null
-- La Cigale et la Fourmi : stocké 4.25/10 · verdict false ; moteur donnerait null/10 · verdict null
+- La Cigale et la Fourmi : stocké 10/10 · verdict true ; moteur donnerait null/10 · verdict null
+- La Cigale et la Fourmi : stocké 10/10 · verdict true ; moteur donnerait null/10 · verdict null
+- La Cigale et la Fourmi : stocké 10/10 · verdict true ; moteur donnerait null/10 · verdict null
 
 ## 4. Ce que ces chiffres autorisent — et n'autorisent pas
 

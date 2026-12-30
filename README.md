@@ -113,6 +113,7 @@ pour sa scène (`public/images/fables/`, nom dérivé du titre, `npm run visuels
 | `npm run corpus` | **analyse le corpus de fables** : ce que chaque item demande vraiment, et écrit `docs/CORPUS-FABLES.md` (`--strict` sort sur 1 si une anomalie subsiste) |
 | `npm run verifier:notation` | **rejoue `noterExercice` sur les traces stockées** : ce que le moteur aurait donné, ce que la base contient, et les couples (score, verdict) impossibles → `docs/VERIFICATION-NOTATION.md` |
 | `npm run corpus:annexe` | **reporte le corpus intégral** (textes, morales, huit items par fable, corrigés, arrêts vidéo) dans `memoire/annexes/corpus-fablio.txt` |
+| `docs/PLAN-CAPTURES.md` | **24 fiches de capture** (F8-F31) : adresse, compte, ce qui doit être visible, légende prête, chapitre destinataire |
 | `npm run test:e2e` | **suite fonctionnelle de bout en bout** (194 vérifications, serveur réel) |
 | `npm run visuels` | géométrie et unicité des illustrations (une fable, une photo) ; `visuels:verser` recode ce qui dépasse |
 | `npm run comptes` | régénère `docs/COMPTES-DEMO.md` |

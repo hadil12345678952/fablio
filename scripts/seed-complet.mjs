@@ -112,7 +112,7 @@ const CONSIGNES = {
   texte_trous: "Complète le passage de la fable avec les mots manquants.",
   ordre: "Remets les événements de l'histoire dans le bon ordre.",
   association: "Relie chaque élément de la colonne de gauche à son partenaire.",
-  question_ouverte: "Réponds avec tes propres mots, en une ou deux phrases.",
+  question_ouverte: "Réponds en une phrase courte, avec les mots de la fable.",
   video_interactive: "Regarde la vidéo : la lecture s'arrête pour te poser une question.",
   h5p: "Réalise l'activité interactive, puis valide.",
 };

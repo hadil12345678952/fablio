@@ -116,7 +116,12 @@ const FABLES_BRUTES = [
         question: "À la fin, la Fourmi dit : « dansez maintenant ». Que veut-elle dire ?",
         corrigeType:
           "Elle lui reproche d'avoir chanté au lieu de mettre de la nourriture de côté : maintenant elle subit les conséquences de son insouciance.",
-        reponsesAcceptees: ["conséquences", "insouciance", "travailler", "prévoir"],
+        reponsesAcceptees: [
+          "elle lui reproche de ne pas avoir travaillé",
+          "elle subit les conséquences",
+          "elle n'a rien prévu pour l'hiver",
+          "elle a été insouciante",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -187,7 +192,12 @@ const FABLES_BRUTES = [
         question: "Quelle leçon le Renard donne-t-il à la fin ? Explique avec tes mots.",
         corrigeType:
           "Tout flatteur vit aux dépens de celui qui l'écoute : celui qui loue sans sincérité cherche un intérêt.",
-        reponsesAcceptees: ["flatteur", "flatterie", "mentir", "vanité", "intérêt"],
+        reponsesAcceptees: [
+          "il ne faut pas croire les flatteurs",
+          "tout flatteur vit aux dépens de celui qui l'écoute",
+          "sa vanité lui a fait perdre le fromage",
+          "il mentait pour obtenir le fromage",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -328,7 +338,11 @@ const FABLES_BRUTES = [
         question: "Que veut dire « il faut qu'on fasse service aux petits » ?",
         corrigeType:
           "Il ne faut mépriser personne : les plus faibles peuvent nous être utiles un jour.",
-        reponsesAcceptees: ["mépriser", "utile", "petit", "aide"],
+        reponsesAcceptees: [
+          "il ne faut pas mépriser les plus petits",
+          "un petit peut nous être utile un jour",
+          "il faut aider les plus faibles",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -398,7 +412,12 @@ const FABLES_BRUTES = [
         question: "Pourquoi la sœur de la Grenouille lui dit-elle « toujours moins » ?",
         corrigeType:
           "Elle lui fait comprendre la vérité : elle ne sera jamais aussi grosse qu'un Bœuf, et l'orgueil la pousse à sa perte.",
-        reponsesAcceptees: ["jamais", "vérité", "possible", "orgueil"],
+        reponsesAcceptees: [
+          "elle ne sera jamais aussi grosse qu'un bœuf",
+          "sa sœur lui dit la vérité",
+          "c'était impossible de devenir un bœuf",
+          "elle est trop orgueilleuse",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -468,7 +487,11 @@ const FABLES_BRUTES = [
         question: "Donne un exemple d'injustice où l'on cherche un prétexte plutôt qu'une preuve.",
         corrigeType:
           "Réponse attendue : accuser un camarade pour un motif ridicule alors qu'on veut lui nuire ; le plus fort impose sa volonté.",
-        reponsesAcceptees: ["prétexte", "injustice", "accuser", "fort"],
+        reponsesAcceptees: [
+          "le loup cherche un prétexte pour le manger",
+          "il accuse sans apporter de preuve",
+          "c'est le plus fort qui décide",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -538,7 +561,11 @@ const FABLES_BRUTES = [
         question: "Dans quels cas vaut-il mieux attendre un gain plus grand plutôt que de tout prendre tout de suite ?",
         corrigeType:
           "Réponse nuancée attendue : quand le gain attendu est sûr et que l'attente ne coûte rien (épargner, apprendre, semer) ; sinon mieux vaut ce qu'on tient.",
-        reponsesAcceptees: ["épargner", "attendre", "sûr", "risque", "semences"],
+        reponsesAcceptees: [
+          "quand le gain attendu est sûr",
+          "quand attendre ne coûte rien",
+          "mieux vaut ce qu'on tient",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -608,7 +635,11 @@ const FABLES_BRUTES = [
         question: "Que signifie « On a souvent besoin d'un plus petit que soi » ?",
         corrigeType:
           "Même les faibles peuvent nous aider : il ne faut mépriser personne, et la gratitude compte.",
-        reponsesAcceptees: ["petit", "faible", "aider", "reconnaissance"],
+        reponsesAcceptees: [
+          "les plus petits peuvent nous aider",
+          "il ne faut mépriser personne",
+          "il faut être reconnaissant",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -678,7 +709,11 @@ const FABLES_BRUTES = [
         question: "Que veut dire « vendre la peau de l'ours avant de l'avoir tué » ?",
         corrigeType:
           "Compter sur un gain pas encore obtenu ; il faut attendre le résultat avant de faire des projets.",
-        reponsesAcceptees: ["pas encore", "projet", "gain", "attendre", "certain"],
+        reponsesAcceptees: [
+          "compter sur un gain qui n'existe pas encore",
+          "faire des projets avant le résultat",
+          "rien n'était encore vendu",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,
@@ -748,7 +783,11 @@ const FABLES_BRUTES = [
         question: "Donne un exemple où la souplesse est plus forte que la rigidité.",
         corrigeType:
           "Exemple attendu : un bambou qui plie sous la neige ; rester courtois face à la colère plutôt que répondre sèchement ; adapter sa méthode de travail.",
-        reponsesAcceptees: ["souple", "plier", "adapter", "survivre"],
+        reponsesAcceptees: [
+          "le roseau plie mais ne rompt pas",
+          "il faut savoir s'adapter",
+          "plier permet de survivre",
+        ],
       },
       video_interactive: {
         videoUrl: VIDEO,

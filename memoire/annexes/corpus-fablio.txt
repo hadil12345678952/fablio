@@ -68,7 +68,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : Fourmi, été, danser  [dont distracteurs]
 
   [6] QUESTION OUVERTE — À la fin, la Fourmi dit : « dansez maintenant ». Que veut-elle dire ?
-      mots-clés de correction automatique : conséquences, insouciance, travailler, prévoir
+      mots-clés de correction automatique : elle lui reproche de ne pas avoir travaillé, elle subit les conséquences, elle n'a rien prévu pour l'hiver, elle a été insouciante
       corrigé type : Elle lui reproche d'avoir chanté au lieu de mettre de la nourriture de côté : maintenant elle subit les conséquences de son insouciance.
 
   [7] VIDÉO INTERACTIVE
@@ -143,7 +143,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : Renard,  perché  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Quelle leçon le Renard donne-t-il à la fin ? Explique avec tes mots.
-      mots-clés de correction automatique : flatteur, flatterie, mentir, vanité, intérêt
+      mots-clés de correction automatique : il ne faut pas croire les flatteurs, tout flatteur vit aux dépens de celui qui l'écoute, sa vanité lui a fait perdre le fromage, il mentait pour obtenir le fromage
       corrigé type : Tout flatteur vit aux dépens de celui qui l'écoute : celui qui loue sans sincérité cherche un intérêt.
 
   [7] VIDÉO INTERACTIVE
@@ -291,7 +291,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : Renard, Cerf  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Que veut dire « il faut qu'on fasse service aux petits » ?
-      mots-clés de correction automatique : mépriser, utile, petit, aide
+      mots-clés de correction automatique : il ne faut pas mépriser les plus petits, un petit peut nous être utile un jour, il faut aider les plus faibles
       corrigé type : Il ne faut mépriser personne : les plus faibles peuvent nous être utiles un jour.
 
   [7] VIDÉO INTERACTIVE
@@ -364,7 +364,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : grogner, bondir  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Pourquoi la sœur de la Grenouille lui dit-elle « toujours moins » ?
-      mots-clés de correction automatique : jamais, vérité, possible, orgueil
+      mots-clés de correction automatique : elle ne sera jamais aussi grosse qu'un bœuf, sa sœur lui dit la vérité, c'était impossible de devenir un bœuf, elle est trop orgueilleuse
       corrigé type : Elle lui fait comprendre la vérité : elle ne sera jamais aussi grosse qu'un Bœuf, et l'orgueil la pousse à sa perte.
 
   [7] VIDÉO INTERACTIVE
@@ -437,7 +437,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : faible, première  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Donne un exemple d'injustice où l'on cherche un prétexte plutôt qu'une preuve.
-      mots-clés de correction automatique : prétexte, injustice, accuser, fort
+      mots-clés de correction automatique : le loup cherche un prétexte pour le manger, il accuse sans apporter de preuve, c'est le plus fort qui décide
       corrigé type : Réponse attendue : accuser un camarade pour un motif ridicule alors qu'on veut lui nuire ; le plus fort impose sa volonté.
 
   [7] VIDÉO INTERACTIVE
@@ -510,7 +510,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : demain  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Dans quels cas vaut-il mieux attendre un gain plus grand plutôt que de tout prendre tout de suite ?
-      mots-clés de correction automatique : épargner, attendre, sûr, risque, semences
+      mots-clés de correction automatique : quand le gain attendu est sûr, quand attendre ne coûte rien, mieux vaut ce qu'on tient
       corrigé type : Réponse nuancée attendue : quand le gain attendu est sûr et que l'attente ne coûte rien (épargner, apprendre, semer) ; sinon mieux vaut ce qu'on tient.
 
   [7] VIDÉO INTERACTIVE
@@ -583,7 +583,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : grand, fort  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Que signifie « On a souvent besoin d'un plus petit que soi » ?
-      mots-clés de correction automatique : petit, faible, aider, reconnaissance
+      mots-clés de correction automatique : les plus petits peuvent nous aider, il ne faut mépriser personne, il faut être reconnaissant
       corrigé type : Même les faibles peuvent nous aider : il ne faut mépriser personne, et la gratitude compte.
 
   [7] VIDÉO INTERACTIVE
@@ -656,7 +656,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : casse, revient  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Que veut dire « vendre la peau de l'ours avant de l'avoir tué » ?
-      mots-clés de correction automatique : pas encore, projet, gain, attendre, certain
+      mots-clés de correction automatique : compter sur un gain qui n'existe pas encore, faire des projets avant le résultat, rien n'était encore vendu
       corrigé type : Compter sur un gain pas encore obtenu ; il faut attendre le résultat avant de faire des projets.
 
   [7] VIDÉO INTERACTIVE
@@ -729,7 +729,7 @@ blocs tel que le construit `construireBlocs()`) : 1 QCM · 2 vrai-faux · 3 trou
       banque proposée à l'élève : tombe, jure  [dont distracteurs]
 
   [6] QUESTION OUVERTE — Donne un exemple où la souplesse est plus forte que la rigidité.
-      mots-clés de correction automatique : souple, plier, adapter, survivre
+      mots-clés de correction automatique : le roseau plie mais ne rompt pas, il faut savoir s'adapter, plier permet de survivre
       corrigé type : Exemple attendu : un bambou qui plie sous la neige ; rester courtois face à la colère plutôt que répondre sèchement ; adapter sa méthode de travail.
 
   [7] VIDÉO INTERACTIVE

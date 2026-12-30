@@ -217,28 +217,49 @@ const ok = p.reponsesAcceptees.some((a) => normaliser(a) === normaliser(texte));
 return { score: ok ? points : 0, maxScore: points, estCorrect: ok };
 ```
 
-Le corpus déclare **39 réponses acceptées pour 9 fables**, dont **38 tiennent en un seul
-mot** (la 39ᵉ est « pas encore », dans *La Laitière*). Rejouons trois réponses de la Cigale,
-dont la question demande ce que « dansez maintenant » veut dire :
+Le corpus, **avant correction**, déclarait **39 réponses acceptées pour 9 fables**, dont
+**38 tenaient en un seul mot** (la 39ᵉ était « pas encore », dans *La Laitière*). Rejeu sur la
+question de la Cigale — « Que veut-elle dire ? » —, tel que `npm run corpus` le calcule
+directement sur `noterExercice` (`docs/CORPUS-FABLES.md`, § 3) :
 
-| Réponse de l'élève | Verdict du moteur |
+| Réponse tapée | Sortie du moteur |
 |---|---|
-| `travailler` | **10/10 · correct** |
-| `Insouciance` | **10/10 · correct** (la normalisation efface la casse et les accents) |
+| `travailler` | 10/10 · correct |
+| `Insouciance` | 10/10 · correct (casse et accents normalisés) |
 | « Il fallait travailler au lieu de chanter. » | **0/10 · faux** |
 | « elle veut dire qu'elle doit travailler maintenant » | **0/10 · faux** |
 
-Autrement dit : la consigne du bloc dit à l'élève « Réponds avec tes propres mots, en une ou
-deux phrases » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`), et la notation lui
-donne zéro s'il obéit. Une réponse d'une phrase contenant le mot juste est notée 0 ; le mot
-juste seul est noté 10. Le désaccord n'est pas une question de granularité — il est
-**contradiction entre la consigne affichée et le critère appliqué**. Il faut y ajouter la
-mesure du corpus : **75,0 % des mots acceptés se lisent déjà** dans la morale, le texte ou le
-corrigé type (`docs/CORPUS-FABLES.md`, § 3), de sorte que la réponse la plus probablement
-saisie est un mot que l'élève vient de lire à l'écran. Le seul item d'interprétation qui soit
-traité honnêtement est *Le Lièvre et la Tortue*, qui ne déclare **aucune** réponse acceptée :
-le moteur rend `{score: null}` et envoie la tentative en correction humaine — comportement
-correct, mais obtenu par une absence de paramétrage, non par une décision.
+Or la consigne affichée disait « Réponds avec tes propres mots, en une ou deux phrases ».
+L'item était donc **auto-contradictoire** : l'élève qui obéissait obtenait 0, l'élève qui
+tapait un mot isolé obtenait 10 — et ce mot, dans **75,0 %** des cas, se lisait déjà dans la
+morale, le texte ou le corrigé type posés sur la même page.
+
+**Correction appliquée le 15/10/2026** (après arbitrage, consignée en
+`docs/AUDIT-2026-10.md` § 5.10) : les réponses acceptées des 9 fables sont devenues des
+**énoncés de une à deux lignes** (« elle lui reproche de ne pas avoir travaillé », « elle n'a
+rien prévu pour l'hiver », « tout flatteur vit aux dépens de celui qui l'écoute »), soit
+**30 chaînes dont 0 en un seul mot**, et la consigne a été alignée : « Réponds en une phrase
+courte, avec les mots de la fable ». Le recouvrement lexical mesuré tombe à **23 %** — la
+fuite de la réponse vers l'écran est réduite, sans disparaître : `elle subit les conséquences`
+se lit encore dans le corrigé type.
+
+**Ce que la correction ne corrige pas, et qu'il faut écrire.** La règle du moteur est restée
+ce qu'elle est : une égalité exacte. Une réponse qui **contient** la chaîne attendue mais ne
+lui est pas identique — « elle subit les conséquences de son insouciance, parce qu'elle n'a
+rien gardé » — obtient 0. Et cette note n'est pas un détail de barème : le statut « terminée »
+d'une fable exige qu'au moins une tentative de **chacun** de ses exercices soit marquée
+`estCorrect === true` (`src/lib/queries.ts:182`, même règle dans
+`src/lib/statistiques.ts:308`). Tant que l'élève ne retombe pas exactement sur l'une des
+chaînes acceptées — ou tant que le maître ne corrige pas la copie —, la fable reste ouverte,
+les badges ne se déclenchent pas. Une bonne réponse formulée librement bloque donc la
+progression. C'est un **artefact de l'automatisation**, pas une mesure de la compréhension,
+et la seule façon honnête de le traiter est de le rendre visible : soit une option de
+contenance (chapitre 4, arbitrée au chapitre 5), soit le retrait des réponses acceptées — ce
+qui bascule l'item en correction humaine, comportement déjà disponible et seul utilisé, avant
+correction, par *Le Lièvre et la Tortue* (`{score: null}`). Ce cas d'école — une
+fonctionnalité correctement implémentée mais faussement paramétrée, dont l'effet était
+invisible jusqu'au rejeu — alimente la discussion du chapitre 3 (§ 3.3) et la grille du
+chapitre 8 : c'est un défaut de **spécification**, pas de code.
 
 Une seconde faille, de même nature, touche un item tenu pour mécanique. Le texte à trous est
 noté par comparaison de chaînes après normalisation ; encore faut-il que le mot attendu se
@@ -619,7 +640,8 @@ Quatre résultats de ce chapitre structurent la suite.
    successives (A.32), non sur la nature du texte.
 2. **Les opérations de lecture d'une fable sont cinq, et deux ne se laissent pas corriger
    automatiquement.** Notre corpus en demande douze sur soixante qui excèdent la surface du
-   texte, et ces douze sont notées sur un vocabulaire qui recouvre à 75 % la morale — avec,
+   texte, et ces douze étaient notées sur un vocabulaire recouvrant à 75 % la morale (23 %
+   après le recalibrage du paramétrage, § 5.12 de l'audit) — avec,
    de surcroît, une morale affichée avant la question qui demande son sens.
 3. **La transposition en paramétrage est observable et chiffrable.** Trois opérations
    (remise en prose, extraction et glose de la moralité, dissolution du réseau) se lisent dans

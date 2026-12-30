@@ -1,6 +1,6 @@
 # Comptes de démonstration — identifiants
 
-> Généré par `node scripts/liste-comptes.mjs` le 2026-12-29 16:23 UTC, **à partir de la base
+> Généré par `node scripts/liste-comptes.mjs` le 2026-12-30 08:09 UTC, **à partir de la base
 > réellement pointée par `DATABASE_URL`**. Ce ne sont pas des comptes de
 > démonstration théoriques : ce sont ceux qui existent en base à cet instant.
 

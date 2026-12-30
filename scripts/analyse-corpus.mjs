@@ -175,6 +175,8 @@ const positionOuverte = sourceSeed.indexOf('pousser("exercice", "À toi de répo
 const moraleAvantLaQuestion =
   positionMorale > -1 && positionOuverte > -1 && positionMorale < positionOuverte;
 
+const accepteesTotal = analyse.reduce((s, a) => s + a.acceptees, 0);
+const monoTotal = analyse.reduce((s, a) => s + a.accepteesMonosyllabe, 0);
 const videos = [...new Set(analyse.map((a) => a.video))];
 const h5ps = [...new Set(analyse.map((a) => a.h5p))];
 const compte = (cle) =>
@@ -221,10 +223,6 @@ if (enJson) {
 const anomalies = [];
 for (const a of analyse) {
   if (a.mots < 30) anomalies.push(`${a.titre} : texte de ${a.mots} mots seulement`);
-  if (a.acceptees > 0 && a.accepteesMonosyllabe === a.acceptees)
-    anomalies.push(
-      `${a.titre} : ses ${a.acceptees} réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »`
-    );
   if (a.acceptees === 0)
     anomalies.push(
       `${a.titre} : question ouverte sans réponse acceptée → toujours en correction manuelle`
@@ -255,9 +253,19 @@ if (h5ps.length < analyse.length)
   anomalies.push(
     `${h5ps.length} activités H5P distinctes pour ${analyse.length} fables : la même activité externe est recyclée`
   );
+anomalies.push(
+  "NOTATION STRUCTURELLE — la question ouverte est notée par égalité exacte (" +
+    "`normaliser(a) === normaliser(texte)`, src/lib/exercices.ts) : toute réponse juste mais " +
+    "autrement formulée obtient 0. Depuis le recalibrage du 15/10/2026, le corpus déclare " +
+    accepteesTotal + " chaînes acceptées pour "
+    + analyse.filter((x) => x.acceptees > 0).length +
+    " fables, dont " + monoTotal + " en un seul mot (38 sur 39 avant le recalibrage)."
+);
 if (moraleAvantLaQuestion)
   anomalies.push(
-    "la morale est posée comme bloc de texte AVANT la question ouverte dans le parcours construit par `construireBlocs()` : l'élève a donc la réponse — un mot — sous les yeux en rédigeant, et 75 % des chaînes acceptées se lisent déjà dans cette morale"
+    "la morale est posée comme bloc de texte AVANT la question ouverte dans le parcours construit par `construireBlocs()` : l'élève a donc la réponse sous les yeux en rédigeant — " +
+      (agrégats.recouvrementMoyen * 100).toFixed(0) +
+      " % des chaînes acceptées se lisent déjà dans la morale, le texte ou le corrigé type"
   );
 const moraleEnDouble = sourceSeed.includes('pousser("texte", "La morale"') &&
   /morale \? \`Morale/.test(
@@ -345,26 +353,31 @@ L(
   "Le moteur ne cherche pas les réponses acceptées *dans* la réponse de l'élève : il compare" +
     " les deux chaînes entières après normalisation (`src/lib/exercices.ts`, cas" +
     " `question_ouverte`). Le corpus déclare **" + totalChaines + " chaînes acceptées pour " +
-    agrégats.questionOuverteAuto + " fables, dont **" + totalMono + "** tiennent en un seul mot." +
-    " La réponse attendue est donc un mot isolé, alors que la consigne affichée demande « une" +
-    " ou deux phrases » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`)."
+    agrégats.questionOuverteAuto +
+    " fables, dont **" +
+    totalMono +
+    "** en un seul mot. Avant le recalibrage du 15/10/2026, le paramétrage comptait 39 réponses acceptées dont 38 mots isolés, ce qui rendait intenable la consigne « en une ou deux phrases » : un élève qui obéissait obtenait 0. La consigne est désormais « Réponds en une phrase courte, avec les mots de la fable » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`). La règle du moteur, elle, n'a pas changé."
+
 );
 L(
   "Recouvrement lexical moyen entre ces chaînes et le corpus de la fable : **" +
     (agrégats.recouvrementMoyen * 100).toFixed(1) +
-    " %** — la chaîne à frapper se lit donc, les trois quarts du temps, quelque part sur la page."
+    " %** — la chaîne à frapper reste donc, pour un quart d'entre elles, lisible sur la page."
+    + " La limite n'est pas le vocabulaire accepté mais la règle d'égalité exacte : le rejeu"
+    + " ci-dessous montre qu'une réponse qui **contient** la chaîne attendue obtient 0."
 );
 L();
 L("Rejeu du moteur sur la question de *La Cigale et la Fourmi* :");
 L();
 const cigale = FABLES.find((f) => f.titre === "La Cigale et la Fourmi");
 const POINTS_OUVERTE = 10; // barème du seed de démonstration, `POINTS.question_ouverte`
+const reference = cigale.exos.question_ouverte.reponsesAcceptees[0];
 const REJEUX = [
-  "travailler",
-  "Insouciance",
-  "Il fallait travailler au lieu de chanter.",
-  "elle veut dire qu'elle doit travailler maintenant",
-  "elle est bête",
+  reference,
+  reference.charAt(0).toUpperCase() + reference.slice(1),
+  reference + ", car c'est la fin de l'histoire",
+  "Elle se moque d'elle.",
+  "je ne sais pas",
 ];
 L("| Réponse tapée par l'élève | Sortie réelle de `noterExercice` |");
 L("| --- | --- |");

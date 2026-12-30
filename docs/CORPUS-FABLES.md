@@ -65,49 +65,49 @@ opérations suivent du type d'exercice, non de la formulation de la consigne.
 ### Les questions ouvertes, citées intégralement
 
 - **La Cigale et la Fourmi** — À la fin, la Fourmi dit : « dansez maintenant ». Que veut-elle dire ?
-  - 4 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : conséquences, insouciance, travailler, prévoir
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (75 %)
+  - 4 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : elle lui reproche de ne pas avoir travaillé, elle subit les conséquences, elle n'a rien prévu pour l'hiver, elle a été insouciante
+  - dont 1 déjà lisible(s) dans la morale, le texte ou le corrigé type (25 %)
 - **Le Corbeau et le Renard** — Quelle leçon le Renard donne-t-il à la fin ? Explique avec tes mots.
-  - 5 chaîne(s) acceptée(s) (5 en un seul mot), comparées exactement à la réponse entière : flatteur, flatterie, mentir, vanité, intérêt
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (60 %)
+  - 4 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : il ne faut pas croire les flatteurs, tout flatteur vit aux dépens de celui qui l'écoute, sa vanité lui a fait perdre le fromage, il mentait pour obtenir le fromage
+  - dont 1 déjà lisible(s) dans la morale, le texte ou le corrigé type (25 %)
 - **Le Lièvre et la Tortue** — Donne un exemple de ta vie d'élève où la persévérance vaut mieux que la rapidité.
   - 0 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : aucun → correction manuelle systématique
   - dont 0 déjà lisible(s) dans la morale, le texte ou le corrigé type (—)
 - **Le Lion et le Rat** — Que veut dire « il faut qu'on fasse service aux petits » ?
-  - 4 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : mépriser, utile, petit, aide
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (75 %)
+  - 3 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : il ne faut pas mépriser les plus petits, un petit peut nous être utile un jour, il faut aider les plus faibles
+  - dont 0 déjà lisible(s) dans la morale, le texte ou le corrigé type (0 %)
 - **La Grenouille et le Bœuf** — Pourquoi la sœur de la Grenouille lui dit-elle « toujours moins » ?
-  - 4 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : jamais, vérité, possible, orgueil
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (75 %)
+  - 4 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : elle ne sera jamais aussi grosse qu'un bœuf, sa sœur lui dit la vérité, c'était impossible de devenir un bœuf, elle est trop orgueilleuse
+  - dont 1 déjà lisible(s) dans la morale, le texte ou le corrigé type (25 %)
 - **Le Loup et l'Agneau** — Donne un exemple d'injustice où l'on cherche un prétexte plutôt qu'une preuve.
-  - 4 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : prétexte, injustice, accuser, fort
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (75 %)
+  - 3 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : le loup cherche un prétexte pour le manger, il accuse sans apporter de preuve, c'est le plus fort qui décide
+  - dont 0 déjà lisible(s) dans la morale, le texte ou le corrigé type (0 %)
 - **Le Petit Poisson et le Pêcheur** — Dans quels cas vaut-il mieux attendre un gain plus grand plutôt que de tout prendre tout de suite ?
-  - 5 chaîne(s) acceptée(s) (5 en un seul mot), comparées exactement à la réponse entière : épargner, attendre, sûr, risque, semences
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (60 %)
+  - 3 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : quand le gain attendu est sûr, quand attendre ne coûte rien, mieux vaut ce qu'on tient
+  - dont 2 déjà lisible(s) dans la morale, le texte ou le corrigé type (67 %)
 - **La Fourmi et la Colombe** — Que signifie « On a souvent besoin d'un plus petit que soi » ?
-  - 4 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : petit, faible, aider, reconnaissance
-  - dont 3 déjà lisible(s) dans la morale, le texte ou le corrigé type (75 %)
+  - 3 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : les plus petits peuvent nous aider, il ne faut mépriser personne, il faut être reconnaissant
+  - dont 1 déjà lisible(s) dans la morale, le texte ou le corrigé type (33 %)
 - **La Laitière et le Pot au lait** — Que veut dire « vendre la peau de l'ours avant de l'avoir tué » ?
-  - 5 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : pas encore, projet, gain, attendre, certain
-  - dont 4 déjà lisible(s) dans la morale, le texte ou le corrigé type (80 %)
+  - 3 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : compter sur un gain qui n'existe pas encore, faire des projets avant le résultat, rien n'était encore vendu
+  - dont 0 déjà lisible(s) dans la morale, le texte ou le corrigé type (0 %)
 - **Le Chêne et le Roseau** — Donne un exemple où la souplesse est plus forte que la rigidité.
-  - 4 chaîne(s) acceptée(s) (4 en un seul mot), comparées exactement à la réponse entière : souple, plier, adapter, survivre
-  - dont 4 déjà lisible(s) dans la morale, le texte ou le corrigé type (100 %)
+  - 3 chaîne(s) acceptée(s) (0 en un seul mot), comparées exactement à la réponse entière : le roseau plie mais ne rompt pas, il faut savoir s'adapter, plier permet de survivre
+  - dont 1 déjà lisible(s) dans la morale, le texte ou le corrigé type (33 %)
 
 
-Le moteur ne cherche pas les réponses acceptées *dans* la réponse de l'élève : il compare les deux chaînes entières après normalisation (`src/lib/exercices.ts`, cas `question_ouverte`). Le corpus déclare **39 chaînes acceptées pour 9 fables, dont **38** tiennent en un seul mot. La réponse attendue est donc un mot isolé, alors que la consigne affichée demande « une ou deux phrases » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`).
-Recouvrement lexical moyen entre ces chaînes et le corpus de la fable : **75.0 %** — la chaîne à frapper se lit donc, les trois quarts du temps, quelque part sur la page.
+Le moteur ne cherche pas les réponses acceptées *dans* la réponse de l'élève : il compare les deux chaînes entières après normalisation (`src/lib/exercices.ts`, cas `question_ouverte`). Le corpus déclare **30 chaînes acceptées pour 9 fables, dont **0** en un seul mot. Avant le recalibrage du 15/10/2026, le paramétrage comptait 39 réponses acceptées dont 38 mots isolés, ce qui rendait intenable la consigne « en une ou deux phrases » : un élève qui obéissait obtenait 0. La consigne est désormais « Réponds en une phrase courte, avec les mots de la fable » (`scripts/seed-complet.mjs`, `CONSIGNES.question_ouverte`). La règle du moteur, elle, n'a pas changé.
+Recouvrement lexical moyen entre ces chaînes et le corpus de la fable : **23.1 %** — la chaîne à frapper reste donc, pour un quart d'entre elles, lisible sur la page. La limite n'est pas le vocabulaire accepté mais la règle d'égalité exacte : le rejeu ci-dessous montre qu'une réponse qui **contient** la chaîne attendue obtient 0.
 
 Rejeu du moteur sur la question de *La Cigale et la Fourmi* :
 
 | Réponse tapée par l'élève | Sortie réelle de `noterExercice` |
 | --- | --- |
-| « travailler » *(une chaîne acceptée)* | score 10/10 · estCorrect true |
-| « Insouciance » *(une chaîne acceptée)* | score 10/10 · estCorrect true |
-| « Il fallait travailler au lieu de chanter. » | score 0/10 · estCorrect false |
-| « elle veut dire qu'elle doit travailler maintenant » | score 0/10 · estCorrect false |
-| « elle est bête » | score 0/10 · estCorrect false |
+| « elle lui reproche de ne pas avoir travaillé » *(une chaîne acceptée)* | score 10/10 · estCorrect true |
+| « Elle lui reproche de ne pas avoir travaillé » *(une chaîne acceptée)* | score 10/10 · estCorrect true |
+| « elle lui reproche de ne pas avoir travaillé, car c'est la fin de l'histoire » | score 0/10 · estCorrect false |
+| « Elle se moque d'elle. » | score 0/10 · estCorrect false |
+| « je ne sais pas » | score 0/10 · estCorrect false |
 
 Sur 24 réponses attendues par les textes à trous, **8 ne se lisent pas dans le récit** — dont 7 se lisent dans la morale, affichée sur la même page.
 
@@ -153,24 +153,16 @@ Activités H5P distinctes : **3** pour 10 fables.
 
 ## 6. Anomalies relevées par le calcul
 
-- La Cigale et la Fourmi : ses 4 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
-- Le Corbeau et le Renard : ses 5 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
 - Le Lièvre et la Tortue : question ouverte sans réponse acceptée → toujours en correction manuelle
 - Le Lièvre et la Tortue : 1 réponse(s) de texte à trou ne se lisent pas dans le récit mais dans la MORALE (partir) — la phrase à compléter est la sentence morale, qui s'affiche sur la même page : l'exercice porte sur la recopie de la leçon, non sur la lecture du récit
-- Le Lion et le Rat : ses 4 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
-- La Grenouille et le Bœuf : ses 4 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
-- Le Loup et l'Agneau : ses 4 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
 - Le Loup et l'Agneau : 2 réponse(s) de texte à trou ne se lisent pas dans le récit mais dans la MORALE (fort, meilleure) — la phrase à compléter est la sentence morale, qui s'affiche sur la même page : l'exercice porte sur la recopie de la leçon, non sur la lecture du récit
-- Le Petit Poisson et le Pêcheur : ses 5 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
 - Le Petit Poisson et le Pêcheur : 2 réponse(s) de texte à trou ne se lisent pas dans le récit mais dans la MORALE (tiens, tu l'auras) — la phrase à compléter est la sentence morale, qui s'affiche sur la même page : l'exercice porte sur la recopie de la leçon, non sur la lecture du récit
 - Le Petit Poisson et le Pêcheur : le trou 1 accepte 2 chaînes incompatibles entre elles (tiens / un peu) — deux réponses qui ne peuvent pas toutes deux compléter la même phrase
-- La Fourmi et la Colombe : ses 4 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
 - La Fourmi et la Colombe : 2 réponse(s) de texte à trou ne se lisent pas dans le récit mais dans la MORALE (petit, soi) — la phrase à compléter est la sentence morale, qui s'affiche sur la même page : l'exercice porte sur la recopie de la leçon, non sur la lecture du récit
-- Le Chêne et le Roseau : ses 4 réponses acceptées tiennent chacune en un seul mot, alors que la consigne affichée demande de répondre « en une ou deux phrases »
-- Le Chêne et le Roseau : les 4 chaînes de correction se lisent toutes dans la morale ou le texte — l'item se gagne sans lire le récit
 - les 10 fables pointent la MÊME vidéo (flower.mp4) : les arrêts ne peuvent pas porter sur le récit
 - 3 activités H5P distinctes pour 10 fables : la même activité externe est recyclée
-- la morale est posée comme bloc de texte AVANT la question ouverte dans le parcours construit par `construireBlocs()` : l'élève a donc la réponse — un mot — sous les yeux en rédigeant, et 75 % des chaînes acceptées se lisent déjà dans cette morale
+- NOTATION STRUCTURELLE — la question ouverte est notée par égalité exacte (`normaliser(a) === normaliser(texte)`, src/lib/exercices.ts) : toute réponse juste mais autrement formulée obtient 0. Depuis le recalibrage du 15/10/2026, le corpus déclare 30 chaînes acceptées pour 9 fables, dont 0 en un seul mot (38 sur 39 avant le recalibrage).
+- la morale est posée comme bloc de texte AVANT la question ouverte dans le parcours construit par `construireBlocs()` : l'élève a donc la réponse sous les yeux en rédigeant — 23 % des chaînes acceptées se lisent déjà dans la morale, le texte ou le corrigé type
 - la morale est affichée deux fois dans la page élève : une fois comme bloc du parcours, une fois comme carte « La morale » rendue par la page — et deux fois dans le lu de la synthèse vocale
 
 ## 7. Ce que ce fichier ne dit pas

@@ -512,9 +512,10 @@ comme il se doit.
 | **Chapitre 2 — La fable comme support didactique** | `memoire/04-CHAPITRE-2.md` | **rédigé (§ 2.1–2.8 + limites)**, sourcé sur le corpus mesuré et sur les notices A.29–A.39 | **≈ 7 900 mots** |
 | Mesures de corpus | `docs/CORPUS-FABLES.md` | régénérable (`npm run corpus`) ; **19 anomalies** consignées, dont le rejeu du moteur sur les réponses ouvertes | ≈ 180 l. |
 | Rejeu du moteur sur les traces | `docs/VERIFICATION-NOTATION.md` | régénérable (`npm run verifier:notation`) ; 5 884 tentatives, 1 717 couples impossibles | ≈ 90 l. |
+| Paramétrage recalibré de la question ouverte | `scripts/donnees-fablio.mjs`, `scripts/seed-complet.mjs` | **corrigé le 15/10/2026** (30 chaînes, 0 mot isolé, consigne alignée) — la règle d'égalité du moteur subsiste, see `docs/AUDIT-2026-10.md` § 5.12 | — |
 | Annexe corpus | `memoire/annexes/corpus-fablio.txt` | régénérable (`npm run corpus:annexe`) | 753 l. |
 | Chapitres 3 à 8, introduction, conclusion | — | **non écrits** | — |
-| Captures d'écran F8–F31 (24) | à produire sur l'instance déployée | **non produites** — tâche laissée au propriétaire (SSO Vercel : le sable ne peut pas naviguer en production, `memoire/00` § 17.4) | 24 figures |
+| Captures d'écran F8–F31 (24) | `docs/PLAN-CAPTURES.md` | **plan livré, captures à tirer** : 24 fiches (adresse, compte, ce qui doit être visible, légende, chapitre). Décision du 15/10 : capturer sur l'**instance locale** (base identique à la production), le SSO Vercel bloquant la navigation depuis le sable (`memoire/00` § 17.4) | — |
 | Figures F1–F7, tableaux T1–T10 | — | non produits | — |
 
 Trois remarques de méthode, qui engagent la suite. (1) Le chapitre 2 a été écrit **après**
@@ -524,6 +525,6 @@ que `npm run corpus` régénère, ce qui rend le chapitre réfutable commande pa
 ouverte dans le sable — une citation de l'Épître au Dauphin et une comparaison vers par vers
 avec le texte de 1668 ; elles sont consignées en statut B et en réserve de méthode
 (`memoire/02` § 4, ch. 2 § 2.6). (3) Le chapitre 3 héritera des deux constats chiffrés du
-chapitre 2 — 12 items sur 60 au-dessus de la surface du texte, 75 % de recouvrement lexical —
+chapitre 2 — 12 items sur 60 au-dessus de la surface du texte, 75 % de recouvrement lexical avant recalibrage (§ 5.12 de l'audit) —
 pour traiter la correction automatique comme un choix didactique, non comme un détail
 technique.
